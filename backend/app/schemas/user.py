@@ -6,13 +6,13 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 
 class UserCreate(BaseModel):
     firebase_uid: str
-    email: EmailStr
+    email: EmailStr | None = None
     display_name: str | None = None
 
 
 class UserResponse(BaseModel):
     id: uuid.UUID
-    email: EmailStr
+    email: EmailStr | None
     display_name: str | None
     created_at: datetime
 

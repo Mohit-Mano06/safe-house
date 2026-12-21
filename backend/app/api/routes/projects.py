@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.permissions import require_project_access
 from app.core.security import get_current_user
 from app.db.session import get_db
 from app.schemas.project import ProjectCreate, ProjectResponse
@@ -37,7 +38,11 @@ def get_project(
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    get_or_create_user(db, firebase_user)
+    require_project_access(
+        db,
+        firebase_user,
+        project_id,
+    )
     project = project_service.get_project(db, project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
