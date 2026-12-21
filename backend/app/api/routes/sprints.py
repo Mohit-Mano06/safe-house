@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.permissions import require_project_access
 from app.core.security import get_current_user
 from app.db.session import get_db
 from app.schemas.sprint import (
@@ -11,7 +12,6 @@ from app.schemas.sprint import (
     SprintUpdate,
 )
 from app.services import sprint_service
-from app.services.auth_service import get_or_create_user
 
 router = APIRouter()
 
@@ -23,7 +23,12 @@ def create_sprint(
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    get_or_create_user(db, firebase_user)
+    require_project_access(
+        db,
+        firebase_user,
+        project_id,
+        {"Admin", "Member"},
+    )
     return sprint_service.create_sprint(db, project_id, data.model_dump())
 
 
@@ -33,7 +38,11 @@ def list_sprints(
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    get_or_create_user(db, firebase_user)
+    require_project_access(
+        db,
+        firebase_user,
+        project_id,
+    )
     return sprint_service.get_project_sprints(db, project_id)
 
 
@@ -44,10 +53,15 @@ def update_sprint(
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    get_or_create_user(db, firebase_user)
     sprint = sprint_service.get_sprint(db, sprint_id)
     if not sprint:
         raise HTTPException(status_code=404, detail="Sprint not found")
+    require_project_access(
+        db,
+        firebase_user,
+        sprint.project_id,
+        {"Admin", "Member"},
+    )
     return sprint_service.update_sprint(
         db,
         sprint,

@@ -3,11 +3,11 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.permissions import require_project_access
 from app.core.security import get_current_user
 from app.db.session import get_db
 from app.schemas.issue import IssueCreate, IssueResponse, IssueUpdate
 from app.services import issue_service
-from app.services.auth_service import get_or_create_user
 
 router = APIRouter()
 
@@ -19,7 +19,12 @@ def create_issue(
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    get_or_create_user(db, firebase_user)
+    require_project_access(
+        db,
+        firebase_user,
+        project_id,
+        {"Admin", "Member"},
+    )
     return issue_service.create_issue(db, project_id, data.model_dump())
 
 
@@ -29,7 +34,11 @@ def list_issues(
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    get_or_create_user(db, firebase_user)
+    require_project_access(
+        db,
+        firebase_user,
+        project_id,
+    )
     return issue_service.get_project_issues(db, project_id)
 
 
@@ -40,10 +49,15 @@ def update_issue(
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    get_or_create_user(db, firebase_user)
     issue = issue_service.get_issue(db, issue_id)
     if not issue:
         raise HTTPException(status_code=404, detail="Issue not found")
+    require_project_access(
+        db,
+        firebase_user,
+        issue.project_id,
+        {"Admin", "Member"},
+    )
     return issue_service.update_issue(
         db,
         issue,
@@ -57,8 +71,13 @@ def delete_issue(
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    get_or_create_user(db, firebase_user)
     issue = issue_service.get_issue(db, issue_id)
     if not issue:
         raise HTTPException(status_code=404, detail="Issue not found")
+    require_project_access(
+        db,
+        firebase_user,
+        issue.project_id,
+        {"Admin", "Member"},
+    )
     issue_service.delete_issue(db, issue)

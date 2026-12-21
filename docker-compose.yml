@@ -1,10 +1,12 @@
 services:
-  postgres:
+  db:
     image: postgres:16
+    container_name: safe-house-db
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: safehouse
       POSTGRES_USER: safehouse
       POSTGRES_PASSWORD: safehouse_dev
+      POSTGRES_DB: safehouse
     ports:
       - "5432:5432"
     volumes:
@@ -18,13 +20,16 @@ services:
   backend:
     build:
       context: ./backend
-    environment:
-      DATABASE_URL: postgresql+psycopg://safehouse:safehouse_dev@postgres:5432/safehouse
-      FRONTEND_URL: http://localhost:5173
+    container_name: safe-house-backend
+    restart: unless-stopped
     ports:
       - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://safehouse:safehouse_dev@db:5432/safehouse
+      APP_ENV: development
+      DEBUG: "true"
     depends_on:
-      postgres:
+      db:
         condition: service_healthy
 
 volumes:
