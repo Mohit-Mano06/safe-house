@@ -1,0 +1,33 @@
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.project import Project, ProjectMembership
+
+
+def create_project(db: Session, data: dict, user_id):
+    project = Project(**data, created_by=user_id)
+    db.add(project)
+    db.flush()
+
+    membership = ProjectMembership(
+        project_id=project.id,
+        user_id=user_id,
+        role="Admin",
+    )
+    db.add(membership)
+    db.commit()
+    db.refresh(project)
+    return project
+
+
+def get_user_projects(db: Session, user_id):
+    statement = (
+        select(Project)
+        .join(ProjectMembership)
+        .where(ProjectMembership.user_id == user_id)
+    )
+    return db.scalars(statement).all()
+
+
+def get_project(db: Session, project_id):
+    return db.get(Project, project_id)

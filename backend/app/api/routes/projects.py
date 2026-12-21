@@ -1,0 +1,44 @@
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.core.security import get_current_user
+from app.db.session import get_db
+from app.schemas.project import ProjectCreate, ProjectResponse
+from app.services import project_service
+from app.services.auth_service import get_or_create_user
+
+router = APIRouter()
+
+
+@router.post("/", response_model=ProjectResponse, status_code=201)
+def create_project(
+    data: ProjectCreate,
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = get_or_create_user(db, firebase_user)
+    return project_service.create_project(db, data.model_dump(), user.id)
+
+
+@router.get("/", response_model=list[ProjectResponse])
+def list_projects(
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = get_or_create_user(db, firebase_user)
+    return project_service.get_user_projects(db, user.id)
+
+
+@router.get("/{project_id}", response_model=ProjectResponse)
+def get_project(
+    project_id: uuid.UUID,
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_or_create_user(db, firebase_user)
+    project = project_service.get_project(db, project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return project

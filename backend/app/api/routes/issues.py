@@ -1,0 +1,64 @@
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.core.security import get_current_user
+from app.db.session import get_db
+from app.schemas.issue import IssueCreate, IssueResponse, IssueUpdate
+from app.services import issue_service
+from app.services.auth_service import get_or_create_user
+
+router = APIRouter()
+
+
+@router.post("/{project_id}", response_model=IssueResponse, status_code=201)
+def create_issue(
+    project_id: uuid.UUID,
+    data: IssueCreate,
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_or_create_user(db, firebase_user)
+    return issue_service.create_issue(db, project_id, data.model_dump())
+
+
+@router.get("/{project_id}", response_model=list[IssueResponse])
+def list_issues(
+    project_id: uuid.UUID,
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_or_create_user(db, firebase_user)
+    return issue_service.get_project_issues(db, project_id)
+
+
+@router.patch("/item/{issue_id}", response_model=IssueResponse)
+def update_issue(
+    issue_id: uuid.UUID,
+    data: IssueUpdate,
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_or_create_user(db, firebase_user)
+    issue = issue_service.get_issue(db, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Issue not found")
+    return issue_service.update_issue(
+        db,
+        issue,
+        data.model_dump(exclude_unset=True),
+    )
+
+
+@router.delete("/item/{issue_id}", status_code=204)
+def delete_issue(
+    issue_id: uuid.UUID,
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_or_create_user(db, firebase_user)
+    issue = issue_service.get_issue(db, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Issue not found")
+    issue_service.delete_issue(db, issue)
