@@ -1,0 +1,55 @@
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.core.security import get_current_user
+from app.db.session import get_db
+from app.schemas.sprint import (
+    SprintCreate,
+    SprintResponse,
+    SprintUpdate,
+)
+from app.services import sprint_service
+from app.services.auth_service import get_or_create_user
+
+router = APIRouter()
+
+
+@router.post("/{project_id}", response_model=SprintResponse, status_code=201)
+def create_sprint(
+    project_id: uuid.UUID,
+    data: SprintCreate,
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_or_create_user(db, firebase_user)
+    return sprint_service.create_sprint(db, project_id, data.model_dump())
+
+
+@router.get("/{project_id}", response_model=list[SprintResponse])
+def list_sprints(
+    project_id: uuid.UUID,
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_or_create_user(db, firebase_user)
+    return sprint_service.get_project_sprints(db, project_id)
+
+
+@router.patch("/item/{sprint_id}", response_model=SprintResponse)
+def update_sprint(
+    sprint_id: uuid.UUID,
+    data: SprintUpdate,
+    firebase_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_or_create_user(db, firebase_user)
+    sprint = sprint_service.get_sprint(db, sprint_id)
+    if not sprint:
+        raise HTTPException(status_code=404, detail="Sprint not found")
+    return sprint_service.update_sprint(
+        db,
+        sprint,
+        data.model_dump(exclude_unset=True),
+    )
