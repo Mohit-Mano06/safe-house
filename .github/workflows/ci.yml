@@ -1,0 +1,75 @@
+name: Safe House CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend - FastAPI
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        working-directory: backend
+        runs: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+        
+      - name: Run backend tests
+        working-directory: backend
+        env: 
+          APP_ENV: test
+          DEBUG: "false"
+          #DATABASE_URL: postgresql+psycopg://safehouse:safehouse_dev@localhost:5432/safehouse_test
+        run: |
+          pytest -v
+
+  frontend:
+    name: Frontend - React
+    runs-on: ubuntu-latest
+
+    steps: 
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: frontend
+        run: npm run lint
+      
+      - name: Run Typescript typecheck 
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
