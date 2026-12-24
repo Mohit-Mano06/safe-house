@@ -87,3 +87,16 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  
+  docker-compose-validate:
+    name: Docker - Compose - Validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
+    
