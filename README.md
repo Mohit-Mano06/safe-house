@@ -57,14 +57,6 @@ git clone https://github.com/Mohit-Mano06/safe-house.git
 cd safe-house
 ```
 
----
-
-## 3. Database Setup
-
-Safe House uses PostgreSQL 16.
-
-Make sure the PostgreSQL service is running before proceeding.
-
 ### Step 1: Open PostgreSQL
 
 Open PowerShell:
