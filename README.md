@@ -1,8 +1,8 @@
 # Safe House
 
-A collaborative Jira-inspired project management application built with React, TypeScript, FastAPI, and PostgreSQL.
+A collaborative project management and Scrum platform featuring sprint planning, backlog management, interactive Scrum boards, and reporting analytics.
 
-## 1. Tech Stack
+## Tech Stack
 
 | Component | Technology |
 |---|---|
@@ -11,17 +11,18 @@ A collaborative Jira-inspired project management application built with React, T
 | Routing | React Router |
 | Data Fetching | TanStack Query |
 | Backend | Python, FastAPI |
-| ORM | SQLAlchemy 2 |
+| ORM | SQLAlchemy |
 | Database | PostgreSQL 16 |
 | Migrations | Alembic |
 | Authentication | Firebase Admin SDK |
-| API Documentation | FastAPI / Swagger UI |
 
-## 2. Prerequisites
+---
 
-Install the following before setting up the project.
+## 1. Prerequisites
 
-| Software | Version |
+Install the following software before setting up the project.
+
+| Software | Required Version |
 |---|---|
 | Git | Latest stable |
 | Node.js | 24.x |
@@ -29,41 +30,68 @@ Install the following before setting up the project.
 | Python | 3.12.x |
 | PostgreSQL | 16.x |
 
-Verify installations:
+Make sure the software is added to your Windows PATH during installation where applicable.
 
-```bash
+### Verify installations
+
+Open PowerShell and run:
+
+```powershell
 git --version
 node --version
 npm --version
-python3 --version
+py -3.12 --version
 psql --version
 ```
 
-**Note:** On Windows, use `py -3.12` instead of `python3` if the latter is unavailable.
+Make sure the installed versions match the requirements before proceeding.
 
-## 3. Clone the Repository
+---
 
-```bash
+## 2. Clone the Repository
+
+Open PowerShell and run:
+
+```powershell
 git clone https://github.com/Mohit-Mano06/safe-house.git
 cd safe-house
 ```
 
-## 4. Database Setup (PostgreSQL)
+### Step 1: Open PostgreSQL
 
-Make sure PostgreSQL 16 is installed and the server is running.
+Open PowerShell:
 
-Open the PostgreSQL terminal:
-
-```bash
+```powershell
 psql -U postgres -d postgres
 ```
 
-Create the project user and database:
+Enter the password you configured during PostgreSQL installation.
+
+If `psql` is not recognized, add PostgreSQL's `bin` directory to your Windows PATH. It is commonly located at:
+
+```text
+C:\Program Files\PostgreSQL\16\bin
+```
+
+Alternatively, open **SQL Shell (psql)** from the Windows Start menu.
+
+### Step 2: Create the database user
+
+Inside the PostgreSQL terminal:
 
 ```sql
 CREATE ROLE safehouse WITH LOGIN PASSWORD 'safehouse_dev';
+```
+
+If the role already exists, skip this command.
+
+### Step 3: Create the database
+
+```sql
 CREATE DATABASE safehouse OWNER safehouse;
 ```
+
+If the database already exists, skip this command.
 
 Exit PostgreSQL:
 
@@ -71,66 +99,68 @@ Exit PostgreSQL:
 \q
 ```
 
-Test the database connection:
+### Step 4: Verify the connection
 
-```bash
-psql -h localhost -U safehouse -d safehouse
+In PowerShell:
+
+```powershell
+psql -h localhost -U safehouse -d safehouse -W
 ```
 
-Enter the password:
+Enter the password configured for the `safehouse` user.
 
-```text
-safehouse_dev
-```
+---
 
-## 5. Backend Setup
+## 4. Backend Setup
 
-Navigate to the backend directory:
+Open PowerShell at the repository root and navigate to the backend:
 
-```bash
+```powershell
 cd backend
 ```
 
-### Create a Python virtual environment
-
-**macOS / Linux:**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-**Windows (PowerShell):**
+### Step 1: Create a Python virtual environment
 
 ```powershell
 py -3.12 -m venv .venv
+```
+
+Activate it:
+
+```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-### Install dependencies
+If PowerShell blocks script execution, run:
 
-```bash
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Then activate the environment again:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### Step 2: Install dependencies
+
+```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### Configure environment variables
+### Step 3: Configure environment variables
 
-Create a local `.env` file:
+Create a local `.env` file using the project's `.env.example` as the template.
 
-**macOS / Linux:**
-
-```bash
-cp .env.example .env
-```
-
-**Windows:**
+From inside the backend directory:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Update the `.env` file:
+Configure the database connection and other required variables in `.env`:
 
 ```env
 APP_NAME=Safe House API
@@ -145,230 +175,332 @@ FIREBASE_PROJECT_ID=
 FIREBASE_SERVICE_ACCOUNT_PATH=
 ```
 
-The Firebase variables can remain empty while working on backend features that do not require Firebase authentication. Configure them when setting up authentication.
+Firebase credentials should be configured when working on authentication features.
 
-**Important:** Never commit `.env` or Firebase service account credentials to Git.
+**Security:** Never commit `.env` files, Firebase service account JSON files, passwords, or API keys to GitHub.
 
-### Run database migrations
+### Step 4: Apply database migrations
 
-From inside the `backend` directory:
+From inside the backend directory, with the virtual environment activated:
 
-```bash
+```powershell
 alembic upgrade head
 ```
 
-This creates the required database tables using the project's migration files.
+This creates or updates the database schema using the existing migration files.
 
-To check the current migration:
+Check the current migration:
 
-```bash
+```powershell
 alembic current
 ```
 
-To view migration history:
+### Step 5: Start the backend
 
-```bash
-alembic history
-```
-
-### Start the backend server
-
-```bash
+```powershell
 uvicorn app.main:app --reload
 ```
 
-Backend runs at:
+The backend will run at:
 
-http://127.0.0.1:8000
-
-API documentation:
-
-http://127.0.0.1:8000/docs
-
-Health endpoint:
-
-http://127.0.0.1:8000/health
+- API: http://localhost:8000
+- Swagger documentation: http://localhost:8000/docs
+- Health endpoint: http://localhost:8000/health
 
 Keep this terminal running.
 
-## 6. Frontend Setup
+---
 
-Open a second terminal and navigate to the frontend directory from the repository root:
+## 5. Frontend Setup
 
-```bash
+Open a **second PowerShell window**.
+
+Navigate to the repository's frontend directory:
+
+```powershell
+cd path\to\safe-house\frontend
+```
+
+Alternatively, if starting from the repository root:
+
+```powershell
 cd frontend
 ```
 
-Install dependencies:
+### Step 1: Install dependencies
 
-```bash
+```powershell
 npm install
 ```
 
-Start the development server:
+### Step 2: Start the development server
 
-```bash
+```powershell
 npm run dev
 ```
 
-Frontend runs at:
+The frontend will run at:
 
 http://localhost:5173
 
 Keep this terminal running.
 
-## 7. Running the Complete Application
+---
 
-You should now have two terminal sessions running:
+## 6. Running the Application
+
+The frontend and backend run independently during local development.
 
 | Service | Command | URL |
 |---|---|---|
 | Frontend | `npm run dev` | http://localhost:5173 |
-| Backend | `uvicorn app.main:app --reload` | http://127.0.0.1:8000 |
-| API Docs | Provided by FastAPI | http://127.0.0.1:8000/docs |
-| Database | PostgreSQL | localhost:5432 |
+| Backend | `uvicorn app.main:app --reload` | http://localhost:8000 |
+| API Documentation | FastAPI Swagger UI | http://localhost:8000/docs |
+| PostgreSQL | PostgreSQL service | localhost:5432 |
 
-Make sure PostgreSQL is running before starting the backend.
+Ensure PostgreSQL is running before starting the backend.
 
-## 8. Running Tests and Checks
+For normal development, keep the backend and frontend running in separate terminals.
+
+---
+
+## 7. Testing and Code Quality
+
+Run these checks before submitting changes.
 
 ### Backend
 
-Run from the `backend` directory with the virtual environment activated:
+Run from the backend directory with the virtual environment activated:
 
-```bash
+```powershell
 pytest -v
 ```
 
 ### Frontend
 
-Run from the `frontend` directory.
+Run from the frontend directory.
 
 **Linting:**
 
-```bash
+```powershell
 npm run lint
 ```
 
 **Type checking:**
 
-```bash
+```powershell
 npm run typecheck
 ```
 
 **Production build:**
 
-```bash
+```powershell
 npm run build
 ```
 
 **Preview production build:**
 
-```bash
+```powershell
 npm run preview
 ```
 
-## 9. Useful Development Commands
+All relevant checks should pass before submitting a Pull Request.
 
-### Backend
+---
+
+## 8. Database Migrations
+
+Alembic manages database schema changes.
+
+Useful commands (run from the backend directory with the virtual environment activated):
 
 | Command | Purpose |
 |---|---|
-| `uvicorn app.main:app --reload` | Start development server |
-| `pytest -v` | Run backend tests |
-| `alembic upgrade head` | Apply migrations |
-| `alembic current` | Check current migration |
-| `alembic revision --autogenerate -m "description"` | Generate migration |
+| `alembic upgrade head` | Apply all pending migrations |
+| `alembic current` | Show current migration |
+| `alembic history` | Show migration history |
 | `alembic downgrade -1` | Roll back one migration |
+| `alembic revision --autogenerate -m "description"` | Generate a migration |
 
-### Frontend
+**Important:** Do not modify migrations that have already been shared with the team. Create new migrations for subsequent schema changes.
 
-| Command | Purpose |
+---
+
+## 9. Git Workflow
+
+Safe House uses a **single shared development branch** for all development contributions.
+
+### Branch Policy
+
+| Branch | Purpose |
 |---|---|
-| `npm run dev` | Start development server |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run TypeScript checks |
-| `npm run build` | Build production application |
-| `npm run preview` | Preview production build |
+| `main` | Stable integration branch |
+| `chore/repository-setup` | Shared development branch |
 
-## 10. Git Workflow
+**Important rules:**
 
-Always work on a separate branch rather than directly modifying `main`.
+- `chore/repository-setup` is the only branch to be used for pushing development changes.
+- Do not create separate feature branches.
+- All development contributions must be committed and pushed to `chore/repository-setup`.
+- All Pull Requests must target `main`.
+- Changes will be merged into `main` only after team review and approval.
+- Everyone is responsible for keeping the shared branch synchronized.
 
-Get the latest changes:
+### Step 1: Switch to the shared development branch
 
-```bash
-git checkout main
-git pull origin main
+```powershell
+git checkout chore/repository-setup
 ```
 
-Create a feature branch:
+If the branch does not exist locally yet, use:
 
-```bash
-git checkout -b feature/your-feature-name
+```powershell
+git fetch origin
+git checkout -b chore/repository-setup origin/chore/repository-setup
 ```
 
-Check your changes:
+### Step 2: Get the latest changes
 
-```bash
-git status
+Before starting work, pull the latest shared changes:
+
+```powershell
+git pull origin chore/repository-setup
 ```
 
-Stage and commit:
+### Step 3: Make your changes
 
-```bash
+Implement and test your assigned work.
+
+Avoid editing the same files simultaneously whenever possible. Coordinate with the team before making overlapping changes.
+
+### Step 4: Stage and commit changes
+
+```powershell
 git add .
 git commit -m "Describe your changes"
 ```
 
-Push your branch:
+### Step 5: Push your changes
 
-```bash
-git push -u origin feature/your-feature-name
+```powershell
+git push origin chore/repository-setup
 ```
 
-Open a Pull Request on GitHub targeting `main`.
+All team contributions must be pushed to this branch.
 
-Before submitting a PR, run the relevant tests and checks.
+### Step 6: Create a Pull Request
 
-## 11. Environment and Security Notes
+On GitHub, create a Pull Request using the following configuration:
 
-- Never commit `.env` files.
-- Never commit Firebase service account JSON files.
-- Do not hardcode passwords, API keys, or access tokens.
-- Use environment variables for local configuration.
-- Do not modify existing database migrations that have already been shared; create new migrations instead.
-- Keep your local branch synchronized with `main`.
-- Do not commit generated directories such as `node_modules`, `.venv`, or `dist`.
+| Setting | Branch |
+|---|---|
+| Base branch | `main` |
+| Compare branch | `chore/repository-setup` |
 
-## 12. Troubleshooting
+The team will review the Pull Request and approve the changes before merging them into `main`.
+
+### Step 7: After approval
+
+Once the Pull Request is approved, it can be merged into `main`.
+
+**Before pushing, always:**
+
+- Pull the latest changes from `chore/repository-setup`.
+- Check for conflicts.
+- Test your changes.
+- Ensure no environment files or secrets are committed.
+- Commit only the changes you intend to share.
+
+**Note:** Since everyone works on the same shared branch, coordinate commits and pushes to avoid conflicts. Do not force-push or rewrite shared branch history.
+
+---
+
+## 10. Optional: Docker Setup
+
+Docker Compose is available as an alternative for running the database and backend.
+
+Install Docker Desktop and make sure it is running.
+
+From the repository root:
+
+```powershell
+docker compose up --build
+```
+
+This starts:
+
+- PostgreSQL 16
+- FastAPI backend
+
+API documentation:
+
+http://localhost:8000/docs
+
+To stop the containers:
+
+```powershell
+docker compose down
+```
+
+To stop containers and remove the database volume:
+
+```powershell
+docker compose down -v
+```
+
+**Warning:** Removing the volume deletes the Docker-managed database data.
+
+If PostgreSQL is already running locally on port `5432`, stop it or change the Docker port mapping before starting Compose.
+
+The frontend is started separately using `npm run dev`.
+
+---
+
+## 11. Troubleshooting
 
 ### PostgreSQL connection refused
 
-Check whether PostgreSQL is running and listening on port `5432`.
+- Ensure the PostgreSQL service is running.
+- Verify that port `5432` is available.
+- Check the database connection string in `.env`.
 
-### Database authentication failed
+### Password authentication failed
 
-Verify the username, password, database name, and `DATABASE_URL` in `backend/.env`.
+- Verify the database username and password.
+- Ensure the PostgreSQL authentication configuration permits password authentication.
+- Confirm that the password matches the configured database role.
 
-### Python module not found
+### Python dependencies not found
 
-Ensure the backend virtual environment is activated and dependencies are installed:
+Ensure the backend virtual environment is activated:
 
-```bash
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Then reinstall dependencies:
+
+```powershell
 pip install -r requirements.txt
 ```
 
-### Frontend dependency errors
+### PowerShell blocks virtual environment activation
 
-Try reinstalling dependencies:
+Run:
 
-```bash
-rm -rf node_modules
-npm install
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-On Windows PowerShell:
+Then activate again:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### Frontend dependencies or build errors
+
+From the frontend directory:
 
 ```powershell
 Remove-Item node_modules -Recurse -Force
@@ -377,12 +509,12 @@ npm install
 
 ### Port already in use
 
-Check whether another application is already using port `5173`, `8000`, or `5432`. Stop the conflicting process or configure a different port.
+Check whether another process is using ports `5173`, `8000`, or `5432`. Stop the conflicting process or configure a different port.
 
 ---
 
 ## Project Status
 
-Safe House is under active development. Features and setup instructions may evolve as development progresses.
+Safe House is under active development. Features, APIs, and setup instructions may evolve as the project progresses.
 
 **Repository:** https://github.com/Mohit-Mano06/safe-house
