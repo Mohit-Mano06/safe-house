@@ -328,44 +328,90 @@ Useful commands (run from the backend directory with the virtual environment act
 
 ## 9. Git Workflow
 
-All development should happen through feature branches and Pull Requests.
+Safe House uses a **single shared development branch** for all development contributions.
 
-### Step 1: Get the latest changes
+### Branch Policy
+
+| Branch | Purpose |
+|---|---|
+| `main` | Stable integration branch |
+| `chore/repository-setup` | Shared development branch |
+
+**Important rules:**
+
+- `chore/repository-setup` is the only branch to be used for pushing development changes.
+- Do not create separate feature branches.
+- All development contributions must be committed and pushed to `chore/repository-setup`.
+- All Pull Requests must target `main`.
+- Changes will be merged into `main` only after team review and approval.
+- Everyone is responsible for keeping the shared branch synchronized.
+
+### Step 1: Switch to the shared development branch
 
 ```powershell
-git checkout main
-git pull origin main
+git checkout chore/repository-setup
 ```
 
-### Step 2: Create a feature branch
+If the branch does not exist locally yet, use:
 
 ```powershell
-git checkout -b feature/your-feature-name
+git fetch origin
+git checkout -b chore/repository-setup origin/chore/repository-setup
 ```
 
-### Step 3: Stage and commit changes
+### Step 2: Get the latest changes
+
+Before starting work, pull the latest shared changes:
+
+```powershell
+git pull origin chore/repository-setup
+```
+
+### Step 3: Make your changes
+
+Implement and test your assigned work.
+
+Avoid editing the same files simultaneously whenever possible. Coordinate with the team before making overlapping changes.
+
+### Step 4: Stage and commit changes
 
 ```powershell
 git add .
 git commit -m "Describe your changes"
 ```
 
-### Step 4: Push your branch
+### Step 5: Push your changes
 
 ```powershell
-git push -u origin feature/your-feature-name
+git push origin chore/repository-setup
 ```
 
-### Step 5: Open a Pull Request
+All team contributions must be pushed to this branch.
 
-Create a Pull Request on GitHub targeting `main`.
+### Step 6: Create a Pull Request
 
-Before submitting, ensure that:
+On GitHub, create a Pull Request using the following configuration:
 
-- Your changes are tested.
-- Linting and type checking pass.
-- No environment files or secrets are committed.
-- Your branch is synchronized with the latest changes from `main`.
+| Setting | Branch |
+|---|---|
+| Base branch | `main` |
+| Compare branch | `chore/repository-setup` |
+
+The team will review the Pull Request and approve the changes before merging them into `main`.
+
+### Step 7: After approval
+
+Once the Pull Request is approved, it can be merged into `main`.
+
+**Before pushing, always:**
+
+- Pull the latest changes from `chore/repository-setup`.
+- Check for conflicts.
+- Test your changes.
+- Ensure no environment files or secrets are committed.
+- Commit only the changes you intend to share.
+
+**Note:** Since everyone works on the same shared branch, coordinate commits and pushes to avoid conflicts. Do not force-push or rewrite shared branch history.
 
 ---
 
