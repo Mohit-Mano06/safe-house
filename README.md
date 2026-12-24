@@ -1,8 +1,8 @@
 # Safe House
 
-A collaborative Jira-inspired project management application built with React, TypeScript, FastAPI, and PostgreSQL.
+A collaborative project management and Scrum platform featuring sprint planning, backlog management, interactive Scrum boards, and reporting analytics.
 
-## 1. Tech Stack
+## Tech Stack
 
 | Component | Technology |
 |---|---|
@@ -11,17 +11,18 @@ A collaborative Jira-inspired project management application built with React, T
 | Routing | React Router |
 | Data Fetching | TanStack Query |
 | Backend | Python, FastAPI |
-| ORM | SQLAlchemy 2 |
+| ORM | SQLAlchemy |
 | Database | PostgreSQL 16 |
 | Migrations | Alembic |
 | Authentication | Firebase Admin SDK |
-| API Documentation | FastAPI / Swagger UI |
 
-## 2. Prerequisites
+---
 
-Install the following before setting up the project.
+## 1. Prerequisites
 
-| Software | Version |
+Install the following software before setting up the project.
+
+| Software | Required Version |
 |---|---|
 | Git | Latest stable |
 | Node.js | 24.x |
@@ -29,7 +30,9 @@ Install the following before setting up the project.
 | Python | 3.12.x |
 | PostgreSQL | 16.x |
 
-Verify installations:
+### Verify installations
+
+Run the following commands in your terminal:
 
 ```bash
 git --version
@@ -39,41 +42,62 @@ python3 --version
 psql --version
 ```
 
-**Note:** On Windows, use `py -3.12` instead of `python3` if the latter is unavailable.
+**Windows users:** If `python3` is not recognized, use:
 
-## 3. Clone the Repository
+```powershell
+py -3.12 --version
+```
+
+Make sure the installed versions match the requirements before proceeding.
+
+---
+
+## 2. Clone the Repository
 
 ```bash
 git clone https://github.com/Mohit-Mano06/safe-house.git
 cd safe-house
 ```
 
-The project contains two main directories:
+---
 
-```text
-safe-house/
-├── frontend/
-├── backend/
-├── docker-compose.yml
-└── README.md
+## 3. Database Setup
+
+Safe House uses PostgreSQL 16.
+
+Make sure the PostgreSQL server is running before proceeding.
+
+### Step 1: Open PostgreSQL
+
+**macOS (MacPorts installation):**
+
+```bash
+sudo -u postgres psql -d postgres
 ```
 
-## 4. Database Setup (PostgreSQL)
-
-Make sure PostgreSQL 16 is installed and the server is running.
-
-Open the PostgreSQL terminal:
+**Windows:**
 
 ```bash
 psql -U postgres -d postgres
 ```
 
-Create the project user and database:
+### Step 2: Create the database user
+
+Inside the PostgreSQL terminal:
 
 ```sql
 CREATE ROLE safehouse WITH LOGIN PASSWORD 'safehouse_dev';
+```
+
+If the role already exists, skip this command.
+
+### Step 3: Create the database
+
+```sql
 CREATE DATABASE safehouse OWNER safehouse;
 ```
+
+If the database already exists, skip this command.
 
 Exit PostgreSQL:
 
@@ -81,19 +105,17 @@ Exit PostgreSQL:
 \q
 ```
 
-Test the database connection:
+### Step 4: Verify the connection
 
 ```bash
-psql -h localhost -U safehouse -d safehouse
+psql -h localhost -U safehouse -d safehouse -W
 ```
 
-Enter the password:
+Enter the password configured for the `safehouse` user.
 
-```text
-safehouse_dev
-```
+---
 
-## 5. Backend Setup
+## 4. Backend Setup
 
 Navigate to the backend directory:
 
@@ -101,7 +123,7 @@ Navigate to the backend directory:
 cd backend
 ```
 
-### Create a Python virtual environment
+### Step 1: Create a Python virtual environment
 
 **macOS / Linux:**
 
@@ -117,16 +139,18 @@ py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-### Install dependencies
+### Step 2: Install dependencies
 
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### Configure environment variables
+### Step 3: Configure environment variables
 
-Create a local `.env` file:
+Create a local `.env` file using the project's `.env.example` as the template.
+
+If the template is in the backend directory:
 
 **macOS / Linux:**
 
@@ -140,7 +164,7 @@ cp .env.example .env
 Copy-Item .env.example .env
 ```
 
-Update the `.env` file:
+Configure the database connection and other required variables:
 
 ```env
 APP_NAME=Safe House API
@@ -155,53 +179,43 @@ FIREBASE_PROJECT_ID=
 FIREBASE_SERVICE_ACCOUNT_PATH=
 ```
 
-The Firebase variables can remain empty while working on backend features that do not require Firebase authentication. Configure them when setting up authentication.
+Firebase credentials should be configured when working on authentication features.
 
-**Important:** Never commit `.env` or Firebase service account credentials to Git.
+**Security:** Never commit `.env` files, Firebase service account JSON files, passwords, or API keys to GitHub.
 
-### Run database migrations
+### Step 4: Apply database migrations
 
-From inside the `backend` directory:
+From inside the backend directory:
 
 ```bash
 alembic upgrade head
 ```
 
-This creates the required database tables using the project's migration files.
+This creates or updates the database schema using the existing migration files.
 
-To check the current migration:
+Check the current migration:
 
 ```bash
 alembic current
 ```
 
-To view migration history:
-
-```bash
-alembic history
-```
-
-### Start the backend server
+### Step 5: Start the backend
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Backend runs at:
+The backend will run at:
 
-http://127.0.0.1:8000
-
-API documentation:
-
-http://127.0.0.1:8000/docs
-
-Health endpoint:
-
-http://127.0.0.1:8000/health
+- API: http://localhost:8000
+- Swagger documentation: http://localhost:8000/docs
+- Health endpoint: http://localhost:8000/health
 
 Keep this terminal running.
 
-## 6. Frontend Setup
+---
+
+## 5. Frontend Setup
 
 Open a second terminal and navigate to the frontend directory from the repository root:
 
@@ -209,42 +223,48 @@ Open a second terminal and navigate to the frontend directory from the repositor
 cd frontend
 ```
 
-Install dependencies:
+### Step 1: Install dependencies
 
 ```bash
 npm install
 ```
 
-Start the development server:
+### Step 2: Start the development server
 
 ```bash
 npm run dev
 ```
 
-Frontend runs at:
+The frontend will run at:
 
 http://localhost:5173
 
 Keep this terminal running.
 
-## 7. Running the Complete Application
+---
 
-You should now have two terminal sessions running:
+## 6. Running the Application
+
+The frontend and backend run independently during local development.
 
 | Service | Command | URL |
 |---|---|---|
 | Frontend | `npm run dev` | http://localhost:5173 |
-| Backend | `uvicorn app.main:app --reload` | http://127.0.0.1:8000 |
-| API Docs | Provided by FastAPI | http://127.0.0.1:8000/docs |
-| Database | PostgreSQL | localhost:5432 |
+| Backend | `uvicorn app.main:app --reload` | http://localhost:8000 |
+| API Documentation | FastAPI Swagger UI | http://localhost:8000/docs |
+| PostgreSQL | PostgreSQL service | localhost:5432 |
 
-Make sure PostgreSQL is running before starting the backend.
+Ensure PostgreSQL is running before starting the backend.
 
-## 8. Running Tests and Checks
+---
+
+## 7. Testing and Code Quality
+
+Run these checks before submitting changes.
 
 ### Backend
 
-Run from the `backend` directory with the virtual environment activated:
+Run from the backend directory with the virtual environment activated:
 
 ```bash
 pytest -v
@@ -252,7 +272,7 @@ pytest -v
 
 ### Frontend
 
-Run from the `frontend` directory.
+Run from the frontend directory.
 
 **Linting:**
 
@@ -278,100 +298,141 @@ npm run build
 npm run preview
 ```
 
-## 9. Useful Development Commands
+All relevant checks should pass before submitting a Pull Request.
 
-### Backend
+---
+
+## 8. Database Migrations
+
+Alembic manages database schema changes.
+
+Useful commands:
 
 | Command | Purpose |
 |---|---|
-| `uvicorn app.main:app --reload` | Start development server |
-| `pytest -v` | Run backend tests |
-| `alembic upgrade head` | Apply migrations |
-| `alembic current` | Check current migration |
-| `alembic revision --autogenerate -m "description"` | Generate migration |
+| `alembic upgrade head` | Apply all pending migrations |
+| `alembic current` | Show current migration |
+| `alembic history` | Show migration history |
 | `alembic downgrade -1` | Roll back one migration |
+| `alembic revision --autogenerate -m "description"` | Generate a migration |
 
-### Frontend
+**Important:** Do not modify migrations that have already been shared with the team. Create new migrations for subsequent schema changes.
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Start development server |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run TypeScript checks |
-| `npm run build` | Build production application |
-| `npm run preview` | Preview production build |
+---
 
-## 10. Git Workflow
+## 9. Git Workflow
 
-Always work on a separate branch rather than directly modifying `main`.
+All development should happen through feature branches and Pull Requests.
 
-Get the latest changes:
+### Step 1: Get the latest changes
 
 ```bash
 git checkout main
 git pull origin main
 ```
 
-Create a feature branch:
+### Step 2: Create a feature branch
 
 ```bash
 git checkout -b feature/your-feature-name
 ```
 
-Check your changes:
-
-```bash
-git status
-```
-
-Stage and commit:
+### Step 3: Stage and commit changes
 
 ```bash
 git add .
 git commit -m "Describe your changes"
 ```
 
-Push your branch:
+### Step 4: Push your branch
 
 ```bash
 git push -u origin feature/your-feature-name
 ```
 
-Open a Pull Request on GitHub targeting `main`.
+### Step 5: Open a Pull Request
 
-Before submitting a PR, run the relevant tests and checks.
+Create a Pull Request on GitHub targeting `main`.
 
-## 11. Environment and Security Notes
+Before submitting, ensure that:
 
-- Never commit `.env` files.
-- Never commit Firebase service account JSON files.
-- Do not hardcode passwords, API keys, or access tokens.
-- Use environment variables for local configuration.
-- Do not modify existing database migrations that have already been shared; create new migrations instead.
-- Keep your local branch synchronized with `main`.
-- Do not commit generated directories such as `node_modules`, `.venv`, or `dist`.
+- Your changes are tested.
+- Linting and type checking pass.
+- No environment files or secrets are committed.
+- Your branch is synchronized with the latest changes from `main`.
 
-## 12. Troubleshooting
+---
+
+## 10. Optional: Docker Setup
+
+Docker Compose is available as an alternative for running the database and backend.
+
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+This starts:
+
+- PostgreSQL 16
+- FastAPI backend
+
+API documentation:
+
+http://localhost:8000/docs
+
+To stop the containers:
+
+```bash
+docker compose down
+```
+
+To stop containers and remove the database volume:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** Removing the volume deletes the Docker-managed database data.
+
+If PostgreSQL is already running locally on port `5432`, stop it or change the Docker port mapping before starting Compose.
+
+The frontend is started separately using `npm run dev`.
+
+---
+
+## 11. Troubleshooting
 
 ### PostgreSQL connection refused
 
-Check whether PostgreSQL is running and listening on port `5432`.
+- Ensure PostgreSQL is running.
+- Verify that port `5432` is available.
+- Check the database connection string in `.env`.
 
-### Database authentication failed
+### Password authentication failed
 
-Verify the username, password, database name, and `DATABASE_URL` in `backend/.env`.
+- Verify the database username and password.
+- Ensure the PostgreSQL authentication configuration permits password authentication.
+- Confirm that the password matches the configured database role.
 
-### Python module not found
+### Python dependencies not found
 
-Ensure the backend virtual environment is activated and dependencies are installed:
+Ensure the backend virtual environment is activated:
+
+```bash
+source .venv/bin/activate
+```
+
+Then reinstall dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Frontend dependency errors
+### Frontend dependencies or build errors
 
-Try reinstalling dependencies:
+Try reinstalling frontend dependencies:
 
 ```bash
 rm -rf node_modules
@@ -387,12 +448,4 @@ npm install
 
 ### Port already in use
 
-Check whether another application is already using port `5173`, `8000`, or `5432`. Stop the conflicting process or configure a different port.
-
----
-
-## Project Status
-
-Safe House is under active development. Features and setup instructions may evolve as development progresses.
-
-**Repository:** https://github.com/Mohit-Mano06/safe-house
+Check whether another process is
