@@ -48,16 +48,6 @@ git clone https://github.com/Mohit-Mano06/safe-house.git
 cd safe-house
 ```
 
-The project contains two main directories:
-
-```text
-safe-house/
-├── frontend/
-├── backend/
-├── docker-compose.yml
-└── README.md
-```
-
 ## 4. Database Setup (PostgreSQL)
 
 Make sure PostgreSQL 16 is installed and the server is running.
