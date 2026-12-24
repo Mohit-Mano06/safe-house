@@ -30,22 +30,18 @@ Install the following software before setting up the project.
 | Python | 3.12.x |
 | PostgreSQL | 16.x |
 
+Make sure the software is added to your Windows PATH during installation where applicable.
+
 ### Verify installations
 
-Run the following commands in your terminal:
+Open PowerShell and run:
 
-```bash
+```powershell
 git --version
 node --version
 npm --version
-python3 --version
-psql --version
-```
-
-**Windows users:** If `python3` is not recognized, use:
-
-```powershell
 py -3.12 --version
+psql --version
 ```
 
 Make sure the installed versions match the requirements before proceeding.
@@ -54,7 +50,9 @@ Make sure the installed versions match the requirements before proceeding.
 
 ## 2. Clone the Repository
 
-```bash
+Open PowerShell and run:
+
+```powershell
 git clone https://github.com/Mohit-Mano06/safe-house.git
 cd safe-house
 ```
@@ -65,21 +63,25 @@ cd safe-house
 
 Safe House uses PostgreSQL 16.
 
-Make sure the PostgreSQL server is running before proceeding.
+Make sure the PostgreSQL service is running before proceeding.
 
 ### Step 1: Open PostgreSQL
 
-**macOS (MacPorts installation):**
+Open PowerShell:
 
-```bash
-sudo -u postgres psql -d postgres
-```
-
-**Windows:**
-
-```bash
+```powershell
 psql -U postgres -d postgres
 ```
+
+Enter the password you configured during PostgreSQL installation.
+
+If `psql` is not recognized, add PostgreSQL's `bin` directory to your Windows PATH. It is commonly located at:
+
+```text
+C:\Program Files\PostgreSQL\16\bin
+```
+
+Alternatively, open **SQL Shell (psql)** from the Windows Start menu.
 
 ### Step 2: Create the database user
 
@@ -107,7 +109,9 @@ Exit PostgreSQL:
 
 ### Step 4: Verify the connection
 
-```bash
+In PowerShell:
+
+```powershell
 psql -h localhost -U safehouse -d safehouse -W
 ```
 
@@ -117,31 +121,39 @@ Enter the password configured for the `safehouse` user.
 
 ## 4. Backend Setup
 
-Navigate to the backend directory:
+Open PowerShell at the repository root and navigate to the backend:
 
-```bash
+```powershell
 cd backend
 ```
 
 ### Step 1: Create a Python virtual environment
 
-**macOS / Linux:**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-**Windows (PowerShell):**
-
 ```powershell
 py -3.12 -m venv .venv
+```
+
+Activate it:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks script execution, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Then activate the environment again:
+
+```powershell
 .venv\Scripts\Activate.ps1
 ```
 
 ### Step 2: Install dependencies
 
-```bash
+```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
@@ -150,21 +162,13 @@ pip install -r requirements.txt
 
 Create a local `.env` file using the project's `.env.example` as the template.
 
-If the template is in the backend directory:
-
-**macOS / Linux:**
-
-```bash
-cp .env.example .env
-```
-
-**Windows:**
+From inside the backend directory:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Configure the database connection and other required variables:
+Configure the database connection and other required variables in `.env`:
 
 ```env
 APP_NAME=Safe House API
@@ -185,9 +189,9 @@ Firebase credentials should be configured when working on authentication feature
 
 ### Step 4: Apply database migrations
 
-From inside the backend directory:
+From inside the backend directory, with the virtual environment activated:
 
-```bash
+```powershell
 alembic upgrade head
 ```
 
@@ -195,13 +199,13 @@ This creates or updates the database schema using the existing migration files.
 
 Check the current migration:
 
-```bash
+```powershell
 alembic current
 ```
 
 ### Step 5: Start the backend
 
-```bash
+```powershell
 uvicorn app.main:app --reload
 ```
 
@@ -217,21 +221,29 @@ Keep this terminal running.
 
 ## 5. Frontend Setup
 
-Open a second terminal and navigate to the frontend directory from the repository root:
+Open a **second PowerShell window**.
 
-```bash
+Navigate to the repository's frontend directory:
+
+```powershell
+cd path\to\safe-house\frontend
+```
+
+Alternatively, if starting from the repository root:
+
+```powershell
 cd frontend
 ```
 
 ### Step 1: Install dependencies
 
-```bash
+```powershell
 npm install
 ```
 
 ### Step 2: Start the development server
 
-```bash
+```powershell
 npm run dev
 ```
 
@@ -256,6 +268,8 @@ The frontend and backend run independently during local development.
 
 Ensure PostgreSQL is running before starting the backend.
 
+For normal development, keep the backend and frontend running in separate terminals.
+
 ---
 
 ## 7. Testing and Code Quality
@@ -266,7 +280,7 @@ Run these checks before submitting changes.
 
 Run from the backend directory with the virtual environment activated:
 
-```bash
+```powershell
 pytest -v
 ```
 
@@ -276,25 +290,25 @@ Run from the frontend directory.
 
 **Linting:**
 
-```bash
+```powershell
 npm run lint
 ```
 
 **Type checking:**
 
-```bash
+```powershell
 npm run typecheck
 ```
 
 **Production build:**
 
-```bash
+```powershell
 npm run build
 ```
 
 **Preview production build:**
 
-```bash
+```powershell
 npm run preview
 ```
 
@@ -306,7 +320,7 @@ All relevant checks should pass before submitting a Pull Request.
 
 Alembic manages database schema changes.
 
-Useful commands:
+Useful commands (run from the backend directory with the virtual environment activated):
 
 | Command | Purpose |
 |---|---|
@@ -326,27 +340,27 @@ All development should happen through feature branches and Pull Requests.
 
 ### Step 1: Get the latest changes
 
-```bash
+```powershell
 git checkout main
 git pull origin main
 ```
 
 ### Step 2: Create a feature branch
 
-```bash
+```powershell
 git checkout -b feature/your-feature-name
 ```
 
 ### Step 3: Stage and commit changes
 
-```bash
+```powershell
 git add .
 git commit -m "Describe your changes"
 ```
 
 ### Step 4: Push your branch
 
-```bash
+```powershell
 git push -u origin feature/your-feature-name
 ```
 
@@ -367,9 +381,11 @@ Before submitting, ensure that:
 
 Docker Compose is available as an alternative for running the database and backend.
 
+Install Docker Desktop and make sure it is running.
+
 From the repository root:
 
-```bash
+```powershell
 docker compose up --build
 ```
 
@@ -384,13 +400,13 @@ http://localhost:8000/docs
 
 To stop the containers:
 
-```bash
+```powershell
 docker compose down
 ```
 
 To stop containers and remove the database volume:
 
-```bash
+```powershell
 docker compose down -v
 ```
 
@@ -406,7 +422,7 @@ The frontend is started separately using `npm run dev`.
 
 ### PostgreSQL connection refused
 
-- Ensure PostgreSQL is running.
+- Ensure the PostgreSQL service is running.
 - Verify that port `5432` is available.
 - Check the database connection string in `.env`.
 
@@ -420,26 +436,33 @@ The frontend is started separately using `npm run dev`.
 
 Ensure the backend virtual environment is activated:
 
-```bash
-source .venv/bin/activate
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
 Then reinstall dependencies:
 
-```bash
+```powershell
 pip install -r requirements.txt
+```
+
+### PowerShell blocks virtual environment activation
+
+Run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Then activate again:
+
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
 ### Frontend dependencies or build errors
 
-Try reinstalling frontend dependencies:
-
-```bash
-rm -rf node_modules
-npm install
-```
-
-On Windows PowerShell:
+From the frontend directory:
 
 ```powershell
 Remove-Item node_modules -Recurse -Force
@@ -448,4 +471,12 @@ npm install
 
 ### Port already in use
 
-Check whether another process is
+Check whether another process is using ports `5173`, `8000`, or `5432`. Stop the conflicting process or configure a different port.
+
+---
+
+## Project Status
+
+Safe House is under active development. Features, APIs, and setup instructions may evolve as the project progresses.
+
+**Repository:** https://github.com/Mohit-Mano06/safe-house
