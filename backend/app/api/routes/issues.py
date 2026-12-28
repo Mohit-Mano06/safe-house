@@ -14,6 +14,15 @@ from app.services import issue_service
 router = APIRouter()
 
 
+def require_valid_references(db: Session, project_id, data: dict):
+    field = issue_service.find_invalid_reference(db, project_id, data)
+    if field:
+        raise HTTPException(
+            status_code=422,
+            detail=f"body.{field}: not found in this project",
+        )
+
+
 @router.post(
     "/projects/{project_id}/issues",
     response_model=IssueResponse,
@@ -33,7 +42,9 @@ def create_issue(
         project_id,
         {"Admin", "Member"},
     )
-    return issue_service.create_issue(db, project_id, data.model_dump())
+    values = data.model_dump()
+    require_valid_references(db, project_id, values)
+    return issue_service.create_issue(db, project_id, values)
 
 
 @router.get(
@@ -79,11 +90,9 @@ def update_issue(
         issue.project_id,
         {"Admin", "Member"},
     )
-    return issue_service.update_issue(
-        db,
-        issue,
-        data.model_dump(exclude_unset=True),
-    )
+    values = data.model_dump(exclude_unset=True)
+    require_valid_references(db, issue.project_id, values)
+    return issue_service.update_issue(db, issue, values)
 
 
 @router.delete(

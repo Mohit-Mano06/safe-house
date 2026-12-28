@@ -2,6 +2,30 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.issue import Issue
+from app.models.project import Project, ProjectMembership
+from app.models.sprint import Sprint
+
+
+def find_invalid_reference(db: Session, project_id, data: dict) -> str | None:
+    """Return the first ID field that does not belong to the project."""
+    for field, model in (("parent_id", Issue), ("sprint_id", Sprint)):
+        if data.get(field):
+            target = db.get(model, data[field])
+            if target is None or target.project_id != project_id:
+                return field
+
+    assignee_id = data.get("assignee_id")
+    if assignee_id and db.get(Project, project_id).created_by != assignee_id:
+        membership = db.scalar(
+            select(ProjectMembership).where(
+                ProjectMembership.project_id == project_id,
+                ProjectMembership.user_id == assignee_id,
+            )
+        )
+        if membership is None:
+            return "assignee_id"
+
+    return None
 
 
 def create_issue(db: Session, project_id, data: dict):

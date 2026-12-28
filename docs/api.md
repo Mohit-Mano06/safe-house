@@ -228,10 +228,12 @@ Errors: `401`, `403`, `404`, `422`, `503`.
 | `priority` | string | no | Defaults to `medium` |
 | `story_points` | integer | no | 0 or more |
 | `parent_id` | UUID | no | An issue in the same project |
-| `assignee_id` | UUID | no | A user |
+| `assignee_id` | UUID | no | The project creator or a member |
 | `sprint_id` | UUID | no | A sprint in the same project |
 
-New issues always start as `todo`.
+New issues always start as `todo`. An ID that does not belong to the project returns `422`.
+
+In `/docs`, remove the sample IDs from the request body before you run it.
 
 ```json
 {"title": "Add login", "issue_type": "mission"}
@@ -351,7 +353,6 @@ These need no token. Their paths are not all under the base URL.
 
 ## Known limitations
 
-- `parent_id`, `assignee_id` and `sprint_id` are not checked against the project. An ID from another project is accepted, and an ID that does not exist returns `500` on PostgreSQL.
 - There is no endpoint to add or change project members.
 - There is no endpoint to get a single issue or sprint.
 - Projects cannot be updated or deleted, and sprints cannot be deleted.
