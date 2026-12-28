@@ -20,7 +20,7 @@ class Sprint(Base):
     goal: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(
         String(20),
-        default="Planned",
+        default="planned",
         nullable=False,
     )
     start_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
