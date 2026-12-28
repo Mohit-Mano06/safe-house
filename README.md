@@ -111,7 +111,7 @@ Enter the password configured for the `safehouse` user.
 
 ---
 
-## 4. Backend Setup
+## 3. Backend Setup
 
 Open PowerShell at the repository root and navigate to the backend:
 
@@ -203,15 +203,20 @@ uvicorn app.main:app --reload
 
 The backend will run at:
 
-- API: http://localhost:8000
-- Swagger documentation: http://localhost:8000/docs
-- Health endpoint: http://localhost:8000/health
+- **API base URL:** http://localhost:8000/api/v1
+- **API root:** http://localhost:8000/
+- **Health endpoint:** http://localhost:8000/api/v1/health
+- **Swagger documentation:** http://localhost:8000/docs
+
+The API root (`/`) remains available separately from the versioned API routes.
+
+All application API endpoints use the `/api/v1` base path. Previous `/api/...` paths are no longer supported and return 404.
 
 Keep this terminal running.
 
 ---
 
-## 5. Frontend Setup
+## 4. Frontend Setup
 
 Open a **second PowerShell window**.
 
@@ -247,7 +252,7 @@ Keep this terminal running.
 
 ---
 
-## 6. Running the Application
+## 5. Running the Application
 
 The frontend and backend run independently during local development.
 
@@ -255,6 +260,9 @@ The frontend and backend run independently during local development.
 |---|---|---|
 | Frontend | `npm run dev` | http://localhost:5173 |
 | Backend | `uvicorn app.main:app --reload` | http://localhost:8000 |
+| API base path | — | `http://localhost:8000/api/v1` |
+| Health endpoint | — | http://localhost:8000/api/v1/health |
+| API root | — | http://localhost:8000/ |
 | API Documentation | FastAPI Swagger UI | http://localhost:8000/docs |
 | PostgreSQL | PostgreSQL service | localhost:5432 |
 
@@ -264,7 +272,7 @@ For normal development, keep the backend and frontend running in separate termin
 
 ---
 
-## 7. Testing and Code Quality
+## 6. Testing and Code Quality
 
 Run these checks before submitting changes.
 
@@ -308,7 +316,7 @@ All relevant checks should pass before submitting a Pull Request.
 
 ---
 
-## 8. Database Migrations
+## 7. Database Migrations
 
 Alembic manages database schema changes.
 
@@ -326,7 +334,7 @@ Useful commands (run from the backend directory with the virtual environment act
 
 ---
 
-## 9. Git Workflow
+## 8. Git Workflow
 
 Safe House uses a **single shared development branch** for all development contributions.
 
@@ -415,7 +423,7 @@ Once the Pull Request is approved, it can be merged into `main`.
 
 ---
 
-## 10. Optional: Docker Setup
+## 9. Optional: Docker Setup
 
 Docker Compose is available as an alternative for running the database and backend.
 
@@ -431,6 +439,14 @@ This starts:
 
 - PostgreSQL 16
 - FastAPI backend
+
+API base path:
+
+http://localhost:8000/api/v1
+
+Health endpoint:
+
+http://localhost:8000/api/v1/health
 
 API documentation:
 
@@ -456,7 +472,7 @@ The frontend is started separately using `npm run dev`.
 
 ---
 
-## 11. Troubleshooting
+## 10. Troubleshooting
 
 ### PostgreSQL connection refused
 
@@ -510,6 +526,19 @@ npm install
 ### Port already in use
 
 Check whether another process is using ports `5173`, `8000`, or `5432`. Stop the conflicting process or configure a different port.
+
+### API endpoint returns 404
+
+Check that the endpoint uses the `/api/v1` prefix.
+
+For example:
+
+```text
+Correct: http://localhost:8000/api/v1/health
+Old:     http://localhost:8000/api/health
+```
+
+Old `/api/...` routes are intentionally no longer available.
 
 ---
 

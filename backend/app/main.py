@@ -4,6 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import auth, issues, projects, sprints, users
 from app.core.config import settings
 
+API_V1_PREFIX = "/api/v1"
+
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
@@ -18,11 +20,31 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
-app.include_router(users.router, prefix="/api/users", tags=["Users"])
-app.include_router(projects.router, prefix="/api/projects", tags=["Projects"])
-app.include_router(issues.router, prefix="/api/issues", tags=["Issues"])
-app.include_router(sprints.router, prefix="/api/sprints", tags=["Sprints"])
+app.include_router(
+    auth.router,
+    prefix=f"{API_V1_PREFIX}/auth",
+    tags=["Authentication"],
+)
+app.include_router(
+    users.router,
+    prefix=f"{API_V1_PREFIX}/users",
+    tags=["Users"],
+)
+app.include_router(
+    projects.router,
+    prefix=f"{API_V1_PREFIX}/projects",
+    tags=["Projects"],
+)
+app.include_router(
+    issues.router,
+    prefix=f"{API_V1_PREFIX}/issues",
+    tags=["Issues"],
+)
+app.include_router(
+    sprints.router,
+    prefix=f"{API_V1_PREFIX}/sprints",
+    tags=["Sprints"],
+)
 
 
 @app.get("/")
@@ -33,6 +55,6 @@ def root():
     }
 
 
-@app.get("/api/health")
+@app.get(f"{API_V1_PREFIX}/health")
 def health():
     return {"status": "healthy"}
