@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="sh-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4EDEA3"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="sh-ice" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#DCE8F8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Roof + Left Chimney -->
+  <path
+    d="M256 76L76 218H120L256 112L392 218H436L256 76Z"
+    fill="url(#sh-ice)"
+  />
+  <rect x="138" y="106" width="32" height="62" rx="2" fill="url(#sh-ice)"/>
+
+  <!-- Inner Gradient Chevron -->
+  <path
+    d="M256 132L172 198H206L256 158L306 198H340L256 132Z"
+    fill="url(#sh-accent)"
+  />
+
+  <!-- Row 1: Top Task Bar -->
+  <rect x="138" y="226" width="222" height="48" rx="8" fill="url(#sh-ice)"/>
+  <rect x="150" y="238" width="24" height="24" rx="5" fill="url(#sh-accent)"/>
+  <rect x="186" y="242" width="110" height="6" rx="3" fill="#1E293B" opacity="0.75"/>
+  <rect x="186" y="254" width="68" height="6" rx="3" fill="#1E293B" opacity="0.55"/>
+
+  <!-- Row 2: Middle Task Bar + Right Gradient Tile -->
+  <rect x="110" y="286" width="222" height="48" rx="8" fill="url(#sh-ice)"/>
+  <rect x="122" y="298" width="24" height="24" rx="5" fill="url(#sh-accent)"/>
+  <rect x="158" y="302" width="110" height="6" rx="3" fill="#1E293B" opacity="0.75"/>
+  <rect x="158" y="314" width="68" height="6" rx="3" fill="#1E293B" opacity="0.55"/>
+  <rect x="344" y="286" width="48" height="48" rx="8" fill="url(#sh-accent)"/>
+
+  <!-- Row 3: Bottom Task Bar + Right Gradient Tile -->
+  <rect x="138" y="346" width="166" height="48" rx="8" fill="url(#sh-ice)"/>
+  <rect x="150" y="358" width="24" height="24" rx="5" fill="url(#sh-accent)"/>
+  <rect x="186" y="362" width="82" height="6" rx="3" fill="#1E293B" opacity="0.75"/>
+  <rect x="186" y="374" width="54" height="6" rx="3" fill="#1E293B" opacity="0.55"/>
+  <rect x="316" y="346" width="48" height="48" rx="8" fill="url(#sh-accent)"/>
+</svg>
