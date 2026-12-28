@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import auth, issues, projects, sprints, users
 from app.core.config import settings
 from app.core.errors import register_error_handlers
+from app.schemas.system import HealthResponse, RootResponse
 
 API_V1_PREFIX = "/api/v1"
 
@@ -50,7 +51,7 @@ app.include_router(
 )
 
 
-@app.get("/")
+@app.get("/", response_model=RootResponse)
 def root():
     return {
         "message": "Safe House API is running",
@@ -58,6 +59,6 @@ def root():
     }
 
 
-@app.get(f"{API_V1_PREFIX}/health")
+@app.get(f"{API_V1_PREFIX}/health", response_model=HealthResponse)
 def health():
     return {"status": "healthy"}

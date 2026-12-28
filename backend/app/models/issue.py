@@ -24,12 +24,12 @@ class Issue(Base):
     issue_type: Mapped[str] = mapped_column(String(30), nullable=False)
     status: Mapped[str] = mapped_column(
         String(30),
-        default="To Do",
+        default="todo",
         nullable=False,
     )
     priority: Mapped[str] = mapped_column(
         String(20),
-        default="Medium",
+        default="medium",
         nullable=False,
     )
     story_points: Mapped[int | None] = mapped_column(Integer)
