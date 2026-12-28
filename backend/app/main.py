@@ -40,12 +40,12 @@ app.include_router(
 )
 app.include_router(
     issues.router,
-    prefix=f"{API_V1_PREFIX}/issues",
+    prefix=API_V1_PREFIX,
     tags=["Issues"],
 )
 app.include_router(
     sprints.router,
-    prefix=f"{API_V1_PREFIX}/sprints",
+    prefix=API_V1_PREFIX,
     tags=["Sprints"],
 )
 

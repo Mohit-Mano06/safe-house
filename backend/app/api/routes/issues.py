@@ -12,7 +12,7 @@ from app.services import issue_service
 router = APIRouter()
 
 
-@router.post("/{project_id}", response_model=IssueResponse, status_code=201)
+@router.post("/projects/{project_id}/issues", response_model=IssueResponse, status_code=201)
 def create_issue(
     project_id: uuid.UUID,
     data: IssueCreate,
@@ -28,7 +28,7 @@ def create_issue(
     return issue_service.create_issue(db, project_id, data.model_dump())
 
 
-@router.get("/{project_id}", response_model=list[IssueResponse])
+@router.get("/projects/{project_id}/issues", response_model=list[IssueResponse])
 def list_issues(
     project_id: uuid.UUID,
     firebase_user: dict = Depends(get_current_user),
@@ -42,7 +42,7 @@ def list_issues(
     return issue_service.get_project_issues(db, project_id)
 
 
-@router.patch("/item/{issue_id}", response_model=IssueResponse)
+@router.patch("/issues/{issue_id}", response_model=IssueResponse)
 def update_issue(
     issue_id: uuid.UUID,
     data: IssueUpdate,
@@ -65,7 +65,7 @@ def update_issue(
     )
 
 
-@router.delete("/item/{issue_id}", status_code=204)
+@router.delete("/issues/{issue_id}", status_code=204)
 def delete_issue(
     issue_id: uuid.UUID,
     firebase_user: dict = Depends(get_current_user),

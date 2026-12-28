@@ -16,7 +16,7 @@ from app.services import sprint_service
 router = APIRouter()
 
 
-@router.post("/{project_id}", response_model=SprintResponse, status_code=201)
+@router.post("/projects/{project_id}/sprints", response_model=SprintResponse, status_code=201)
 def create_sprint(
     project_id: uuid.UUID,
     data: SprintCreate,
@@ -32,7 +32,7 @@ def create_sprint(
     return sprint_service.create_sprint(db, project_id, data.model_dump())
 
 
-@router.get("/{project_id}", response_model=list[SprintResponse])
+@router.get("/projects/{project_id}/sprints", response_model=list[SprintResponse])
 def list_sprints(
     project_id: uuid.UUID,
     firebase_user: dict = Depends(get_current_user),
@@ -46,7 +46,7 @@ def list_sprints(
     return sprint_service.get_project_sprints(db, project_id)
 
 
-@router.patch("/item/{sprint_id}", response_model=SprintResponse)
+@router.patch("/sprints/{sprint_id}", response_model=SprintResponse)
 def update_sprint(
     sprint_id: uuid.UUID,
     data: SprintUpdate,
