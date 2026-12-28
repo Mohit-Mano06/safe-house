@@ -212,6 +212,24 @@ The API root (`/`) remains available separately from the versioned API routes.
 
 All application API endpoints use the `/api/v1` base path. Previous `/api/...` paths are no longer supported and return 404.
 
+### API documentation
+
+The full reference, with request and response examples, is in [docs/api.md](docs/api.md).
+
+With the backend running, open http://localhost:8000/docs to browse and try every endpoint. The raw OpenAPI schema is at http://localhost:8000/openapi.json.
+
+Every endpoint except `/` and `/api/v1/health` needs a Firebase ID token in this header:
+
+```
+Authorization: Bearer <Firebase ID token>
+```
+
+In `/docs`, select **Authorize** and paste the token without the word `Bearer`. The frontend cannot sign in with Firebase yet, so the token has to come from your Firebase project by other means. The backend also needs `FIREBASE_SERVICE_ACCOUNT_PATH` and `FIREBASE_PROJECT_ID`; without them, protected endpoints return 503.
+
+Errors are returned as `{"code": "not_found", "message": "Project not found"}`.
+
+The project, issue and sprint lists return the oldest items first and accept `limit` (default 50, maximum 100) and `offset`.
+
 Keep this terminal running.
 
 ---

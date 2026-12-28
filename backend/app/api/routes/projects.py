@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.pagination import Pagination
+from app.core.errors import error_responses
 from app.core.permissions import require_project_access
 from app.core.security import get_current_user
 from app.db.session import get_db
@@ -15,7 +16,13 @@ from app.services.auth_service import get_or_create_user
 router = APIRouter()
 
 
-@router.post("/", response_model=ProjectResponse, status_code=201)
+@router.post(
+    "/",
+    response_model=ProjectResponse,
+    status_code=201,
+    summary="Create a project",
+    responses=error_responses(401, 409, 422, 503),
+)
 def create_project(
     data: ProjectCreate,
     firebase_user: dict = Depends(get_current_user),
@@ -34,7 +41,12 @@ def create_project(
         )
 
 
-@router.get("/", response_model=list[ProjectResponse])
+@router.get(
+    "/",
+    response_model=list[ProjectResponse],
+    summary="List your projects",
+    responses=error_responses(401, 422, 503),
+)
 def list_projects(
     page: Pagination = Depends(),
     firebase_user: dict = Depends(get_current_user),
@@ -46,7 +58,12 @@ def list_projects(
     )
 
 
-@router.get("/{project_id}", response_model=ProjectResponse)
+@router.get(
+    "/{project_id}",
+    response_model=ProjectResponse,
+    summary="Get a project",
+    responses=error_responses(401, 403, 404, 422, 503),
+)
 def get_project(
     project_id: uuid.UUID,
     firebase_user: dict = Depends(get_current_user),

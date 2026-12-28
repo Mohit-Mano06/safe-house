@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.pagination import Pagination
+from app.core.errors import error_responses
 from app.core.permissions import require_project_access
 from app.core.security import get_current_user
 from app.db.session import get_db
@@ -13,7 +14,13 @@ from app.services import issue_service
 router = APIRouter()
 
 
-@router.post("/projects/{project_id}/issues", response_model=IssueResponse, status_code=201)
+@router.post(
+    "/projects/{project_id}/issues",
+    response_model=IssueResponse,
+    status_code=201,
+    summary="Create an issue in a project",
+    responses=error_responses(401, 403, 404, 422, 503),
+)
 def create_issue(
     project_id: uuid.UUID,
     data: IssueCreate,
@@ -29,7 +36,12 @@ def create_issue(
     return issue_service.create_issue(db, project_id, data.model_dump())
 
 
-@router.get("/projects/{project_id}/issues", response_model=list[IssueResponse])
+@router.get(
+    "/projects/{project_id}/issues",
+    response_model=list[IssueResponse],
+    summary="List a project's issues",
+    responses=error_responses(401, 403, 404, 422, 503),
+)
 def list_issues(
     project_id: uuid.UUID,
     page: Pagination = Depends(),
@@ -46,7 +58,12 @@ def list_issues(
     )
 
 
-@router.patch("/issues/{issue_id}", response_model=IssueResponse)
+@router.patch(
+    "/issues/{issue_id}",
+    response_model=IssueResponse,
+    summary="Update an issue",
+    responses=error_responses(401, 403, 404, 422, 503),
+)
 def update_issue(
     issue_id: uuid.UUID,
     data: IssueUpdate,
@@ -69,7 +86,12 @@ def update_issue(
     )
 
 
-@router.delete("/issues/{issue_id}", status_code=204)
+@router.delete(
+    "/issues/{issue_id}",
+    status_code=204,
+    summary="Delete an issue",
+    responses=error_responses(401, 403, 404, 422, 503),
+)
 def delete_issue(
     issue_id: uuid.UUID,
     firebase_user: dict = Depends(get_current_user),

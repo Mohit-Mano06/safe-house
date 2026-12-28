@@ -5,6 +5,7 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 logger = logging.getLogger(__name__)
@@ -20,6 +21,22 @@ ERROR_CODES = {
     500: "internal_error",
     503: "service_unavailable",
 }
+
+
+class ErrorResponse(BaseModel):
+    code: str
+    message: str
+
+
+def error_responses(*status_codes: int) -> dict:
+    """Describe the errors an endpoint can return, for the API docs."""
+    return {
+        status_code: {
+            "model": ErrorResponse,
+            "description": ERROR_CODES[status_code],
+        }
+        for status_code in status_codes
+    }
 
 
 def error_response(
