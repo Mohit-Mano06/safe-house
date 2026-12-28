@@ -1,6 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.permissions import require_project_access
@@ -20,7 +21,16 @@ def create_project(
     db: Session = Depends(get_db),
 ):
     user = get_or_create_user(db, firebase_user)
-    return project_service.create_project(db, data.model_dump(), user.id)
+    try:
+        return project_service.create_project(db, data.model_dump(), user.id)
+    except IntegrityError:
+        db.rollback()
+        if not project_service.get_project_by_key(db, data.key):
+            raise
+        raise HTTPException(
+            status_code=409,
+            detail=f"A project with key {data.key} already exists",
+        )
 
 
 @router.get("/", response_model=list[ProjectResponse])

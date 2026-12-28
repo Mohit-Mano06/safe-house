@@ -31,3 +31,7 @@ def get_user_projects(db: Session, user_id):
 
 def get_project(db: Session, project_id):
     return db.get(Project, project_id)
+
+
+def get_project_by_key(db: Session, key: str):
+    return db.scalar(select(Project).where(Project.key == key))

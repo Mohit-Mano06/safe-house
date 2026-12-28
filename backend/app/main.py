@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import auth, issues, projects, sprints, users
 from app.core.config import settings
+from app.core.errors import register_error_handlers
 
 API_V1_PREFIX = "/api/v1"
 
@@ -11,6 +12,8 @@ app = FastAPI(
     version="1.0.0",
     description="Safe House - Jira Clone Backend API",
 )
+
+register_error_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,
