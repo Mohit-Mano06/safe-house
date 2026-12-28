@@ -20,11 +20,14 @@ def create_project(db: Session, data: dict, user_id):
     return project
 
 
-def get_user_projects(db: Session, user_id):
+def get_user_projects(db: Session, user_id, limit: int, offset: int):
     statement = (
         select(Project)
         .join(ProjectMembership)
         .where(ProjectMembership.user_id == user_id)
+        .order_by(Project.created_at, Project.id)
+        .limit(limit)
+        .offset(offset)
     )
     return db.scalars(statement).all()
 

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.api.pagination import Pagination
 from app.core.permissions import require_project_access
 from app.core.security import get_current_user
 from app.db.session import get_db
@@ -35,11 +36,14 @@ def create_project(
 
 @router.get("/", response_model=list[ProjectResponse])
 def list_projects(
+    page: Pagination = Depends(),
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     user = get_or_create_user(db, firebase_user)
-    return project_service.get_user_projects(db, user.id)
+    return project_service.get_user_projects(
+        db, user.id, page.limit, page.offset
+    )
 
 
 @router.get("/{project_id}", response_model=ProjectResponse)

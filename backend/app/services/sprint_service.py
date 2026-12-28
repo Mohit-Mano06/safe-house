@@ -12,8 +12,14 @@ def create_sprint(db: Session, project_id, data: dict):
     return sprint
 
 
-def get_project_sprints(db: Session, project_id):
-    statement = select(Sprint).where(Sprint.project_id == project_id)
+def get_project_sprints(db: Session, project_id, limit: int, offset: int):
+    statement = (
+        select(Sprint)
+        .where(Sprint.project_id == project_id)
+        .order_by(Sprint.created_at, Sprint.id)
+        .limit(limit)
+        .offset(offset)
+    )
     return db.scalars(statement).all()
 
 

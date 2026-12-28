@@ -12,8 +12,14 @@ def create_issue(db: Session, project_id, data: dict):
     return issue
 
 
-def get_project_issues(db: Session, project_id):
-    statement = select(Issue).where(Issue.project_id == project_id)
+def get_project_issues(db: Session, project_id, limit: int, offset: int):
+    statement = (
+        select(Issue)
+        .where(Issue.project_id == project_id)
+        .order_by(Issue.created_at, Issue.id)
+        .limit(limit)
+        .offset(offset)
+    )
     return db.scalars(statement).all()
 
 

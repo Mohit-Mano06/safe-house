@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.pagination import Pagination
 from app.core.permissions import require_project_access
 from app.core.security import get_current_user
 from app.db.session import get_db
@@ -31,6 +32,7 @@ def create_issue(
 @router.get("/projects/{project_id}/issues", response_model=list[IssueResponse])
 def list_issues(
     project_id: uuid.UUID,
+    page: Pagination = Depends(),
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -39,7 +41,9 @@ def list_issues(
         firebase_user,
         project_id,
     )
-    return issue_service.get_project_issues(db, project_id)
+    return issue_service.get_project_issues(
+        db, project_id, page.limit, page.offset
+    )
 
 
 @router.patch("/issues/{issue_id}", response_model=IssueResponse)

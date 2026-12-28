@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.pagination import Pagination
 from app.core.permissions import require_project_access
 from app.core.security import get_current_user
 from app.db.session import get_db
@@ -35,6 +36,7 @@ def create_sprint(
 @router.get("/projects/{project_id}/sprints", response_model=list[SprintResponse])
 def list_sprints(
     project_id: uuid.UUID,
+    page: Pagination = Depends(),
     firebase_user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -43,7 +45,9 @@ def list_sprints(
         firebase_user,
         project_id,
     )
-    return sprint_service.get_project_sprints(db, project_id)
+    return sprint_service.get_project_sprints(
+        db, project_id, page.limit, page.offset
+    )
 
 
 @router.patch("/sprints/{sprint_id}", response_model=SprintResponse)

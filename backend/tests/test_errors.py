@@ -121,7 +121,7 @@ def test_invalid_body_returns_422(client):
 def test_unexpected_error_returns_500_without_details(
     client, monkeypatch, caplog
 ):
-    def fail(db, user_id):
+    def fail(db, user_id, limit, offset):
         raise RuntimeError("secret SELECT * FROM users")
 
     monkeypatch.setattr(project_service, "get_user_projects", fail)
