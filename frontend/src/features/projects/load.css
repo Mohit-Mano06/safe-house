@@ -1,0 +1,16 @@
+.project-loading > div { width:min(1140px,90%); margin:clamp(112px,14svh,154px) auto; }
+.project-skeleton { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:86px; }
+.project-skeleton i,.project-failure {
+  background:linear-gradient(140deg,#1e3249ad,#111e30ba);
+  border:1px solid #c8e1ff20;border-radius:22px;
+  box-shadow:inset 0 1px #ffffff15;min-height:226px;
+}
+.project-failure {max-width:480px;padding:32px;text-align:center}
+#picker .project-failure h2 {font-size:20px;margin-bottom:20px}
+.project-failure button {color:#deedff;margin:4px}
+@media(prefers-reduced-motion:no-preference){
+  .project-skeleton i {animation:project-pulse 1.4s ease-in-out infinite alternate}
+  @keyframes project-pulse {from{opacity:.55}to{opacity:1}}
+}
+@media(max-width:1020px){.project-skeleton{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.project-skeleton{grid-template-columns:1fr}}

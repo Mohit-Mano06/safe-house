@@ -1,0 +1,23 @@
+# Stage 6B.3 workspace data handoff
+
+The signed-in app still opens an in-memory demo. Firebase and /api/access still control entry. The project picker, switcher, overview and issue editor share a TanStack Query snapshot keyed by Firebase UID. Each mounted user session owns its QueryClient. A reload or sign-out discards edits. Recent project keys remain a separate local preference. The demo does not use network availability to decide whether to load.
+
+## Service boundaries
+
+- src/services/workspace/types.ts defines the UI models, API issue fields, role checks, query keys and safe error messages. Use canWrite for issue edits. An unknown role grants no write controls. Authorization must also be enforced on the server.
+- demo.ts loads cloned sample projects and seeded issues. Demo IDs, display initials, role labels and the Backlog display state are local conveniences. Never send them as API IDs or workflow statuses.
+- api.ts implements the read paths from ../docs/api.md. Supply a trusted deployment-owned /api/v1 base and getWorkspaceIdToken from services/firebase.ts after backend approval. Never derive the base from a request parameter. The adapter is intentionally disconnected from the deployed UI. There is no environment toggle that bypasses auth or silently restores samples.
+- queries.ts provides profile, project list and per-project overview query options. Scope every query to a signed-in UID. Use the backend profile UUID returned by /auth/me for assignee comparisons. This profile GET can initialize the user's backend record. The adapter sends no project, sprint or issue mutations.
+- Projects.tsx owns session isolation, loading, error, retry and empty states. The responsive skeleton follows the project grid and respects reduced motion. Non-retryable access failures present sign-out. Demo data is immediate, so the skeleton may be brief.
+
+## Mapping and limits
+
+Resolve the route key against accessible projects, then use the UUID for requests. Fetch the list once without additional per-card requests. The current API returns plain arrays. Request 100 at a time until a short page, including an empty page after an exact multiple. The planned items/limit/offset/total format is also accepted. Reject inconsistent pages, duplicates and mismatched projects. Offset pagination cannot guarantee a consistent snapshot while records change. Prefer the target board and backlog endpoints when available.
+
+The live overview loads project detail, then its sprint and issue pages. Keep todo, in_progress and done independent from sprint assignment. Only issues assigned to the single active sprint contribute to completion. No active sprint gives null counts. An empty active sprint has zero counts and no percentage. Multiple active sprints and dangling sprint references reject the result. Default backlog excludes completed work and Chapters. Project work uses assignee UUID, regardless of sprint. The UI still uses the demo overview calculation and demo roster until Stage 8.
+
+## Verification and next steps
+
+Run npm test, npm run typecheck, npm run lint and npm run build from frontend. The API tests use injected HTTP fixtures and native TypeScript imports (use Node 24.12+). No Firebase credentials are required for these fixtures. For manual QA, check that switching projects retains edits, signing out clears them, invalid project links return to the picker, and empty/active/viewer projects render correctly.
+
+Before live use, coordinate backend approval/revocation checks and project role enforcement. Confirm the final roster and role schema, connect API query results to the views, replace initials with backend IDs, implement authorized mutations plus invalidation and conflict handling, and test with a staging backend. Never treat demo roles as access control. Full integration, live authorization testing and Stage 6C issue interactions remain separate work.

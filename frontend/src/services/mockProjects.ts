@@ -1,16 +1,8 @@
-export type Project = {
-  description?: string | null
-  name: string
-  key: string
-  role: 'Admin' | 'Member' | 'Viewer'
-  sprint: string
-  team: string[]
-  i: number
-}
+import type { Project } from './workspace/types.ts'
 export const sample: Project[] = [
   {
     name: 'SafeHouse',
-    key: 'SH', description: 'Plan the workspace, track issues and ship the first release.',
+    id: 'demo-SH', key: 'SH', description: 'Plan the workspace, track issues and ship the first release.',
     role: 'Admin',
     sprint: 'Sprint 03',
     team: ['AK', 'RM', 'SK', 'VN', 'AD'],
@@ -18,16 +10,16 @@ export const sample: Project[] = [
   },
   {
     name: 'Orbit',
-    key: 'ORB', description: 'Map the onboarding journey and measure product adoption.',
+    id: 'demo-ORB', key: 'ORB', description: 'Map the onboarding journey and measure product adoption.',
     role: 'Member',
     sprint: 'Sprint 08',
     team: ['RM', 'VN', 'AK'],
     i: 1,
   },
-  { name: 'Relay', key: 'RLY', description: 'Coordinate launch checklists and handoffs across teams.', role: 'Admin', sprint: '', team: ['AK', 'SK', 'AD', 'RM'], i: 2 },
+  { name: 'Relay', id: 'demo-RLY', key: 'RLY', description: 'Coordinate launch checklists and handoffs across teams.', role: 'Admin', sprint: '', team: ['AK', 'SK', 'AD', 'RM'], i: 2 },
   {
     name: 'Tide',
-    key: 'TDE', description: 'Collect customer feedback and explore research questions.',
+    id: 'demo-TDE', key: 'TDE', description: 'Collect customer feedback and explore research questions.',
     role: 'Viewer',
     sprint: 'Sprint 02',
     team: ['AD', 'AK', 'VN', 'SK', 'RM', 'ND'],

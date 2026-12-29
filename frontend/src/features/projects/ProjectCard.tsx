@@ -1,4 +1,4 @@
-import type { Project } from '@/services/mockProjects'
+import type { Project } from '@/services/workspace/types'
 import { Mark, Weave } from './Artwork'
 import { tint } from './artworkTheme'
 import { ArrowUpRight } from 'lucide-react'

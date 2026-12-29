@@ -1,8 +1,12 @@
+import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
+import { demoQuery } from '@/services/workspace/queries'
+import { workspaceMessage, WorkspaceError } from '@/services/workspace/types'
+import './load.css'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { Workspace } from '../workspace/Workspace'
-import { destination, readLocation, seed } from '../workspace/model.mjs'
+import { destination, readLocation } from '../workspace/model.mjs'
 import { useState, useRef, useLayoutEffect } from 'react'
-import { sample, type Project } from '@/services/mockProjects'
+import type { Issue, Project, WorkspaceData } from '@/services/workspace/types'
 import { animate } from '@/lib/animation'
 import { ProjectDialog } from './ProjectDialog'
 import { ProjectCard } from './ProjectCard'
@@ -14,15 +18,49 @@ function subscribe(fn: () => void) {
   return () => window.removeEventListener('hashchange', fn)
 }
 const labels = { recent: 'Recent first', alpha: 'Name A–Z', key: 'Project key' }
-export function Projects({ ready, signOut, user, signingOut, signOutError }: { ready: boolean; signOut: () => void; user: User; signingOut: boolean; signOutError: string }) {
-  const [projects, setProjects] = useState(sample),
-    [term, setTerm] = useState(''),
+type Props = { ready: boolean; user: User; signOut: () => void; signingOut: boolean; signOutError: string }
+
+export function Projects(props: Props) {
+  return <WorkspaceSession key={props.user.uid} {...props} />
+}
+
+function WorkspaceSession(props: Props) {
+  const [client] = useState(() => new QueryClient())
+  return <QueryClientProvider client={client}><ProjectLoader {...props}/></QueryClientProvider>
+}
+
+function ProjectLoader(props: Props) {
+  const client = useQueryClient()
+  const options = demoQuery(props.user.uid)
+  const result = useQuery(options)
+  if (result.isPending || result.isError) {
+    if (!props.ready) return null
+    const denied = result.error instanceof WorkspaceError && [401,403].includes(result.error.status)
+    return <div id="picker" className="project-loading">
+      {result.isError ? <div className="project-failure" role="alert">
+        <h2>{workspaceMessage(result.error)}</h2>
+        {!denied && <button className="plain" onClick={()=>void result.refetch()}>Try again</button>}
+        <button className="plain" disabled={props.signingOut} onClick={props.signOut}>Sign out</button>
+        {props.signOutError && <p>{props.signOutError}</p>}
+      </div> : <div role="status" aria-busy="true" aria-label="Loading projects">
+        <div className="project-skeleton" aria-hidden="true"><i/><i/><i/></div>
+      </div>}
+    </div>
+  }
+  const update = (change: Partial<WorkspaceData>) =>
+    client.setQueryData<WorkspaceData>(options.queryKey, old => old && {...old, ...change})
+  return <ProjectViews {...props} {...result.data}
+    setIssues={issues=>update({issues})} setProjects={projects=>update({projects})}/>
+}
+
+function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects, issues, setIssues, setProjects }:
+  Props & WorkspaceData & {setIssues:(items:Issue[])=>void; setProjects:(items:Project[])=>void}) {
+  const [term, setTerm] = useState(''),
     [sort, setSort] = useState('recent')
   const [menu, setMenu] = useState(''),
     [selected, setSelected] = useState<'new' | null>(null)
   const hash = useSyncExternalStore(subscribe, () => location.hash)
   const route = readLocation(projects, hash)
-  const [issues, setIssues] = useState(() => seed(sample))
   const opened = route?.project.key
   useEffect(() => {
     if (ready && opened) recentKeys(user.uid, opened)
@@ -180,7 +218,7 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
           <div id="projectMessage" role="status">
             {term.trim() && items.length
               ? items.length + ' matching project' + (items.length === 1 ? '' : 's')
-              : ''}
+              : hash && hash !== '#/' ? 'Project or page unavailable. Choose an accessible project.' : ''}
           </div>
         </div>
       </div>

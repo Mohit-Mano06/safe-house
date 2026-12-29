@@ -1,9 +1,8 @@
 import { ArrowRight, ArrowUpRight, CalendarDays, CheckCircle2, CircleDashed, CircleDot, Columns3, Layers, ListTodo } from 'lucide-react'
-import type {Project} from '@/services/mockProjects'
-import {destination,overviewSummary,seed,stages} from './model.mjs'
+import type {Issue,Project} from '@/services/workspace/types'
+import {destination,overviewSummary,stages} from './model.mjs'
 import './overview.css'
 
-type Issue = ReturnType<typeof seed>[number]
 type Props = { project:Project; issues:Issue[]; assignee:string; openIssue:(issue:Issue)=>void }
 const statusIcons = [CircleDashed,CircleDot,CheckCircle2]
 export function Overview({project,issues,assignee,openIssue}:Props) {

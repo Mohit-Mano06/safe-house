@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { Project } from '@/services/mockProjects'
+import type { Project } from '@/services/workspace/types'
 import { animate } from '@/lib/animation'
 import { projectError, suggestKey } from './filter.mjs'
 
@@ -61,7 +61,7 @@ export function ProjectDialog({ projects, close, add, initials }: Props) {
                   setProblem(error)
                   return
                 }
-                add({ name, key, role: 'Admin', description: String(data.get('description')).trim() || null, team: [initials], sprint: '', i: 1 + projects.length % 3 })
+                add({ id: 'demo-' + key, name, key, role: 'Admin', description: String(data.get('description')).trim() || null, team: [initials], sprint: '', i: 1 + projects.length % 3 })
               }}
             >
               <label>

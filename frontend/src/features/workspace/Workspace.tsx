@@ -1,14 +1,14 @@
+import {canWrite} from '@/services/workspace/types'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {ArrowLeft,CalendarDays,CheckCircle2,CircleDashed,CircleDot,Columns3,Diamond,Layers,Library,Check,Signal,LogOut,Menu,PanelLeft,Plus,Search,SquareCheck,X,Rows3,GitBranch,Users,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
-import type {Project} from '@/services/mockProjects'
+import type {Issue,Project} from '@/services/workspace/types'
 import logo from '@/assets/logo.svg?inline'
 import {Weave} from '../projects/Artwork'
 import {tint,people} from '../projects/artworkTheme'
-import {destination,stages,pages,visibleIssues,nextId,seed} from './model.mjs'
+import {destination,stages,pages,visibleIssues,nextId} from './model.mjs'
 import './workspace.css'
 import {Overview} from './Overview'
 
-type Issue = ReturnType<typeof seed>[number]
 type Props = {
   project:Project; projects:Project[]; page:string; issues:Issue[]; update:(items:Issue[])=>void
   account:string; initials:string; signOut:()=>void; signingOut:boolean; error:string
@@ -67,10 +67,10 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   const sprint=all.filter(i=>i.status!=='Backlog')
   const done=sprint.filter(i=>i.status==='Done').length
   const shown:Issue[]=visibleIssues(issues,p.key,page,q,owner,kind,initials)
-  const write=p.role!=='Viewer'
+  const write=canWrite(p.role)
   const source=draft && projects.find(pr=>pr.key===draft.project)
   const isNew=draft&&!issues.some(i=>i.id===draft.id)
-  const readOnly=source?.role==='Viewer'
+  const readOnly=!canWrite(source?.role)
   const query=global.trim().toLowerCase()
   const matches=projects.filter(pr=>(pr.name+' '+pr.key).toLowerCase().includes(query))
   const hits=panel==='Find anything'?issues.filter(i=>(i.id+' '+i.title).toLowerCase().includes(query)):[]
@@ -171,7 +171,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
     {draft&&source&&<Drawer editor title={(isNew?'New issue':draft.id)+' · '+source.name} close={()=>edit(null)}>{dismiss=>
       <form onSubmit={e=>{
         e.preventDefault()
-        if(!draft.title.trim()||source.role==='Viewer')return
+        if(!draft.title.trim()||readOnly)return
         const saved={...draft,title:draft.title.trim()}
         update(isNew?[saved,...issues]:issues.map(i=>i.id===draft.id?saved:i))
         dismiss();reset()
