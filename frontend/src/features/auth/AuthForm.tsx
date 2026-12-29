@@ -3,8 +3,7 @@ import { animate, fade, reduced } from '@/lib/animation'
 import { navigate } from '@/routes/navigation'
 import { passwordStrength } from './password.mjs'
 import { GoogleIcon } from './GoogleIcon'
-import type { User } from 'firebase/auth'
-import { awaitingLink, beginRegistration, resumeRegistration, finishRegistration, resetWorkspacePassword, signInWithEmail, signInWithGoogle } from '@/services/firebase'
+import { createAccount, signedInMember, resetWorkspacePassword, signInWithEmail, signInWithGoogle } from '@/services/firebase'
 import { authErrorMessage } from '@/services/authErrors.mjs'
 
 function Meter({ value }: { value: string }) {
@@ -66,14 +65,13 @@ type Props = { signup: boolean; busy: boolean; initializing: boolean; configurat
 export function AuthForm({ signup, busy, initializing, configurationError, onSuccess }: Props) {
   const [email, setEmail] = useState(''),
     [value, setValue] = useState(''),
-    [step, setStep] = useState<'email' | 'password' | 'reset' | 'invite'>('email')
+    [step, setStep] = useState<'email' | 'password' | 'reset' | 'invite' | 'active'>('email')
   const [visible, setVisible] = useState(false),
     [error, setError] = useState('')
-  const [setupUser, setSetupUser] = useState<User | null>(null)
   const [remember, setRemember] = useState(false)
-  const [pending, setPending] = useState<'Email' | 'Google' | 'Reset' | 'Verify' | null>(null)
+  const [pending, setPending] = useState<'Email' | 'Google' | 'Reset' | null>(null)
   const password = step === 'password',
-    reset = step === 'reset' || step === 'invite'
+    reset = step !== 'email' && !password
   const disabled = busy || initializing || !!pending
   const content = useRef<HTMLDivElement>(null),
     mail = useRef<HTMLInputElement>(null),
@@ -131,16 +129,20 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
       )
     previous.current = height
   }, [step, signup, error])
+  function setupError(err: unknown) {
+    const reason = (err as Error)?.message
+    if (reason === 'already-signed-in') return navigate('/projects', true)
+    if (reason === 'already-active') {
+      return change('active', false)
+    }
+    setError(authErrorMessage(err))
+  }
   useEffect(() => {
     if (!signup) return
     let active = true
-    resumeRegistration().then(user => {
-      if (active && user?.email) {
-        setEmail(user.email)
-        setSetupUser(user)
-        change('password', false)
-      }
-    }).catch(() => { /* The email form remains available. */ })
+    signedInMember().then(user => {
+      if (active && user) navigate('/projects', true)
+    }).catch(err => { if (active) setupError(err) })
     return () => { active = false }
   }, [signup])
   function invalid(message: string) {
@@ -158,16 +160,6 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     setVisible(false)
     onSuccess(method)
   }
-  async function startSetup(address: string) {
-    setPending('Verify')
-    setError('')
-    try {
-      const user = await beginRegistration(address)
-      setSetupUser(user)
-      change(user ? 'password' : 'invite')
-    } catch (err) { setError(authErrorMessage(err)) }
-    finally { setPending(null) }
-  }
   async function authenticate(method: 'Email' | 'Google') {
     if (disabled) return
     setPending(method)
@@ -175,18 +167,16 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     try {
       if (method === 'Google') await signInWithGoogle()
       else if (signup) {
-        if (!setupUser || !passwordStrength(value).valid) return invalid('Meet all three password requirements.')
-        await finishRegistration(setupUser, value)
-        setSetupUser(null)
-        change('email')
-        navigate('/login', true)
-        setError('Password saved. Sign in with your new password.')
+        if (!passwordStrength(value).valid) return invalid('Meet all three password requirements.')
+        await createAccount(email,value)
+        change('invite', false)
         return
       }
       else await signInWithEmail(email, value, remember)
       complete(method)
     } catch (error) {
-      setError(authErrorMessage(error))
+      if (signup) setupError(error)
+      else setError(authErrorMessage(error))
     } finally {
       setPending(null)
     }
@@ -204,7 +194,8 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
       setPending(null)
     }
   }
-  const submit = pending === 'Verify' ? 'Checking email...' : signup && password ? 'Set password' : signup && !initializing ? (awaitingLink() ? 'Verify email' : 'Send verification link') : initializing ? 'Checking session…' : pending === 'Email' ? 'Signing in…' : pending === 'Reset' ? 'Sending reset link…' : password ? 'Sign in' : 'Continue with email'
+  const submit = initializing ? 'Checking session…' : pending === 'Email' ? (signup ? 'Creating account…' : 'Signing in…')
+    : pending === 'Reset' ? 'Sending reset link…' : password ? (signup ? 'Create account' : 'Sign in') : 'Continue with email'
   return (
     <section aria-label="Workspace authentication" aria-busy={disabled} inert={busy}>
       <div
@@ -268,7 +259,6 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
                   setEmail(trimmed)
                   if (!mail.current!.validity.valid || !/^.+@[^@\s]+\.[^@\s]+$/.test(trimmed))
                     return invalid('Enter a valid work email address.')
-                  if (signup) return void startSetup(trimmed)
                   return change('password')
                 }
                 if (!value) return invalid('Enter your password.')
@@ -287,14 +277,14 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
                   {password ? (
                     <>
                       <span title={email}>{email}</span>
-                      <button type="button" hidden={signup} disabled={disabled} onClick={() => change('email')}>
+                      <button type="button" disabled={disabled} onClick={() => change('email')}>
                         Edit
                       </button>
                     </>
                   ) : signup ? (
-                    awaitingLink() ? 'Confirm the email that received this link.' : 'Verify your approved email before setting a password.'
+                    'Use your invited work email. We’ll verify it after you choose a password.'
                   ) : (
-                    'Sign in to your SafeHouse workspace.'
+                    'Use Google or sign in with your work email.'
                   )}
                 </p>
               </div>
@@ -338,7 +328,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
                       <button
                         id="forgot-password-btn"
                         type="button"
-                        hidden
+                        hidden={signup}
                         disabled={disabled}
                         onClick={() => void requestReset()}
                       >
@@ -397,7 +387,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
                   <path d="M4 12H20M13 5L20 12L13 19" />
                 </svg>
               </button>
-              <div id="alternative" hidden={password || signup}>
+              <div id="alternative" hidden={password}>
                 <div>
                   <div />
                   <span>or</span>
@@ -405,7 +395,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
                 </div>
                 <button id="google" type="button" disabled={disabled || !!configurationError} onClick={() => void authenticate('Google')}>
                   <GoogleIcon />
-                  <span>{pending === 'Google' ? 'Connecting to Google…' : 'Sign in with Google'}</span>
+                  <span>{pending === 'Google' ? 'Connecting to Google…' : signup ? 'Continue with Google' : 'Sign in with Google'}</span>
                 </button>
               </div>
             </form>
@@ -415,8 +405,9 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
               <circle cx="24" cy="24" r="22" />
               <path d="M14 24l7 7 13-14" />
             </svg>
-            <h2>{step === 'invite' ? 'Check your inbox' : 'Check your inbox'}</h2>
-            <p>{step === 'invite' ? 'If your email is approved, open the verification link and confirm your address to set a password.' : 'If an account exists for this email, you will receive a password reset link. Check your spam folder too.'}</p>
+            <h2>{step === 'active' ? 'Account already active' : 'Check your inbox'}</h2>
+            <p>{step === 'active' ? authErrorMessage(new Error('already-active'))
+              : step === 'invite' ? 'Open the verification email, then sign in with the password you chose. To resend, repeat Create account with the same password.' : 'If an account exists for this email, you will receive a password reset link. Check your spam folder too.'}</p>
             <button id="return" type="button" onClick={() => { change('email'); navigate('/login', true) }}>
               Back to sign in
             </button>
