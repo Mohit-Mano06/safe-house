@@ -5,6 +5,7 @@ import {people} from '../projects/artworkTheme'
 import {Choice} from './Drawer'
 import {destination,stages} from './model.mjs'
 import {saveIssue} from './boardRules'
+import {startBoardDrag} from './boardDrag'
 import './board.css'
 
 const icons={Mission:Bookmark,Challenge:SquareCheck,Quest:GitBranch,Spike:FlaskConical}
@@ -16,8 +17,8 @@ type Props={
 export function SprintBoard({project,issues,shown,total,update,edit,create}:Props){
   const write=canWrite(project.role)
   const [tab,select]=useState(stages[0])
-  const [drag,pick]=useState('')
-  const [hover,highlight]=useState('')
+  const gesture=useRef<ReturnType<typeof startBoardDrag>|null>(null)
+  useLayoutEffect(()=>()=>gesture.current?.finish(),[issues,project])
   const [notice,announce]=useState({id:'',text:'',error:false})
   const root=useRef<HTMLDivElement>(null)
   useLayoutEffect(()=>{
@@ -26,9 +27,7 @@ export function SprintBoard({project,issues,shown,total,update,edit,create}:Prop
     target?.focus({preventScroll:true})
     target?.scrollIntoView({block:'nearest'})
   },[notice])
-  function cancel(){pick('');highlight('')}
   function move(issue:Issue,status:string){
-    cancel()
     if(issue.status===status)return
     const result=saveIssue(project,issues,{...issue,status},true)
     if(!result.error){
@@ -49,33 +48,27 @@ export function SprintBoard({project,issues,shown,total,update,edit,create}:Prop
       <button key={s} aria-pressed={tab===s} onClick={()=>select(s)}>{s} <span>{lanes[n].length}</span></button>)}</div>
     <div className="sb-grid">{stages.map((s,n)=>{
       const Status=statusIcons[n]
-      return <section key={s} aria-label={s} className="sb-lane" data-current={tab===s} data-over={hover===s}
-        onDragOver={e=>{
-          if(!drag || lanes[n].some(i=>i.id===drag))return
-          e.preventDefault()
-          e.dataTransfer.dropEffect='move'
-          highlight(s)
-        }}
-        onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))highlight('')}}
-        onDrop={e=>{
-          e.preventDefault()
-          const issue=shown.find(i=>i.id===drag)
-          if(issue)move(issue,s)
-          else cancel()
-        }}>
+      return <section key={s} aria-label={s} className="sb-lane" data-current={tab===s} data-lane={s}>
         <div className="ws-column"><Status/>{s}<span>{lanes[n].length}</span>
           {write&&<button aria-label={'Create issue in '+s} onClick={()=>create(s)}><Plus/></button>}</div>
-        {!lanes[n].length&&<div className="sb-slot">{drag?'Drop here':total>shown.length?'No matches':'No issues'}</div>}
+        {!lanes[n].length&&<div className="sb-slot">{total>shown.length?'No matches':'No issues'}</div>}
         {lanes[n].map(i=>{
           const Icon=icons[i.type as keyof typeof icons]??SquareCheck
-          return <article className="sb-ticket" key={i.id} data-drag={drag===i.id} data-priority={i.priority}
+          return <article className="sb-ticket" key={i.id} data-priority={i.priority}
             data-moved={!notice.error&&notice.id===i.id}>
-            <button className="sb-open" data-ticket={i.id} onClick={()=>edit(i)} draggable={write}
-              onDragStart={e=>{
-                e.dataTransfer.effectAllowed='move'
-                e.dataTransfer.setData('text/plain',i.id)
-                pick(i.id)
-              }} onDragEnd={cancel}>
+            <button className="sb-open" data-ticket={i.id} draggable={false}
+              data-movable={write}
+              onPointerDown={e=>{
+                if(!e.isPrimary||e.button!==0)return
+                gesture.current?.finish()
+                gesture.current=null
+                const board=root.current
+                if(!board||!write||e.pointerType==='touch'||board.clientWidth<=735)return
+                gesture.current=startBoardDrag(e.currentTarget,board,e.nativeEvent,i.status,status=>move(i,status))
+              }}
+              onClick={e=>{
+                if(!e.detail||!gesture.current?.dragged())edit(i)
+              }}>
               <span className="sb-key"><Icon className={'sb-'+i.type} aria-label={i.type}/>{i.id}
                 {i.parentId&&<span>in {i.parentId}</span>}</span>
               <strong title={i.title}>{i.title}</strong>

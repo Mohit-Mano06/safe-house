@@ -16,11 +16,11 @@ test('board markup has accessible lanes, role-specific actions, points and empty
     }
     const admin=render(sample[0])
     assert.equal(admin.match(/class="sb-lane"/g).length,3)
-    assert.equal(admin.match(/draggable="true"/g).length,9)
+    assert.equal(admin.match(/data-movable="true"/g).length,9)
     assert.match(admin,/Move SH-134 to/)
     assert.match(admin,/0 story points/)
     assert.match(admin,/in SH-131/)
-    assert.doesNotMatch(render(sample[3]),/draggable="true"|Create issue in|Move TDE/)
+    assert.doesNotMatch(render(sample[3]),/data-movable="true"|Create issue in|Move TDE/)
     assert.match(render(sample[2]),/Open backlog/)
     assert.match(render(sample[0],[]),/Your sprint is empty/)
     assert.match(render(sample[0],[],9),/No issues match/)

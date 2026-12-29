@@ -24,7 +24,7 @@ Before live use, coordinate backend approval/revocation checks and project role 
 
 ## Stage 6C.1 - Active sprint board
 
-SprintBoard.tsx renders three lanes with sticky headers and switches to a single lane with status tabs at 735px of available board width. Search, type, owner and density reuse workspace controls. Column counts follow filters. Header and Overview totals use the entire active sprint through boardIssues in model.mjs. Cards show optional estimates (including zero) and parent keys. The Move menu supports touch and keyboard. Native desktop drag cancels on Escape. There is no manual ranking. CSS limits blur to headers and respects motion preferences.
+SprintBoard.tsx renders three lanes with sticky headers and switches to a single lane with status tabs at 735px of available board width. Search, type, owner and density reuse workspace controls. Column counts follow filters. Header and Overview totals use the entire active sprint through boardIssues in model.mjs. Cards show optional estimates (including zero) and parent keys. The Move menu supports touch and keyboard. Desktop pointer capture cancels on Escape. There is no manual ranking. CSS limits blur to headers and respects motion preferences.
 
 boardRules.ts validates local moves and drawer saves before replacing the session snapshot. Existing types are fixed. A Quest follows its Challenge. New Quest creation needs a parent picker in the later editor stage. The demo still represents backlog with a display status. It refuses transfers of families with completed children rather than losing completion data. Full scope management belongs to sprint planning. A rejected move leaves data unchanged. API status PATCH, If-Match, conflict recovery, server permissions and live writes are pending. No new dependencies.
 
@@ -35,3 +35,9 @@ Manual checks
 - Try completing SH-131 with SH-130 open. Complete SH-130 first, then SH-131. Reopen the parent before reopening the child.
 - Check keyboard focus, Escape, smooth movement, narrow-screen status tabs and reduced motion. Try the drawer, create an issue and search for a missing key.
 - #/TDE/board is read only. #/RLY/board links to Backlog with no active sprint. Browser and hosted checks remain manual.
+
+## Stage 6C.1.1 - Desktop drag fixes
+
+boardDrag.ts captures the primary mouse or pen pointer after press. A six-pixel threshold distinguishes dragging from opening the drawer. A floating preview ignores hit testing. Release resolves the closest column inside this board, including nested card content. Same-column and outside releases do nothing. Escape, lost capture, blur and pointer cancellation remove highlights and the preview. Narrow and touch layouts use the existing Move menu. No within-column sorting.
+
+Local preview retest on 30 December 2026 confirmed SH-134 over SH-131 and back over SH-132, a direct move to Done, empty-space return, same-column cancellation and blocked SH-131 completion. tests/board-drag.test.mjs simulates interruption, release-position and scope cases. Full suite 63 passed, 2 hosted checks skipped. No live writes.
