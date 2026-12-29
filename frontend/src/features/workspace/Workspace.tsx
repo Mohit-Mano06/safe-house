@@ -6,6 +6,7 @@ import {Weave} from '../projects/Artwork'
 import {tint,people} from '../projects/artworkTheme'
 import {destination,stages,pages,visibleIssues,nextId,seed} from './model.mjs'
 import './workspace.css'
+import {Overview} from './Overview'
 
 type Issue = ReturnType<typeof seed>[number]
 type Props = {
@@ -65,7 +66,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   const all=issues.filter(i=>i.project===p.key)
   const sprint=all.filter(i=>i.status!=='Backlog')
   const done=sprint.filter(i=>i.status==='Done').length
-  const shown:Issue[]=visibleIssues(issues,p.key,page,q,owner,kind)
+  const shown:Issue[]=visibleIssues(issues,p.key,page,q,owner,kind,initials)
   const write=p.role!=='Viewer'
   const source=draft && projects.find(pr=>pr.key===draft.project)
   const isNew=draft&&!issues.some(i=>i.id===draft.id)
@@ -75,7 +76,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   const hits=panel==='Find anything'?issues.filter(i=>(i.id+' '+i.title).toLowerCase().includes(query)):[]
   function closePanel(){setPanel('');searchGlobal('')}
   function create(status:string){
-    edit({id:nextId(issues,p.key),project:p.key,status,title:'',owner:'AK',type:'Challenge',priority:'Medium',notes:''})
+    edit({id:nextId(issues,p.key),project:p.key,status,title:'',owner:p.team.includes(initials)?initials:'Unassigned',type:'Challenge',priority:'Medium',notes:''})
   }
   function reset(){search('');assign('');filter('')}
   function card(i:Issue){
@@ -95,7 +96,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
       <button className="ws-switch" aria-label="Switch project" onClick={()=>setPanel('Switch project')}><b>{p.key}</b><span>{p.name}<small>{p.team.length} members</small></span><ChevronsUpDown/></button>
       <nav aria-label="Workspace">{pages.map((name,j)=>{
         return <div key={name}>{(j===1||j===6)&&<small>{j===1?'Workspace':'Project tools'}</small>}
-          <a href={destination(p,name)} title={name} aria-label={name} aria-current={page===name?'page':undefined} onClick={()=>showNav(false)}><NavGlyph name={name}/><span>{name}</span>{name==='My work'&&<small className="ws-count">{issues.filter(i=>i.owner==='AK'&&i.status!=='Done').length}</small>}</a></div>
+          <a href={destination(p,name)} title={name} aria-label={name} aria-current={page===name?'page':undefined} onClick={()=>showNav(false)}><NavGlyph name={name}/><span>{name}</span>{name==='My work'&&<small className="ws-count">{issues.filter(i=>i.owner===initials&&i.status!=='Done').length}</small>}</a></div>
       })}</nav>
       <a href="#/" aria-label="All projects" title="All projects"><ArrowLeft/><span>All projects</span></a>
     </aside>
@@ -107,13 +108,14 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
         <button aria-label="Account menu" onClick={()=>setPanel('Account')}><Avatar name={initials}/></button>
       </div>
       <div className="ws-body">
-        <div className="ws-banner">
+        <div className={'ws-banner'+(page==='Overview'?' ws-overview-banner':'')}>
           <Weave i={p.i}/>
-          <div><h1 tabIndex={-1} ref={heading}>{board&&p.sprint?p.sprint:page}
+          <div><h1 tabIndex={-1} ref={heading}>{page==='Overview'?p.name:board&&p.sprint?p.sprint:page}
             {board&&p.sprint&&<em>Active</em>}</h1>
-            <div className="ws-sub">{board&&p.sprint?<><CalendarDays/> {p.key==='SH'?'Dec 21 – Jan 3':p.name}<progress value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+p.role}</div>
+            <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {p.key==='SH'?'Dec 21 – Jan 3':p.name}<progress value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+p.role}</div>
+            {page==='Overview'&&p.description&&<p className="ws-overview-description">{p.description}</p>}
           </div>
-          {list&&write&&!mine&&<button className="ws-primary" onClick={()=>create(page==='Backlog'||!p.sprint?'Backlog':stages[0])}><Plus/>Create issue</button>}
+          {(list||page==='Overview')&&write&&!mine&&<button className="ws-primary" onClick={()=>create(page==='Backlog'||!p.sprint?'Backlog':stages[0])}><Plus/>Create issue</button>}
         </div>
         {list&&<>
           <div className="ws-tools">
@@ -136,12 +138,12 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
             </section>
           })}</div>:board?<a href={destination(p,'Backlog')}>No active sprint · Open backlog →</a>:<div className="ws-list">{shown.map(card)}{!shown.length&&'No issues to show'}</div>}
         </>}
-        {['Overview','Sprints'].includes(page)&&<div className="ws-list">
+        {page==='Overview'&&<Overview project={p} issues={issues} assignee={initials} openIssue={edit}/>}
+        {page==='Sprints'&&<div className="ws-list">
           <a href={destination(p,'Board')}><Columns3/>{p.sprint||'No active sprint'} · {done} of {sprint.length} complete</a>
           <a href={destination(p,'Backlog')}><Rows3/>Backlog · {all.length-sprint.length} issues</a>
-          {page==='Overview'&&<a href={destination(p,'Members')}><Users/>{p.team.length} members</a>}
         </div>}
-        {page==='Members'&&p.team.map(m=><div className="ws-member" key={m}><Avatar name={m}/>{m==='AK'?account:m}</div>)}
+        {page==='Members'&&p.team.map(m=><div className="ws-member" key={m}><Avatar name={m}/>{m===initials?account:m}</div>)}
         {page==='Settings'&&<div className="ws-list"><strong>Project key · {p.key}</strong><button onClick={toggle}><PanelLeft/>Toggle sidebar</button><a href={destination(p,'Members')}>View members</a></div>}
       </div>
       <div className="ws-foot">Demo workspace · Changes last until reload or sign-out</div>
@@ -157,7 +159,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
         <div className="drawer-body">
           <div className="drawer-search"><Search/><input autoFocus placeholder={panel==='Switch project'?'Find a project':'Search projects and issues'} aria-label="Find" value={global} onChange={e=>searchGlobal(e.target.value)}/></div>
           {matches.length>0&&<div className="drawer-caption">Projects</div>}
-          {matches.map(pr=><a className="result" key={pr.key} href={destination(pr)} style={tint(pr.i)} onClick={()=>{showNav(false);closePanel()}}>
+          {matches.map(pr=><a className="result" key={pr.key} href={destination(pr,'Overview')} style={tint(pr.i)} onClick={()=>{showNav(false);closePanel()}}>
             <b>{pr.key}</b><span>{pr.name}<small>{pr.sprint||'No active sprint'} · {pr.role}</small></span>{p.key===pr.key?<Check/>:<ResultArrow/>}
           </a>)}
           {hits.length>0&&<div className="drawer-caption">Issues</div>}
@@ -180,7 +182,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
             {(['status','type','priority','owner'] as const).map(field=>{
               const label={status:'Status',type:'Issue type',priority:'Priority',owner:'Assignee'}[field]
               const Icon={status:CircleDot,type:Layers,priority:Signal,owner:Users}[field]
-              const options={status:source.sprint?[...stages,'Backlog']:['Backlog'],type:Object.keys(types),priority:['High','Medium','Low'],owner:source.team}
+              const options={status:source.sprint?[...stages,'Backlog']:['Backlog'],type:Object.keys(types),priority:['High','Medium','Low'],owner:['Unassigned',...source.team]}
               return <div key={field} className="property"><span><Icon/>{label}</span>
                 <Choice label={label} value={draft[field]} disabled={readOnly} options={options[field]} change={value=>edit({...draft,[field]:value})}/>
               </div>

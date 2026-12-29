@@ -24,3 +24,23 @@ test('New issue identifiers stay within the selected project',()=>{
   assert.equal(nextId(issues,'SH'),'SH-135')
   assert.equal(nextId(issues,'NEW'),'NEW-1')
 })
+
+test('overview calculates completion from only the active project sprint', async () => {
+  const {overviewSummary} = await import('../src/features/workspace/model.mjs')
+  const result = overviewSummary(projects[0],issues,'AK')
+  assert.deepEqual(result.counts,[3,3,3])
+  assert.equal(result.total,9)
+  assert.equal(result.percent,33)
+  assert.equal(result.backlog,2)
+  assert.ok(result.mine.every(i=>i.project==='SH'&&i.owner==='AK'&&i.status!=='Done'))
+  assert.ok(overviewSummary(projects[0],issues,'RM').mine.every(i=>i.owner==='RM'))
+  assert.equal(overviewSummary(projects[0],issues,'ZZ').mine.length,0)
+})
+test('overview handles no active sprint, empty sprint and incomplete data without false progress', async () => {
+  const {overviewSummary}=await import('../src/features/workspace/model.mjs')
+  assert.equal(overviewSummary(projects[1],issues,'AK').counts,null)
+  assert.equal(overviewSummary(projects[1],issues,'AK').backlog,2)
+  assert.equal(overviewSummary(projects[0],[],'AK').percent,null)
+  assert.equal(overviewSummary(projects[0],issues,'AK',false).counts,null)
+  assert.equal(overviewSummary(projects[0],issues,'AK',false).backlog,null)
+})

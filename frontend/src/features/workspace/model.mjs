@@ -24,12 +24,30 @@ export function seed(projects) {
     notes:''
   })))
 }
-export function visibleIssues(items, key, page, search, owner, type) {
-  return items.filter(i => (page==='My work' ? i.owner==='AK' : i.project===key)
+export function visibleIssues(items, key, page, search, owner, type, assignee = 'AK') {
+  return items.filter(i => (page==='My work' ? i.owner===assignee : i.project===key)
     && (page!=='Backlog'||i.status==='Backlog') && (page!=='Board'||i.status!=='Backlog')
     && (!owner||i.owner===owner) && (!type||i.type===type)
     && (i.id+' '+i.title).toLowerCase().includes(search.trim().toLowerCase()))
 }
 export function nextId(items,key) {
   return key+'-'+(1+Math.max(0,...items.filter(i=>i.project===key).map(i=>Number(i.id.split('-')[1]))))
+}
+
+
+// Demo adapter: a project's sprint string represents its single active sprint;
+// demo Backlog means no sprint assignment. Live integration must use sprint_id,
+// the active sprint status and complete board totals, never a partial issue page.
+export function overviewSummary(project, items, assignee, complete = true) {
+  const projectIssues = items.filter(issue => issue.project === project.key)
+  const mine = projectIssues.filter(issue => issue.owner === assignee && issue.status !== 'Done')
+  const priority = {High: 0, Medium: 1, Low: 2}
+  mine.sort((a,b) => (priority[a.priority] ?? 3) - (priority[b.priority] ?? 3))
+  const active = Boolean(project.sprint)
+  const scoped = active ? projectIssues.filter(issue => issue.status !== 'Backlog') : []
+  const available = complete && scoped.every(issue => stages.includes(issue.status))
+  const counts = available && active ? stages.map(status => scoped.filter(issue => issue.status === status).length) : null
+  const total = counts ? counts.reduce((sum,count) => sum + count,0) : null
+  const percent = total ? Math.round(100 * counts[2] / total) : null
+  return {active,counts,total,percent,backlog:complete ? projectIssues.filter(issue => issue.status === 'Backlog').length : null,mine,complete}
 }
