@@ -23,6 +23,7 @@ function trackLight(event: React.PointerEvent<HTMLButtonElement>) {
   card.style.setProperty('--light-y', (event.clientY - bounds.top) + 'px')
 }
 const types={Chapter:Library,Mission:Layers,Challenge:SquareCheck,Quest:GitBranch,Spike:Diamond}
+import {Backlog} from './Backlog'
 import {SprintBoard} from './SprintBoard'
 import {saveIssue} from './boardRules'
 function Avatar({name}:{name:string}) {
@@ -78,7 +79,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   const hits=panel==='Find anything'?issues.filter(i=>(i.id+' '+i.title).toLowerCase().includes(query)):[]
   function closePanel(){setPanel('');searchGlobal('')}
   function create(status:string){
-    edit({id:nextId(issues,p.key),project:p.key,status,title:'',owner:p.team.includes(initials)?initials:'Unassigned',type:'Challenge',priority:'Medium',notes:''})
+    edit({id:nextId(issues,p.key),project:p.key,status:status==='Backlog'?'To Do':status,sprintId:status==='Backlog'?null:p.activeSprintId,title:'',owner:p.team.includes(initials)?initials:'Unassigned',type:'Challenge',priority:'Medium',notes:''})
   }
   function reset(){search('');assign('');filter('')}
   function card(i:Issue){
@@ -121,7 +122,8 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
           </div>
           {(list||page==='Overview')&&(!board||p.sprint)&&write&&!mine&&<button className="ws-primary" onClick={()=>create(page==='Backlog'||!p.sprint?'Backlog':stages[0])}><Plus/>Create issue</button>}
         </div>
-        {list&&(!board||p.sprint)&&<>
+        {page==='Backlog'&&<Backlog project={p} issues={issues} update={update} edit={edit} create={()=>create('Backlog')}/>}
+        {list&&page!=='Backlog'&&(!board||p.sprint)&&<>
           <div className="ws-tools">
             <label><Search/><input type="search" placeholder="Search issues" aria-label="Search issues" value={q} onChange={e=>search(e.target.value)}/></label>
             <Choice label="Issue type" value={kind} options={['',...Object.keys(types).filter(t=>!board||t!=='Chapter')]} change={filter}/>
@@ -136,7 +138,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
         {page==='Overview'&&<Overview project={p} issues={issues} assignee={initials} openIssue={edit}/>}
         {page==='Sprints'&&<div className="ws-list">
           <a href={destination(p,'Board')}><Columns3/>{p.sprint||'No active sprint'} · {done} of {sprint.length} complete</a>
-          <a href={destination(p,'Backlog')}><Rows3/>Backlog · {all.filter(i=>i.sprintId===null).length} issues</a>
+          <a href={destination(p,'Backlog')}><Rows3/>Backlog · {all.filter(i=>i.sprintId===null&&i.type!=='Chapter'&&i.status!=='Done').length} issues</a>
         </div>}
         {page==='Members'&&p.team.map(m=><div className="ws-member" key={m}><Avatar name={m}/>{m===initials?account:m}</div>)}
         {page==='Settings'&&<div className="ws-list"><strong>Project key · {p.key}</strong><button onClick={toggle}><PanelLeft/>Toggle sidebar</button><a href={destination(p,'Members')}>View members</a></div>}
@@ -179,7 +181,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
             {(['status','type','priority','owner'] as const).map(field=>{
               const label={status:'Status',type:'Issue type',priority:'Priority',owner:'Assignee'}[field]
               const Icon={status:CircleDot,type:Layers,priority:Signal,owner:Users}[field]
-              const options={status:source.sprint?[...stages,'Backlog']:['Backlog'],type:Object.keys(types).filter(t=>t!=='Quest'&&(t!=='Chapter'||draft.status==='Backlog')),priority:['High','Medium','Low'],owner:['Unassigned',...source.team]}
+              const options={status:stages,type:Object.keys(types).filter(t=>t!=='Quest'&&(t!=='Chapter'||draft.sprintId===null)),priority:['High','Medium','Low'],owner:['Unassigned',...source.team]}
               return <div key={field} className="property"><span><Icon/>{label}</span>
                 <Choice label={label} value={draft[field]} disabled={readOnly||(field==='type'&&!isNew)} options={options[field]} change={value=>edit({...draft,[field]:value})}/>
               </div>

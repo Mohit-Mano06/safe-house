@@ -20,9 +20,9 @@ export function seed(projects) {
     type:['Mission','Challenge','Spike','Challenge','Quest','Mission','Challenge','Challenge','Quest','Spike','Chapter'][i],
     owner:p.team[[0,1,2,0,3,2,1,0,4,1,2][i]%p.team.length],
     priority:['High','Medium','Low','High','Medium','Medium','High','Low','Medium','Low','High'][i],
-    status:!p.sprint || i>=9 ? 'Backlog' : stages[p.key==='SH'?Math.floor(i/3):i%3],
+    status:!p.sprint || i>=9 ? 'To Do' : stages[p.key==='SH'?Math.floor(i/3):i%3],
     sprintId:p.sprint && i<9 ? activeId(p) : null,
-    parentId:p.key==='SH' && i===4 ? 'SH-131' : null,
+    parentId:p.key==='SH' && i===4 ? 'SH-131' : p.key==='SH' && i===8 ? 'SH-127' : null,
     storyPoints:[3,5,null,3,2,0,5,2,1][i] ?? null,
     notes:''
   })))
@@ -56,5 +56,5 @@ export function overviewSummary(project, items, assignee, complete = true) {
   const counts = available && active ? stages.map(status => scoped.filter(issue => issue.status === status).length) : null
   const total = counts ? counts.reduce((sum,count) => sum + count,0) : null
   const percent = total ? Math.round(100 * counts[2] / total) : null
-  return {active,counts,total,percent,backlog:complete ? projectIssues.filter(issue => issue.sprintId === null).length : null,mine,complete}
+  return {active,counts,total,percent,backlog:complete ? projectIssues.filter(issue => issue.sprintId === null && issue.status!=='Done' && issue.type!=='Chapter').length : null,mine,complete}
 }

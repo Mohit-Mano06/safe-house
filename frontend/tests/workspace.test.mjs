@@ -31,7 +31,7 @@ test('overview calculates completion from only the active project sprint', async
   assert.deepEqual(result.counts,[3,3,3])
   assert.equal(result.total,9)
   assert.equal(result.percent,33)
-  assert.equal(result.backlog,2)
+  assert.equal(result.backlog,1) // Chapter hidden by default
   assert.ok(result.mine.every(i=>i.project==='SH'&&i.owner==='AK'&&i.status!=='Done'))
   assert.ok(overviewSummary(projects[0],issues,'RM').mine.every(i=>i.owner==='RM'))
   assert.equal(overviewSummary(projects[0],issues,'ZZ').mine.length,0)

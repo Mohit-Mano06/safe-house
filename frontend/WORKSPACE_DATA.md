@@ -26,7 +26,7 @@ Before live use, coordinate backend approval/revocation checks and project role 
 
 SprintBoard.tsx renders three lanes with sticky headers and switches to a single lane with status tabs at 735px of available board width. Search, type, owner and density reuse workspace controls. Column counts follow filters. Header and Overview totals use the entire active sprint through boardIssues in model.mjs. Cards show optional estimates (including zero) and parent keys. The Move menu supports touch and keyboard. Desktop pointer capture cancels on Escape. There is no manual ranking. CSS limits blur to headers and respects motion preferences.
 
-boardRules.ts validates local moves and drawer saves before replacing the session snapshot. Existing types are fixed. A Quest follows its Challenge. New Quest creation needs a parent picker in the later editor stage. The demo still represents backlog with a display status. It refuses transfers of families with completed children rather than losing completion data. Full scope management belongs to sprint planning. A rejected move leaves data unchanged. API status PATCH, If-Match, conflict recovery, server permissions and live writes are pending. No new dependencies.
+boardRules.ts validates local moves and drawer saves before replacing the session snapshot. Existing types are fixed. A Quest follows its Challenge. New Quest creation needs a parent picker in the later editor stage. Stage 6C.2 supersedes the original demo scope rules. Use the Backlog for transfers. A rejected move leaves data unchanged. API status PATCH, If-Match, conflict recovery, server permissions and live writes are pending. No new dependencies.
 
 Local review on 30 December 2026 used an isolated Vite build with a fixture identity and only static demo assets served on loopback port 8462. The normal app still requires sign-in. Reload discards changes. From frontend run npm test, npm run build and npm run lint. sprint-board.test.mjs checks state transitions and scope. board-render.test.mjs uses Vite and React server rendering without a browser.
 
@@ -41,3 +41,19 @@ Manual checks
 boardDrag.ts captures the primary mouse or pen pointer after press. A six-pixel threshold distinguishes dragging from opening the drawer. A floating preview ignores hit testing. Release resolves the closest column inside this board, including nested card content. Same-column and outside releases do nothing. Escape, lost capture, blur and pointer cancellation remove highlights and the preview. Narrow and touch layouts use the existing Move menu. No within-column sorting.
 
 Local preview retest on 30 December 2026 confirmed SH-134 over SH-131 and back over SH-132, a direct move to Done, empty-space return, same-column cancellation and blocked SH-131 completion. tests/board-drag.test.mjs simulates interruption, release-position and scope cases. Full suite 63 passed, 2 hosted checks skipped. No live writes.
+
+## Stage 6C.2 - Ranked backlog
+
+Backlog.tsx and backlog.css render compact, collapsible sprint groups and a ranked unscheduled list with a sticky frosted header. Workspace session loading, errors and retry are shared with the picker. Editing uses the existing drawer. The list handles no sprint, empty, no matches and viewer states. On narrow screens use the issue drawer for priority and the Move button for ordering and scheduling. The same pointer helper as the board supports grips with Escape cancellation. No extra packages.
+
+Model and API boundary
+- Backlog is sprintId === null. Status is independently To Do, In Progress or Done. Default counts exclude Done and Chapters across the backlog and overview. Sprint groups are separate and stay visible when filtering the unscheduled list. Newest uses the demo numeric issue suffix. Manual order is the sequence of issues in the shared session cache. Reload or sign-out discards changes.
+- backlogRules.ts applies one before-anchor against the complete list. Hidden entries keep their relative order. The end target means the absolute end. Sorting disables ranking. A snapshot of ordered IDs rejects stale local actions. For live reads follow docs/api.md pagination. The target versioned backlog and move endpoints must supply real rank, adjacent IDs and backlog_version. On 409 refresh before retrying. Never publish client-computed ranks.
+- Use a separate scheduling confirmation for open issues. Parent moves include all Quests with status intact. The current nullable sprint_id PATCH alone cannot guarantee atomic family updates. Await backend membership enforcement, version checks and transactional moves before enabling writes. The local demo has no remote mutations. Starting and completing sprints remain out of scope.
+
+Checks and manual review
+1. Open #/SH/backlog. Expect six default rows out of nine unscheduled. Expand Sprint 03 and Sprint 04. Use Show chapters or change Open to Done.
+2. Drag SH-121 before SH-125 or use Move before. Sort by priority and switch back. Check that manual rank survives. Try combined search, type, priority, owner and status filters. SH-120 has zero points.
+3. Move SH-123 to Sprint 03. Check the preview lists SH-122 and completed SH-116. Confirm. Board totals should change from 3 of 9 to 4 of 12. Return the family to backlog. Try moving SH-122 independently and follow its parent link.
+4. Move SH-119 to Sprint 04 and check it stays In Progress without entering the active board. Check Relay (planned only) and Tide (viewer).
+5. Run npm test, npm run build and npm run lint. Tests include backlog.test.mjs, board-render.test.mjs and the existing drag and scope suites. No browser interaction or hosted mutations during this checkpoint.

@@ -8,7 +8,7 @@ export function laneAt(board:HTMLElement, hit:Element|null, source:string) {
 
 export function startBoardDrag(
   button:HTMLButtonElement, board:HTMLElement, start:PointerEvent,
-  source:string, drop:(status:string)=>void
+  source:string, drop:(status:string)=>void, preview?:string
 ){
   const {pointerId,clientX:x,clientY:y}=start
   const rect=button.getBoundingClientRect()
@@ -26,7 +26,10 @@ export function startBoardDrag(
       ghost.className='sb-ghost'
       ghost.setAttribute('aria-hidden','true')
       ghost.style.width=rect.width+'px'
-      for(const child of button.children)ghost.append(child.cloneNode(true))
+      if(preview){
+        ghost.style.width='min(300px,80vw)'
+        ghost.textContent=preview
+      }else for(const child of button.children)ghost.append(child.cloneNode(true))
       document.body.append(ghost)
       ticket.dataset.drag='true'
       board.dataset.dragging='true'

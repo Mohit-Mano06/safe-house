@@ -7,6 +7,7 @@ export type Project = {
   description?: string | null
   role: Role | null
   createdBy?: string
+  plannedSprints?: {id:string; name:string}[]
   activeSprintId?: string
   sprintDates?: string
   sprintGoal?: string

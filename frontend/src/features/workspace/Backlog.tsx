@@ -1,0 +1,132 @@
+import {useLayoutEffect,useRef,useState} from 'react'
+import {ArrowDownUp,Bookmark,CheckCircle2,ChevronRight,CircleDashed,CircleDot,FlaskConical,GitBranch,GripVertical,Layers,Plus,Search,SquareCheck,X} from 'lucide-react'
+import {canWrite,type Issue,type Project} from '@/services/workspace/types'
+import {Choice,Drawer} from './Drawer'
+import {defaults,filterRows,orderKey,reorder,scopeChange,sprintOptions} from './backlogRules'
+import {startBoardDrag} from './boardDrag'
+import {stages} from './model.mjs'
+import {saveIssue} from './boardRules'
+import './backlog.css'
+
+type Props={project:Project;issues:Issue[];update:(items:Issue[])=>void;edit:(i:Issue)=>void;create:()=>void}
+const icons={Mission:Bookmark,Chapter:Layers,Challenge:SquareCheck,Quest:GitBranch,Spike:FlaskConical}
+type Action={issue:Issue;version:string;target?:string|null}
+export function Backlog({project:p,issues,update,edit,create}:Props){
+  const [f,set]=useState(defaults)
+  const [action,show]=useState<Action|null>(null)
+  const [notice,tell]=useState('')
+  const root=useRef<HTMLDivElement>(null)
+  const drag=useRef<ReturnType<typeof startBoardDrag>|null>(null)
+  useLayoutEffect(()=>()=>drag.current?.finish(),[issues,p,f])
+  const write=canWrite(p.role)
+  const local=issues.filter(i=>i.project===p.key)
+  const pool=local.filter(i=>i.sprintId===null)
+  const shown=filterRows(pool,f)
+  const version=orderKey(p,issues)
+  const sprints=sprintOptions(p)
+  const manual=f.sort==='Manual'
+  const active=Object.keys(defaults).some(k=>f[k as keyof typeof f]!==defaults[k as keyof typeof defaults])
+  function apply(run:()=>Issue[],msg:string){
+    try{update(run());tell(msg)}
+    catch(e){tell(e instanceof Error?e.message:'Unable to move this issue. Try again.')}
+    show(null)
+  }
+  function rank(a:Action,before:string){
+    if(!manual)return
+    apply(()=>reorder(p,issues,a.issue.id,before,a.version),a.issue.id+' moved '+(before?'before '+before:'to the end of the backlog')+'.')
+  }
+  function change(i:Issue,patch:Partial<Issue>){
+    const result=saveIssue(p,issues,{...i,...patch})
+    if(result.error)return tell(result.error)
+    update(result.items)
+    tell(i.id+' updated.')
+  }
+  function transfer(a:Action,target:string|null){
+    apply(()=>{
+      if(a.version!==version || a.issue!==local.find(i=>i.id===a.issue.id))throw Error('The issue list changed. Review and retry.')
+      return scopeChange(p,issues,a.issue.id,target).items
+    },a.issue.id+' moved to '+(sprints.find(s=>s.id===target)?.name??'Backlog')+'.')
+  }
+  function row(i:Issue){
+    const Icon=icons[i.type as keyof typeof icons]??SquareCheck
+    const Status=[CircleDashed,CircleDot,CheckCircle2][stages.indexOf(i.status)]??CircleDashed
+    const free=i.sprintId===null
+    const a={issue:i,version}
+    return <article key={i.id} className="bl-row" data-lane={free?'before:'+i.id:undefined}>
+      {write&&free&&manual?<button className="bl-grip" title="Drag to rank or schedule" aria-label={'Reorder '+i.id}
+        onClick={e=>{if(!e.detail||!drag.current?.dragged())show(a)}}
+        onPointerDown={e=>{
+          if(!root.current||!e.isPrimary||e.button!==0)return
+          drag.current?.finish()
+          drag.current=startBoardDrag(e.currentTarget,root.current,e.nativeEvent,'before:'+i.id,dest=>{
+            if(dest.startsWith('sprint:'))show({...a,target:dest.slice(7)})
+            else if(dest.startsWith('before:'))rank(a,dest.slice(7))
+          },i.id+'  '+i.title)
+        }}><GripVertical/></button>:<span/>}
+      <button className="bl-title" onClick={()=>edit(i)}>
+        <Icon className={'sb-'+i.type} aria-label={i.type}/><span>{i.id}</span>
+        <strong title={i.title}>{i.title}</strong>{i.parentId&&<small>{i.parentId}</small>}
+      </button>
+      <span className="bl-status" data-state={i.status} title={i.status}><Status aria-label={i.status}/><span>{i.status}</span></span>
+      <div className="bl-priority" data-level={i.priority}><Choice label={i.id+' priority'} value={i.priority} options={['High','Medium','Low']} disabled={!write} change={priority=>change(i,{priority})}/></div>
+      <span className="bl-pts" title="Story points">{i.storyPoints??'–'}</span>
+      <div className="bl-owner"><Choice label={i.id+' assignee'} value={i.owner==='Unassigned'?'—':i.owner} options={['—',...p.team]} disabled={!write} change={owner=>change(i,{owner:owner==='—'?'Unassigned':owner})}/></div>
+      {write?<button title="Move issue" aria-label={'Move '+i.id} onClick={()=>show(a)}><ArrowDownUp/></button>:<span/>}
+    </article>
+  }
+  const moving=action?.issue
+  const family=moving?.type==='Challenge'?local.filter(i=>i.parentId===moving.id&&i.type==='Quest'):[]
+  const parent=moving?.parentId?local.find(i=>i.id===moving.parentId):null
+  return <div className="bl" ref={root}>
+    <div className="ws-tools bl-tools">
+      <label><Search/><input type="search" aria-label="Find backlog issues" placeholder="Find by key or title" value={f.search} onChange={e=>set({...f,search:e.target.value})}/></label>
+      <Choice label="Status" options={['Open',...stages,'All statuses']} value={f.status} change={status=>set({...f,status})}/>
+      <Choice label="Issue type" options={['All types',...Object.keys(icons)]} value={f.type} change={type=>set({...f,type})}/>
+      <Choice label="Priority" options={['All priorities','High','Medium','Low']} value={f.priority} change={priority=>set({...f,priority})}/>
+      <Choice label="Assignee" options={['Anyone',...p.team,'Unassigned']} value={f.owner} change={owner=>set({...f,owner})}/>
+      <Choice label="Sort" options={['Manual','Priority','Newest']} value={f.sort} change={sort=>set({...f,sort})}/>
+      {active&&<button onClick={()=>set(defaults)}>Reset <X/></button>}
+    </div>
+    {notice&&<div className="bl-notice" role="status">{notice}<button aria-label="Dismiss" onClick={()=>tell('')}><X/></button></div>}
+    {!p.sprint&&<p className="bl-note">No active sprint. {sprints.length?'Review planned work below.':'Keep unscheduled work here.'}</p>}
+    {sprints.map(s=>{
+      const work=local.filter(i=>i.sprintId===s.id&&i.type!=='Chapter')
+      const done=work.filter(i=>i.status==='Done').length
+      return <details key={s.id} className="bl-group" data-lane={'sprint:'+s.id}>
+        <summary><ChevronRight/><strong>{s.name}</strong><span data-phase={s.state}>{s.state}</span>
+          <small>{work.length} issues</small><progress aria-label={s.name+' progress'} value={done} max={work.length||1}/><small>{done} done</small></summary>
+        {work.map(row)}{!work.length&&<p className="bl-note">No issues scheduled.</p>}
+      </details>
+    })}
+    <section className="bl-group" aria-label="Ranked backlog">
+      <div className="bl-heading"><Layers/><strong>Backlog</strong><small>{shown.length} of {pool.length}</small>
+        {f.type==='All types'&&<button aria-pressed={f.chapters} onClick={()=>set({...f,chapters:!f.chapters})}>{f.chapters?'Hide':'Show'} chapters</button>}
+        {!write&&<small>View only</small>}
+      </div>
+      {shown.map(row)}
+      {!shown.length&&<div className="bl-blank">{!pool.length?'No unscheduled issues yet.':active?'No issues match these filters.':'No open work. Check Done or show chapters.'}</div>}
+      {write&&<div className="bl-tail" data-lane="before:"><button onClick={create}><Plus/>Create issue</button></div>}
+    </section>
+    {moving&&action&&<Drawer title={'Move '+moving.id} close={()=>show(null)}>{()=> <div className="drawer-body bl-actions">
+      <strong>{moving.title}</strong>
+      {moving.type==='Quest'?<><p>Schedule this Quest with its parent Challenge.</p>
+        {parent&&<button onClick={()=>show({issue:parent,version})}>Move {parent.id} &rarr;</button>}</>
+        :moving.type==='Chapter'?<p>Chapters stay in the backlog.</p>
+        :moving.status==='Done'?<p>Only open work can be scheduled.</p>
+        :<>
+          {!!family.length&&<p>Moves together with {family.map(i=>i.id+' ('+i.status+')').join(', ')}.</p>}
+          {action.target!==undefined?<button className="ws-primary" onClick={()=>transfer(action,action.target!)}>Confirm move to {sprints.find(s=>s.id===action.target)?.name??'Backlog'}</button>
+          :<>
+            <div className="drawer-caption">Schedule</div>
+            {sprints.filter(s=>s.id!==moving.sprintId).map(s=><button key={s.id} onClick={()=>show({...action,target:s.id})}>{s.name} &middot; {s.state}</button>)}
+            {!sprints.length&&<p>No active or planned sprint.</p>}
+            {moving.sprintId&&<button onClick={()=>show({...action,target:null})}>Return to backlog</button>}
+          </>}
+        </>}
+      {moving.sprintId===null&&action.target===undefined&&(manual?<><div className="drawer-caption">Move before</div>
+        {shown.filter(i=>i.id!==moving.id).map(i=><button key={i.id} onClick={()=>rank(action,i.id)}>{i.id} &middot; {i.title}</button>)}
+        <button onClick={()=>rank(action,'')}>Move to end of backlog</button>
+      </>:<p>Switch to Manual order to reorder issues.</p>)}
+    </div>}</Drawer>}
+  </div>
+}

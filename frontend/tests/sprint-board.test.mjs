@@ -56,17 +56,17 @@ test('open Quest blocks parent completion in drawer and board, completed ancesto
   assert.match(move('SH-130','To Do',parent.items).error,/Reopen/)
 })
 test('drawer cannot detach a Quest, change type or add a Chapter to sprint',()=>{
-  assert.ok(saveIssue(p,items,{...issue('SH-130'),status:'Backlog'}).error)
+  assert.ok(saveIssue(p,items,{...issue('SH-130'),sprintId:null}).error)
   assert.ok(saveIssue(p,items,{...issue('SH-130'),type:'Mission'}).error)
-  assert.ok(saveIssue(p,items,{...issue('SH-124'),status:'To Do'}).error)
-  const family=saveIssue(p,items,{...issue('SH-131'),status:'Backlog'})
-  assert.equal(family.error,'')
-  assert.equal(boardIssues(p,family.items).length,7)
+  assert.ok(saveIssue(p,items,{...issue('SH-124'),sprintId:p.activeSprintId}).error)
+  const family=saveIssue(p,items,{...issue('SH-131'),sprintId:null})
+  assert.ok(family.error)
+  assert.equal(boardIssues(p,family.items).length,9)
 })
 test('new cards are scoped to project and sprint, backlog creates stay separate',()=>{
-  for(const status of [...stages,'Backlog']){
-    const r=saveIssue(p,items,{...items[0],id:'SH-135',status})
+  for(const sprintId of [null,p.activeSprintId])for(const status of stages){
+    const r=saveIssue(p,items,{...items[0],id:'SH-135',status,sprintId})
     assert.equal(r.error,'')
-    assert.equal(r.items[0].sprintId,status==='Backlog'?null:p.activeSprintId)
+    assert.equal(r.items[0].sprintId,sprintId)
   }
 })
