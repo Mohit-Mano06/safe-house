@@ -1,6 +1,7 @@
+import { loadProfile } from './profile.mjs'
 import { getApps, initializeApp } from 'firebase/app'
 import {
-  signInWithEmailLink, isSignInWithEmailLink, updatePassword, reload,
+  sendEmailVerification, inMemoryPersistence,
   browserLocalPersistence,
   browserSessionPersistence,
   getAuth,
@@ -15,7 +16,7 @@ import {
   type User,
 } from 'firebase/auth'
 import { authErrorMessage } from './authErrors.mjs'
-import { hasVerifiedEmail, isApprovedPreviewMember } from './authPolicy.mjs'
+import { hasVerifiedEmail, matchesApprovedProfile } from './authPolicy.mjs'
 
 let client: Auth | undefined
 
@@ -36,14 +37,18 @@ export function getWorkspaceAuth(): Auth {
   return client
 }
 
-// This preview has only sample project data. Firebase verifies the identity
-// and the pre-provisioned member ID. Real workspace APIs must authorize tokens.
-async function verified(user: User) {
-  if (!isApprovedPreviewMember(user)) {
-    await signOut(getWorkspaceAuth())
-    throw new Error(!hasVerifiedEmail(user) ? 'unverified' : 'profile-403')
-  }
-  return user
+const checks = new WeakMap<User, Promise<User>>()
+function verified(user: User) {
+  const existing = checks.get(user)
+  if (existing) return existing
+  const check = (async () => {
+    if (!hasVerifiedEmail(user)) throw new Error('unverified')
+    const profile = await loadProfile(user, location.origin + '/api/access')
+    if (!matchesApprovedProfile(user, profile)) throw new Error('profile-403')
+    return user
+  })().finally(() => checks.delete(user))
+  checks.set(user, check)
+  return check
 }
 
 export async function signInWithEmail(email: string, password: string, remember: boolean) {
@@ -74,15 +79,20 @@ export async function resetWorkspacePassword(email: string) {
 export function watchWorkspaceAuth(onUser: (user: User | null) => void, onError: (message: string) => void) {
   try {
     const auth = getWorkspaceAuth()
-    return onIdTokenChanged(auth, user => {
+    let revision = 0
+    const unsubscribe = onIdTokenChanged(auth, async user => {
+      const id = ++revision
       if (!user) return onUser(null)
-      if (!isApprovedPreviewMember(user)) {
+      try {
+        await verified(user)
+        if (id === revision && auth.currentUser === user) onUser(user)
+      } catch {
+        if (id !== revision) return
         onUser(null)
-        onError(authErrorMessage(new Error(!hasVerifiedEmail(user) ? 'unverified' : 'profile-403')))
-        return
+        if (auth.currentUser === user) await signOut(auth)
       }
-      onUser(user)
     }, error => onError(authErrorMessage(error)))
+    return () => { revision++; unsubscribe() }
   } catch (error) {
     onError(authErrorMessage(error))
     return () => {}
@@ -96,72 +106,42 @@ export async function signOutWorkspace() {
 // For the forthcoming backend integration. Never log, persist or put this token in a URL.
 export async function getWorkspaceIdToken() {
   const user = getWorkspaceAuth().currentUser
-  if (!isApprovedPreviewMember(user) || !user) throw new Error('Sign in with a verified work email first.')
+  if (!user) throw new Error('unverified')
+  await verified(user)
   return user.getIdToken()
 }
 
-let link = location.pathname === '/register' && new URLSearchParams(location.search).get('mode') === 'signIn' ? location.href : ''
-if (link) history.replaceState(null, '', '/register')
-export const awaitingLink = () => Boolean(link)
+export async function signedInMember() {
+  const auth = getWorkspaceAuth()
+  await auth.authStateReady()
+  return auth.currentUser ? verified(auth.currentUser) : null
+}
 
-// Keep the verification session separate from ordinary sign-in. Firebase owns
-// session storage, and the app never writes email links or tokens to storage.
-function registrationAuth() {
-  const app = getApps().find(item => item.name === 'setup') || initializeApp(getWorkspaceAuth().app.options, 'setup')
-  return getAuth(app)
-}
-async function validatedSetup(user: User) {
-  if (!hasVerifiedEmail(user)) {
-    try { await reload(user) }
-    catch { throw new Error('setup-refresh') }
-  }
-  if (!hasVerifiedEmail(user)) throw new Error('unverified')
-  if (!isApprovedPreviewMember(user)) {
-    await signOut(registrationAuth())
-    throw new Error('profile-403')
-  }
-  return user
-}
-// Resume a verified setup session after a refresh or a temporary interruption.
-export async function resumeRegistration() {
-  if (!link) {
-    const setup = registrationAuth()
-    await setup.authStateReady()
-    if (isApprovedPreviewMember(setup.currentUser)) return setup.currentUser
-  }
-  return null
-}
-export async function beginRegistration(email: string) {
+// A separate, memory-only session proves the submitted password before a
+// verification message is sent. It never opens a workspace session.
+export async function createAccount(email: string, password: string) {
   const address = email.trim().toLowerCase()
-  const setup = registrationAuth()
-  await setup.authStateReady()
-  await setPersistence(setup, browserSessionPersistence)
-  if (setup.currentUser?.email?.toLowerCase() === address && setup.currentUser.emailVerified) {
-    return validatedSetup(setup.currentUser)
-  }
-  if (setup.currentUser) await signOut(setup)
-  if (!link) {
-    const response = await fetch('/api/access', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({email:address}), redirect: 'error'
-    })
-    if (response.status !== 202) throw new Error('profile-503')
-    return null
-  }
+  const response = await fetch('/api/access', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({email:address,password}), redirect:'error', cache:'no-store',
+    signal: AbortSignal.timeout(25000)
+  })
+  if (response.status !== 202) throw new Error('profile-503')
+  const app = getApps().find(item => item.name === 'setup') || initializeApp(getWorkspaceAuth().app.options, 'setup')
+  const setup = getAuth(app)
+  await setPersistence(setup, inMemoryPersistence)
   try {
-    if (!isSignInWithEmailLink(setup, link)) throw new Error('bad-link')
-    const result = await signInWithEmailLink(setup, address, link)
-    link = ''
-    return await validatedSetup(result.user)
-  } catch (error) {
-    if ((error as Error).message === 'bad-link' || ['auth/expired-action-code','auth/invalid-action-code','auth/invalid-email-link'].includes((error as {code?:string}).code || '')) link = ''
-    throw error
+    const {user} = await signInWithEmailAndPassword(setup,address,password)
+    if (user.emailVerified) throw new Error('already-active')
+    const returnOrigin = import.meta.env.DEV
+      ? 'https://safehouse-team-preview.vercel.app' : location.origin
+    await sendEmailVerification(user, {url:returnOrigin+'/login'})
+  } catch (err) {
+    const code = (err as {code?:string}).code
+    if (['auth/invalid-credential','auth/user-not-found','auth/wrong-password','auth/invalid-login-credentials'].includes(code || ''))
+      throw new Error('signup-unavailable')
+    throw err
+  } finally {
+    await signOut(setup)
   }
-}
-export async function finishRegistration(user: User, password: string) {
-  const setup = registrationAuth()
-  if (setup.currentUser !== user || !user.emailVerified || !user.email) throw new Error('bad-link')
-  await validatedSetup(user)
-  await updatePassword(user, password)
-  await signOut(setup)
 }

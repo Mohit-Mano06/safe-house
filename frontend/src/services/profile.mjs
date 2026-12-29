@@ -17,3 +17,11 @@ export async function loadProfile(user, base, request = fetch) {
   if (typeof profile?.id !== 'string' || !profile.id.trim()) throw new Error('invalid-profile')
   return profile
 }
+
+// Only the verified owner may learn that setup has already finished.
+export async function requirePendingSetup(user, base, request = fetch) {
+  const profile = await loadProfile(user, base, request)
+  if (profile.id !== user.uid || typeof profile.setupComplete !== 'boolean') throw new Error('invalid-profile')
+  if (profile.setupComplete) throw new Error('already-active')
+  return user
+}

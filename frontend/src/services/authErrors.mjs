@@ -1,5 +1,7 @@
 export function authErrorMessage(error) {
-  if (error?.message === 'unverified') return 'Firebase has not confirmed this email yet. Request a fresh verification link.'
+  if (error?.message === 'signup-unavailable') return 'Couldn’t create this account. Check your invitation, try Google, or sign in and use Forgot password.'
+  if (error?.message === 'already-active') return 'Your account is active. Sign in with Google or your password. Use Forgot password to reset it.'
+  if (error?.message === 'unverified') return 'Verify your email first. To resend the link, choose Create account and enter the same password.'
   if (error?.message === 'setup-refresh') return 'Your email link was accepted, but Firebase could not refresh the session. Try again in this tab.'
   if (error?.message === 'invalid-profile') return 'The workspace server returned an invalid response. Try again in this tab.'
   if (/^profile-5[0-9]{2}$/.test(error?.message || '')) return 'Workspace service unavailable. Try again in this tab.'
@@ -16,7 +18,7 @@ export function authErrorMessage(error) {
     case 'auth/invalid-login-credentials':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return 'The email or password is incorrect. Please try again.'
+      return 'Check your email and password. First visit? Choose Create account or sign in with Google.'
     case 'auth/invalid-email':
       return 'Enter a valid work email address.'
     case 'auth/user-disabled':
