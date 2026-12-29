@@ -1,0 +1,35 @@
+export const stages = ['To Do', 'In Progress', 'Done']
+export const pages = ['My work','Overview','Board','Backlog','Issues','Sprints','Members','Settings']
+export function destination(project, page = project.sprint ? 'Board' : 'Backlog') {
+  return '#/' + project.key + '/' + page.toLowerCase().replace(' ','-')
+}
+export function readLocation(projects, hash) {
+  const project = projects.find(p => hash.startsWith('#/' + p.key + '/'))
+  const page = project && pages.find(name => destination(project,name) === hash)
+  return page ? { project, page } : null
+}
+const titles = {
+  SH: ['Design issue detail panel','Add filters to backlog','Define project roles','Build workspace sidebar','Connect project list API','Map sprint transitions','Enable Google sign-in','Create project picker','Polish landing page','Explore keyboard shortcuts','Plan the next release'],
+  ORB: ['Map onboarding journey','Test welcome flow','Set up event tracking','Publish release notes'],
+  RLY: ['Plan launch checklist','Review handoff notes'],
+  TDE: ['Outline research goals','Gather customer feedback','Share findings']
+}
+export function seed(projects) {
+  return projects.flatMap(p => (titles[p.key] ?? []).map((title,i) => ({
+    project:p.key, id:p.key+'-'+(p.key==='SH'?134-i:i+1), title,
+    type:['Mission','Challenge','Spike','Challenge','Quest','Mission','Challenge','Challenge','Quest','Spike','Chapter'][i],
+    owner:p.team[[0,1,2,0,3,2,1,0,4,1,2][i]%p.team.length],
+    priority:['High','Medium','Low','High','Medium','Medium','High','Low','Medium','Low','High'][i],
+    status:!p.sprint || i>=9 ? 'Backlog' : stages[p.key==='SH'?Math.floor(i/3):i%3],
+    notes:''
+  })))
+}
+export function visibleIssues(items, key, page, search, owner, type) {
+  return items.filter(i => (page==='My work' ? i.owner==='AK' : i.project===key)
+    && (page!=='Backlog'||i.status==='Backlog') && (page!=='Board'||i.status!=='Backlog')
+    && (!owner||i.owner===owner) && (!type||i.type===type)
+    && (i.id+' '+i.title).toLowerCase().includes(search.trim().toLowerCase()))
+}
+export function nextId(items,key) {
+  return key+'-'+(1+Math.max(0,...items.filter(i=>i.project===key).map(i=>Number(i.id.split('-')[1]))))
+}
