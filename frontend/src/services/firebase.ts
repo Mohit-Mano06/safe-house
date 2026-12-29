@@ -139,7 +139,7 @@ export async function createAccount(email: string, password: string) {
   } catch (err) {
     const code = (err as {code?:string}).code
     if (['auth/invalid-credential','auth/user-not-found','auth/wrong-password','auth/invalid-login-credentials'].includes(code || ''))
-      throw new Error('signup-unavailable')
+      throw new Error('signup-unavailable', { cause: err })
     throw err
   } finally {
     await signOut(setup)
