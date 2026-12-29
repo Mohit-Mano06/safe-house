@@ -1,20 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Project } from '@/services/mockProjects'
 import { animate } from '@/lib/animation'
-import { Mark } from './Artwork'
-import { tint } from './artworkTheme'
 import { projectError } from './filter.mjs'
 
 type Props = {
-  selected: Project | 'new'
   projects: Project[]
   close: () => void
   add: (p: Project) => void
 }
-export function ProjectDialog({ selected, projects, close, add }: Props) {
+export function ProjectDialog({ projects, close, add }: Props) {
   const dialog = useRef<HTMLDialogElement>(null),
     [problem, setProblem] = useState('')
-  const p = selected === 'new' ? null : selected
   useLayoutEffect(() => {
     const el = dialog.current!
     el.showModal()
@@ -47,33 +43,7 @@ export function ProjectDialog({ selected, projects, close, add }: Props) {
           <path d="M6 6l12 12M6 18 18 6" />
         </svg>
       </button>
-      <div id="projectContent" style={p ? tint(p.i) : undefined}>
-        {p ? (
-          <>
-            <div className="project-id">
-              <Mark i={p.i} />
-              <small>
-                {p.key} · {p.role}
-              </small>
-            </div>
-            <h2 id="modalTitle">{p.name}</h2>
-            <div className={'sprint ' + (p.sprint ? '' : 'idle')}>
-              {p.sprint ? p.sprint + ' · Active sprint' : 'No active sprint'}
-            </div>
-            <p>
-              {p.sprint
-                ? 'The active sprint board will open here.'
-                : 'This project will open on an empty sprint board with a link to the backlog.'}
-            </p>
-            <p>Project selection preview only.</p>
-            <div className="project-actions">
-              <button className="plain" onClick={close}>
-                Back to projects
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
+      <div id="projectContent">
             <div className="eyeline">Demo workspace</div>
             <h2 id="modalTitle">New project</h2>
             <p>This sample project lasts until you sign out or reload.</p>
@@ -122,8 +92,6 @@ export function ProjectDialog({ selected, projects, close, add }: Props) {
                 <button className="new-project">Create project</button>
               </div>
             </form>
-          </>
-        )}
       </div>
     </dialog>
   )

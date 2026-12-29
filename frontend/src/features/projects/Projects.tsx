@@ -1,3 +1,6 @@
+import { useSyncExternalStore } from 'react'
+import { Workspace } from '../workspace/Workspace'
+import { destination, readLocation, seed } from '../workspace/model.mjs'
 import { useState, useRef, useLayoutEffect } from 'react'
 import { sample, type Project } from '@/services/mockProjects'
 import { animate } from '@/lib/animation'
@@ -6,14 +9,21 @@ import { ProjectCard } from './ProjectCard'
 import { listProjects } from './filter.mjs'
 import type { User } from 'firebase/auth'
 
+function subscribe(fn: () => void) {
+  window.addEventListener('hashchange', fn)
+  return () => window.removeEventListener('hashchange', fn)
+}
 const labels = { recent: 'Recent first', alpha: 'Name A–Z', role: 'My role' }
 export function Projects({ ready, signOut, user, signingOut, signOutError }: { ready: boolean; signOut: () => void; user: User; signingOut: boolean; signOutError: string }) {
   const [projects, setProjects] = useState(sample),
     [term, setTerm] = useState(''),
     [sort, setSort] = useState('recent')
   const [menu, setMenu] = useState(''),
-    [selected, setSelected] = useState<Project | 'new' | null>(null),
+    [selected, setSelected] = useState<'new' | null>(null),
     [notice, setNotice] = useState('')
+  const hash = useSyncExternalStore(subscribe, () => location.hash)
+  const route = readLocation(projects, hash)
+  const [issues, setIssues] = useState(() => seed(sample))
   const items: Project[] = listProjects(projects, term, sort)
   const account = user.displayName?.trim() || user.email || 'SafeHouse user'
   const initials = user.displayName?.trim()
@@ -26,7 +36,7 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
     animate(header.current, [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], 850)
   }, [])
   useLayoutEffect(() => {
-    if (!ready) return
+    if (!ready || readLocation(projects, hash)) return
     const root = picker.current!
     root.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
     animate(root, [{ opacity: 0 }, { opacity: 1 }], 420)
@@ -42,7 +52,7 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
         60 * i,
       ),
     )
-  }, [ready])
+  }, [ready, hash, projects])
   useLayoutEffect(() => {
     function outside(e: Event) {
       if (e.target instanceof Element && !e.target.closest('.sort-box,#userButton,#userMenu'))
@@ -71,6 +81,11 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
       picker.current?.querySelector<HTMLButtonElement>('.project-card')?.focus(),
     )
   }
+  if (ready && route) return (
+    <Workspace key={hash} {...route} projects={projects} issues={issues} update={setIssues}
+      account={user.email || account} initials={initials} signOut={signOut}
+      signingOut={signingOut} error={signOutError} />
+  )
   return (
     <>
       <div id="picker" ref={picker} hidden={!ready}>
@@ -141,7 +156,7 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
           </div>
           <div id="projectGrid" aria-labelledby="projectTitle">
             {items.map((p) => (
-              <ProjectCard key={p.key} project={p} open={() => setSelected(p)} />
+              <ProjectCard key={p.key} project={p} open={() => { location.hash = destination(p) }} />
             ))}
           </div>
           {!items.length && (
@@ -191,7 +206,6 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
       </div>
       {selected && (
         <ProjectDialog
-          selected={selected}
           close={() => setSelected(null)}
           projects={projects}
           add={add}
