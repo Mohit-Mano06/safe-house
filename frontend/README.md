@@ -15,7 +15,7 @@ npm run dev
 ```
 
 On Windows PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
-The four public Firebase Web app variables are prefilled in .env.example.
+The Firebase web config is in .env.example except the API key. Copy the Web API key from Firebase Console > Project settings > Your apps into VITE_FIREBASE_API_KEY in .env.local.
 No service account,
 admin JSON, or OIDC token is required. Open http://localhost:5173 exactly.
 Add localhost to Firebase Authentication > Settings > Authorized domains if needed.
