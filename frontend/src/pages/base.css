@@ -1,0 +1,29 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+#loginView {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  background: #0e141a;
+}
+#backHome {
+  align-self: flex-start;
+  margin-top: 16px;
+  color: #b4c6dd;
+  font-size: 14px;
+}
+.loading #backHome {
+  visibility: hidden;
+}
+#marketing[inert] {
+  pointer-events: none;
+}
+
+.home-link { position: absolute; z-index: 2; top: 18px; left: 4vw; color: #bdc4d3; text-decoration: none; }
+#loginView:has(.loading) .home-link { visibility: hidden; }
+#authShell .project-brand { display: flex; align-items: center; gap: 6px; margin-right: auto; color: #eef4ff; font: 700 22px Manrope, sans-serif; text-decoration: none; }

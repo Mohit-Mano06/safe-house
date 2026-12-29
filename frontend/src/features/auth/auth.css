@@ -1,0 +1,747 @@
+/* Atmospheric ambient gradient canvas + subtle architectural grid */
+:where(#authShell) .bg-ambient-aura {
+  background-color: #0e141a;
+  background-image:
+    radial-gradient(ellipse 65% 55% at 50% 18%, rgba(37, 99, 235, 0.18), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 22% 78%, rgba(78, 222, 163, 0.12), transparent 65%),
+    radial-gradient(ellipse 45% 40% at 80% 72%, rgba(37, 99, 235, 0.1), transparent 65%),
+    radial-gradient(rgba(180, 197, 255, 0.08) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    28px 28px;
+}
+
+/* Frosted glass card with top-lit rim and deep ambient shadow */
+:where(#authShell) .frosted-glass-card {
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+    0 28px 70px -16px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(180, 197, 255, 0.09);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :where(#authShell) .frosted-glass-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: #161c22 !important;
+  }
+}
+
+/* Pointer-tracking spotlight on auth card (opacity & transform only) */
+:where(#authShell) .spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+:where(#authShell) .spotlight-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 280ms cubic-bezier(0.2, 0, 0, 1);
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(78, 222, 163, 0.14),
+    transparent 65%
+  );
+}
+:where(#authShell) .spotlight-card:hover .spotlight-glow {
+  opacity: 1;
+}
+:where(#authShell) * {
+  box-sizing: border-box;
+}
+:where(#authShell) [hidden] {
+  display: none !important;
+}
+#authShell {
+  --heading: Manrope, Arial;
+  --body: Inter, 'Segoe UI';
+  --ink: #dde3ec;
+  --muted: #bdc4d3;
+  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  color-scheme: dark;
+}
+#authShell {
+  background: #0e141a;
+  color: var(--ink);
+  font:
+    16px/1.5 var(--body),
+    sans-serif;
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 4vw;
+  isolation: isolate;
+}
+:where(#authShell) .bg-ambient-aura {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background-image: radial-gradient(#b4c5ff16 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+:where(#authShell) .bg-ambient-aura i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 65% 55% at 50% 18%, #2563eb39, transparent 70%);
+  animation: authDrift 30s ease-in-out infinite;
+  transform-origin: 50% 20%;
+}
+:where(#authShell) .bg-ambient-aura i:nth-child(2) {
+  background: radial-gradient(ellipse 50% 45% at 22% 78%, #4edea325, transparent 65%);
+  animation: float 40s ease-in-out infinite;
+  transform-origin: 20% 75%;
+}
+:where(#authShell) .bg-ambient-aura i:nth-child(3) {
+  background: radial-gradient(ellipse 45% 40% at 80% 72%, #2563eb22, transparent 65%);
+  animation: breathe 35s ease-in-out infinite;
+  transform-origin: 80% 72%;
+}
+@keyframes authDrift {
+  0%,
+  100% {
+    transform: translateX(-15%) scale(1.35);
+  }
+  50% {
+    transform: translateX(16%) scale(1.45);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: scale(1.22);
+  }
+  50% {
+    transform: translate(12%, -14%) scale(1.72);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: translateY(-9%) scale(1.7);
+  }
+}
+:where(#authShell) main {
+  width: min(480px, 100%);
+  margin: auto;
+  padding: 36px 0;
+}
+:where(#authShell) header > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font:
+    700 27px/1 var(--heading),
+    sans-serif;
+  letter-spacing: -1px;
+  margin: 0 0 26px;
+  animation: panelEnter 0.45s var(--ease);
+}
+:where(#authShell) header img {
+  width: 60px;
+  height: 60px;
+  margin: -6px 0 -6px -8px;
+}
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+}
+:where(#authShell) .spotlight-card {
+  padding: 46px 48px;
+  border: 1px solid #42485469;
+  border-radius: 24px;
+  background: #161c22ba;
+  animation: panelEnter 0.5s var(--ease);
+}
+:where(#authShell) .spotlight-card:before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(210px at var(--mx) var(--my), #a7ffdf70, transparent);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.32s;
+}
+:where(#authShell) .spotlight-card:hover:before {
+  opacity: 1;
+}
+:where(#authShell) .relative {
+  position: relative;
+}
+:where(#authShell) button,
+:where(#authShell) input,
+:where(#authShell) select {
+  font: inherit;
+  color: inherit;
+}
+:where(#authShell) button {
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  font-weight: 600;
+  transition:
+    transform 0.18s,
+    filter 0.18s,
+    color 0.2s,
+    background 0.2s;
+}
+:where(#authShell) button:active {
+  transform: scale(0.98);
+}
+:where(#authShell) button:focus-visible,
+:where(#authShell) select:focus-visible {
+  outline: 2px solid #b3cbff;
+  outline-offset: 3px;
+}
+:where(#authShell) [role='tablist'] {
+  display: inline-flex;
+  position: relative;
+  background: #090f15;
+  border: 1px solid #4248544d;
+  border-radius: 12px;
+  padding: 4px;
+  isolation: isolate;
+}
+:where(#authShell) #slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 8px;
+  background: linear-gradient(125deg, #dcfff514, #97c6ff0e), #202b36;
+  box-shadow:
+    inset 0 0 0 1px #bbdeff21,
+    inset 0 1px #ffffff17,
+    0 3px 9px #0002;
+  z-index: -1;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 0.8, 0.22, 1),
+    width 0.38s cubic-bezier(0.22, 0.8, 0.22, 1);
+}
+:where(#authShell) .auth-mode-tab {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.16px;
+  color: var(--muted);
+  padding: 8px 16px;
+  border-radius: 7px;
+}
+:where(#authShell) .auth-mode-tab[aria-selected='true'],
+:where(#authShell) button:hover {
+  color: white;
+}
+:where(#authShell) form,
+:where(#authShell) #alternative,
+:where(#authShell) #result {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+:where(#authShell) form {
+  margin-top: 24px;
+}
+:where(#authShell) h2,
+:where(#authShell) p {
+  margin: 0;
+}
+:where(#authShell) h2 {
+  font:
+    700 32px/1.2 var(--heading),
+    sans-serif;
+  letter-spacing: -0.8px;
+}
+:where(#authShell) p {
+  color: var(--muted);
+  margin-top: 8px;
+  display: flex;
+  gap: 12px;
+  min-height: 24px;
+}
+:where(#authShell) p span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where(#authShell) p button,
+:where(#authShell) #forgot-password-btn {
+  color: #a9c5ff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+:where(#authShell) .swipe {
+  overflow: hidden;
+  margin: -5px;
+  padding: 5px;
+}
+:where(#authShell) #track {
+  display: flex;
+  align-items: start;
+  gap: 18px;
+  transition: transform 0.36s var(--ease);
+}
+:where(#authShell) #track > div {
+  flex: 0 0 100%;
+  min-width: 0;
+  transition: opacity 0.26s;
+}
+:where(#authShell) #track > [inert] {
+  opacity: 0;
+}
+:where(#authShell) .password #track {
+  transform: translateX(calc(-100% - 18px));
+}
+:where(#authShell) .between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+:where(#authShell) label,
+:where(#authShell) .between {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+}
+:where(#authShell) .between {
+  display: flex;
+}
+:where(#authShell) #track .relative {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+}
+:where(#authShell) svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:where(#authShell) .envelope,
+:where(#authShell) #toggle-password-btn {
+  position: absolute;
+  color: var(--muted);
+}
+:where(#authShell) .envelope {
+  left: 16px;
+  pointer-events: none;
+}
+:where(#authShell) #toggle-password-btn {
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+:where(#authShell) #slash {
+  stroke-dasharray: 27;
+  stroke-dashoffset: 27;
+  transition: stroke-dashoffset 0.2s;
+}
+:where(#authShell) [aria-pressed='true'] #slash {
+  stroke-dashoffset: 0;
+}
+:where(#authShell) #track input {
+  font-size: 16px;
+  font-weight: 400;
+  background: #090f15;
+  border: 1px solid #42485499;
+  padding: 0 46px 0 16px;
+  border-radius: 12px;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+:where(#authShell) #track #email-input {
+  padding-left: 44px;
+}
+:where(#authShell) input::placeholder {
+  color: #9198a7;
+}
+:where(#authShell) #track input:focus {
+  border-color: #83acff;
+  box-shadow: 0 0 0 3px #619bff20;
+}
+:where(#authShell) #track input[aria-invalid='true'] {
+  border-color: #ff9797;
+}
+:where(#authShell) [role='alert'] {
+  display: block;
+  margin-top: 7px;
+  color: #ffb1ac;
+  font-size: 13px;
+  font-weight: 400;
+}
+:where(#authShell) #step-1-submit,
+:where(#authShell) #google,
+:where(#authShell) #return {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 49px;
+  font-size: 14px;
+  border-radius: 12px;
+  background: #2563eb;
+  color: white;
+}
+:where(#authShell) #google {
+  background: #252b31;
+  border: 1px solid #ffffff0e;
+  color: #e2e7ee;
+}
+:where(#authShell) :is(#step-1-submit, #google, #return):hover {
+  filter: brightness(1.12);
+}
+:where(#authShell) :is(#step-1-submit, #google, #return):disabled {
+  cursor: wait;
+  opacity: .65;
+  filter: none;
+}
+:where(#authShell) #step-1-submit svg {
+  transition: transform 0.22s;
+}
+:where(#authShell) #step-1-submit:hover svg {
+  transform: translateX(3px);
+}
+:where(#authShell) #alternative > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+:where(#authShell) #alternative > div div {
+  flex: 1;
+  height: 1px;
+  background: #42485455;
+}
+:where(#authShell) #remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  cursor: pointer;
+}
+:where(#authShell) #remember input {
+  margin: 0;
+  accent-color: #2563eb;
+  width: 16px;
+  height: 16px;
+}
+:where(#authShell) #meter {
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+:where(#authShell) #meter .between {
+  margin: 10px 0 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+:where(#authShell) #level {
+  color: var(--tone);
+  transition: color 0.4s;
+}
+:where(#authShell) .rail {
+  background: #ffffff1a;
+  height: 4px;
+  border-radius: 12px;
+}
+:where(#authShell) #fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+  transition:
+    width 0.4s var(--ease),
+    background 0.4s,
+    box-shadow 0.4s;
+}
+:where(#authShell) #rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+:where(#authShell) #rules span {
+  transition: color 0.25s;
+}
+:where(#authShell) #rules span:before {
+  content: '○';
+  display: inline-block;
+  width: 14px;
+}
+:where(#authShell) #rules .met {
+  color: #64dfb2;
+}
+:where(#authShell) #rules .met:before {
+  content: '✓';
+  animation: panelEnter 0.25s;
+}
+:where(#authShell) footer {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid #4248543d;
+  padding: 15px 0 22px;
+  color: var(--muted);
+  font-size: 12px;
+}
+:where(#authShell) footer label {
+  font: inherit;
+  white-space: nowrap;
+}
+:where(#authShell) select {
+  margin-left: 6px;
+  background: #161c22;
+  border: 1px solid #ffffff1f;
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+}
+:where(#authShell) #result {
+  text-align: center;
+  outline: 0;
+}
+:where(#authShell) #result svg {
+  margin: auto;
+  width: 54px;
+  height: 54px;
+  color: #4edea3;
+}
+:where(#authShell) #result path {
+  stroke-dasharray: 32;
+  animation: done 0.55s var(--ease);
+}
+@keyframes done {
+  from {
+    stroke-dashoffset: 32;
+  }
+}
+@media (max-width: 620px) {
+  :where(#authShell) footer {
+    flex-direction: column;
+    text-align: center;
+  }
+  :where(#authShell) main {
+    padding: 30px 0;
+  }
+  :where(#authShell) .spotlight-card {
+    padding: 30px 6vw;
+  }
+  :where(#authShell) h2 {
+    font-size: clamp(23px, 6.7vw, 30px);
+  }
+  :where(#authShell) p {
+    font-size: 14px;
+  }
+  :where(#authShell) .auth-mode-tab {
+    padding: 8px 12px;
+  }
+  :where(#authShell) form,
+  :where(#authShell) #alternative {
+    gap: 20px;
+  }
+  :where(#authShell) #rules {
+    gap: 4px 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(#authShell) *,
+  :where(#authShell) *:before,
+  :where(#authShell) *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+  :where(#authShell) .spotlight-glow,
+  :where(#authShell) .spotlight-card:before {
+    display: none;
+  }
+}
+@media (hover: none) {
+  :where(#authShell) .spotlight-glow,
+  :where(#authShell) .spotlight-card:before {
+    display: none;
+  }
+}
+/* Soft colour behind the foreground of the Google button */
+:where(#authShell) #google {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    border-color 0.4s,
+    box-shadow 0.4s,
+    transform 0.18s;
+  color: #f6f9ff;
+}
+:where(#authShell) #google::before {
+  content: '';
+  position: absolute;
+  inset: -55% -18%;
+  z-index: -1;
+  opacity: 0;
+  filter: blur(18px);
+  transform: translateX(-6%) scale(0.94);
+  transition:
+    opacity 0.45s,
+    transform 0.85s var(--ease);
+  background:
+    radial-gradient(ellipse 24% 80% at 14% 72%, #4285f4, transparent),
+    radial-gradient(ellipse 23% 80% at 37% 0%, #ea4335, transparent),
+    radial-gradient(ellipse 23% 75% at 62% 92%, #fbbc05, transparent),
+    radial-gradient(ellipse 28% 85% at 87% 22%, #34a853, transparent);
+}
+:where(#authShell) #google:is(:hover, :focus-visible) {
+  filter: none;
+  border-color: #bed7ff52;
+  box-shadow: 0 5px 22px #4285f41c;
+}
+:where(#authShell) #google:is(:hover, :focus-visible)::before {
+  opacity: 0.62;
+  transform: translateX(0) scale(1.05);
+}
+:where(#authShell) #google span {
+  text-shadow: 0 1px 4px #10151de0;
+}
+:where(#authShell) footer {
+  gap: 8px;
+}
+:where(#authShell) #stage,
+:where(#authShell) #demoHeader,
+:where(#authShell) header,
+:where(#authShell) .spotlight-card,
+:where(#authShell) footer {
+  transition: opacity 0.36s ease;
+}
+#authShell.loading :is(.spotlight-card, footer) {
+  opacity: 0;
+  pointer-events: none;
+}
+#authShell.loading {
+  overflow: hidden;
+}
+#authShell.loading header {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: max-content;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+#authShell.loading header > div {
+  margin: 0;
+  animation: none;
+}
+:where(#authShell) #stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  pointer-events: none;
+}
+:where(#authShell) #ring {
+  width: 66px;
+  height: 66px;
+  stroke-width: 3;
+  stroke: #5be1b3;
+  filter: drop-shadow(0 0 14px #4edea344);
+}
+:where(#authShell) .arc {
+  stroke: #87adff;
+  stroke-dasharray: 28 100;
+  transform-origin: center;
+  animation: spin 0.8s linear infinite;
+  transition:
+    stroke-dasharray 0.38s var(--ease),
+    stroke 0.3s;
+}
+:where(#authShell) .tick {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.32s 0.15s var(--ease);
+}
+:where(#authShell) .checked .arc {
+  stroke: #5be1b3;
+  stroke-dasharray: 100 100;
+}
+:where(#authShell) .checked .tick {
+  stroke-dashoffset: 0;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+:where(#authShell) #status {
+  font-size: 15px;
+  color: var(--ink);
+}
+:where(#authShell) #demoHeader {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 76px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 clamp(16px, 4vw, 64px);
+  background: #1018219c;
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid #ffffff14;
+}
+:where(#authShell) #replay {
+  font-size: 13px;
+  color: #c1cee3;
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: #ffffff08;
+  border: 1px solid #ffffff1f;
+}
+:where(#authShell) #replay:hover {
+  color: white;
+  background: #ffffff12;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(#authShell) .arc {
+    stroke-dasharray: 100 100;
+  }
+}
+:where(#authShell) header {
+  width: max-content;
+  margin-inline: auto;
+}
+#authShell.loading header {
+  margin: 0;
+}
