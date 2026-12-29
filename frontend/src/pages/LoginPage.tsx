@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { FormEvent, KeyboardEvent, PointerEvent } from "react";
+import type { CSSProperties, FormEvent, KeyboardEvent, PointerEvent } from "react";
 import "./LoginPage.css";
+import { Cursor } from "./Cursor";
+import { CURSORS } from "./cursors";
+import { PALETTES } from "./palettes";
 
 const EASE = "cubic-bezier(.2,.75,.2,1)";
 const RULES = ["12+ characters", "A number", "A symbol"];
@@ -31,6 +34,14 @@ const fadeUp = [
 const waitForWorkspace = () => pause(reducedMotion() ? 350 : 2000);
 
 export default function LoginPage() {
+  const [cursor, setCursor] = useState(() => {
+    const saved = localStorage.getItem("sh-cursor");
+    return saved && saved in CURSORS ? saved : "Figma";
+  });
+  const [palette, setPalette] = useState(() => {
+    const saved = localStorage.getItem("sh-palette");
+    return saved && saved in PALETTES ? saved : "Ocean";
+  });
   const [signup, setSignup] = useState(false);
   const [passwordStep, setPasswordStep] = useState(false);
   const [email, setEmail] = useState("");
@@ -277,8 +288,17 @@ export default function LoginPage() {
   };
 
   return (
-    <div className={loading ? "sh-login loading" : "sh-login"}>
-      <div className="bg-ambient-aura" aria-hidden="true"><i /><i /><i /></div>
+    <div
+      className={loading ? "sh-login loading" : "sh-login"}
+      data-cursor={cursor}
+      style={{ "--glow": PALETTES[palette][1] } as CSSProperties}
+    >
+      <Cursor name={cursor} />
+      <div className="bg-ambient-aura" aria-hidden="true">
+        {PALETTES[palette].map((colour, i) => (
+          <i key={i} style={{ "--blob": colour } as CSSProperties} />
+        ))}
+      </div>
 
       <main>
         <header ref={brandRef}>
@@ -502,6 +522,34 @@ export default function LoginPage() {
       <footer>
         <span>SafeHouse · Private workspace built for collaboration and shipping.</span>
         <span>Demo only · Use sample details</span>
+        <label>
+          Background
+          <select
+            value={palette}
+            onChange={(event) => {
+              setPalette(event.target.value);
+              localStorage.setItem("sh-palette", event.target.value);
+            }}
+          >
+            {Object.keys(PALETTES).map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Cursor
+          <select
+            value={cursor}
+            onChange={(event) => {
+              setCursor(event.target.value);
+              localStorage.setItem("sh-cursor", event.target.value);
+            }}
+          >
+            {Object.keys(CURSORS).map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
       </footer>
 
       {phase === "check" && (

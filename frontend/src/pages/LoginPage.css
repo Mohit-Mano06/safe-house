@@ -54,9 +54,12 @@
   &{--heading:Manrope,Arial;--body:Inter,'Segoe UI';--ink:#dde3ec;--muted:#bdc4d3;--ease:cubic-bezier(.2,.75,.2,1);color-scheme:dark}
   &{background:#0e141a;color:var(--ink);font:16px/1.5 var(--body),sans-serif;margin:0;min-height:100svh;display:flex;flex-direction:column;padding:0 4vw;isolation:isolate}
   .bg-ambient-aura{position:fixed;inset:0;z-index:-1;overflow:hidden;background-image:radial-gradient(#b4c5ff16 1px,transparent 1px);background-size:28px 28px}
-  .bg-ambient-aura i{position:absolute;inset:0;background:radial-gradient(ellipse 65% 55% at 50% 18%,#2563eb39,transparent 70%);animation:sh-drift 30s ease-in-out infinite;transform-origin:50% 20%}
-  .bg-ambient-aura i:nth-child(2){background:radial-gradient(ellipse 50% 45% at 22% 78%,#4edea325,transparent 65%);animation:sh-float 40s ease-in-out infinite;transform-origin:20% 75%}
-  .bg-ambient-aura i:nth-child(3){background:radial-gradient(ellipse 45% 40% at 80% 72%,#2563eb22,transparent 65%);animation:sh-breathe 35s ease-in-out infinite;transform-origin:80% 72%}
+  /* Live background blobs. Colours come from palettes.ts. */
+  .bg-ambient-aura i{position:absolute;width:62vmax;aspect-ratio:1;border-radius:50%;opacity:.42;background:radial-gradient(closest-side,var(--blob),transparent);will-change:transform;animation:sh-blob-1 32s ease-in-out infinite}
+  .bg-ambient-aura i:nth-child(1){top:-30vmax;left:-12vmax}
+  .bg-ambient-aura i:nth-child(2){bottom:-34vmax;left:-8vmax;animation-name:sh-blob-2;animation-duration:39s}
+  .bg-ambient-aura i:nth-child(3){top:-18vmax;right:-22vmax;animation-name:sh-blob-3;animation-duration:35s}
+  .bg-ambient-aura i:nth-child(4){bottom:-28vmax;right:-14vmax;animation-name:sh-blob-4;animation-duration:43s}
 
 
 
@@ -160,9 +163,10 @@
   header{width:max-content;margin-inline:auto}&.loading header{margin:0}
 }
 
-@keyframes sh-drift{0%,100%{transform:translateX(-15%) scale(1.35)}50%{transform:translateX(16%) scale(1.45)}}
-@keyframes sh-float{0%,100%{transform:scale(1.22)}50%{transform:translate(12%,-14%) scale(1.72)}}
-@keyframes sh-breathe{0%,100%{transform:scale(1)}50%{transform:translateY(-9%) scale(1.7)}}
+@keyframes sh-blob-1{0%,100%{transform:none}20%{transform:translate(32vw,24vh) scale(1.2)}40%{transform:translate(-18vw,8vh) scale(.8)}60%{transform:translate(8vw,48vh) scale(1.05)}80%{transform:translate(44vw,-16vh) scale(.85)}}
+@keyframes sh-blob-2{0%,100%{transform:none}20%{transform:translate(-18vw,-22vh) scale(.8)}40%{transform:translate(34vw,-30vh) scale(1.2)}60%{transform:translate(50vw,16vh) scale(.85)}80%{transform:translate(4vw,-52vh) scale(1.05)}}
+@keyframes sh-blob-3{0%,100%{transform:none}20%{transform:translate(18vw,26vh) scale(.85)}40%{transform:translate(-36vw,34vh) scale(1.2)}60%{transform:translate(-52vw,-14vh) scale(.8)}80%{transform:translate(-6vw,54vh) scale(1.1)}}
+@keyframes sh-blob-4{0%,100%{transform:none}20%{transform:translate(-38vw,-28vh) scale(1.15)}40%{transform:translate(18vw,-12vh) scale(.8)}60%{transform:translate(-10vw,-54vh) scale(1.05)}80%{transform:translate(-48vw,18vh) scale(.85)}}
 @keyframes sh-panelEnter{from{opacity:0;transform:translateY(10px) scale(.99)}}
 @keyframes sh-done{from{stroke-dashoffset:32}}
 @keyframes sh-spin{to{transform:rotate(360deg)}}
@@ -176,3 +180,20 @@
 .sh-login input:is([type="email"], [type="password"], [type="text"]) {
   cursor: text !important;
 }
+
+/* Selectable cursor styles (see cursors.ts). "Figma" is the base cursor above. */
+.sh-login .cursor-layer { position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.sh-login .cursor-layer[data-state="idle"], .sh-login .cursor-layer[data-state="hover"] { opacity: 1; }
+.sh-login .cursor-layer i { position: absolute; top: 0; left: 0; display: none; border-radius: 50%; transition: width .25s, height .25s, margin .25s, background-color .25s, border-color .25s; }
+
+@media (hover: hover) {
+  .sh-login[data-cursor="Dot and ring"],
+  .sh-login[data-cursor="Dot and ring"] * { cursor: none !important; }
+  .sh-login[data-cursor="Dot and ring"] input:is([type="email"], [type="password"], [type="text"]) { cursor: text !important; }
+  .sh-login[data-cursor="Dot and ring"] select { cursor: pointer !important; }
+}
+
+.sh-login[data-cursor="Dot and ring"] .cursor-layer i { display: block; }
+.sh-login[data-cursor="Dot and ring"] .cursor-layer i:first-child { width: 6px; height: 6px; margin: -3px; background: #fff; }
+.sh-login[data-cursor="Dot and ring"] .cursor-layer i:last-child { width: 32px; height: 32px; margin: -16px; border: 1.5px solid #ffffff80; }
+.sh-login[data-cursor="Dot and ring"] .cursor-layer[data-state="hover"] i:last-child { width: 48px; height: 48px; margin: -24px; border-color: var(--glow); background: #ffffff14; }
