@@ -1,36 +1,62 @@
-# Safe House frontend
+# SafeHouse frontend
 
-React and Firebase Auth integration for the existing Safe House repository. The landing page, authentication UI and sample project chooser are implemented. The actual tool interface and FastAPI project data integration remain separate work.
+React frontend, Firebase Auth, project selection and sample workspace. The workspace
+currently uses mock project and issue data; the FastAPI integration is pending.
 
 ## Local development
 
-Use the team's Node 22+ toolchain.
+Use Node.js 22 or newer and npm. From the repository root:
 
-    npm ci
-    npm test
-    npm run typecheck
-    npm run build
-    npm run dev
+```sh
+cd frontend
+npm ci
+cp .env.example .env.local
+npm run dev
+```
 
-Copy .env.example to .env.local and fill the Firebase Web app configuration. The Vite development server supports sign-in and the sample chooser. Registration email dispatch requires the Vercel serverless endpoint. Use the Vercel preview or Vercel CLI development environment with the server variables configured for registration.
+On Windows PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
+The four public Firebase Web app variables are prefilled in .env.example.
+No service account,
+admin JSON, or OIDC token is required. Open http://localhost:5173 exactly.
+Add localhost to Firebase Authentication > Settings > Authorized domains if needed.
 
-## Firebase access
+The Vite development server proxies /api/access over HTTPS to
+https://safehouse-team-preview.vercel.app. This is a real team Firebase environment,
+so account creation, password resets and sign-ins affect actual team accounts.
+Use only your own approved address. Never delete another member to test.
+Email verification returns to the hosted login page; return to localhost afterwards
+and sign in using your password. The proxy is for local development only.
+Do not expose the dev server externally. The frontend does not bypass the hosted
+server's Firebase token verification or email allowlist.
 
-- Keep public account creation disabled in Firebase Authentication.
-- Enable email/password and email-link sign-in. Authorize the exact preview hostname.
-- An administrator pre-provisions approved users with their email address, no password, and emailVerified false. Do not mark users verified manually. The user completes the email link, then creates their own password.
-- The four provisioned Firebase UIDs are listed in the preview membership policy. Update this list and the server-side approved email list together when approving or revoking members. Disable revoked accounts in Firebase.
-- Vercel preview requires VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID, SAFEHOUSE_APPROVED_EMAILS (comma-separated) and SAFEHOUSE_ORIGIN (exact https origin).
-- Never commit .env.local, passwords, private credentials or tokens. Only the Firebase Web app configuration is client-facing.
+## Authentication
 
-## Scope and security
+- Email signup: approved email, password, email verification, then sign-in.
+- Google sign-in requires a verified approved email and an existing Firebase account
+  while public account creation is disabled. Unused pre-created accounts can use Google;
+  password-first signup requires the email not already exist.
+- Existing passwords are never overwritten by signup. Use Forgot password.
+- Account creation is handled on the production server through the existing
+  restricted Vercel workload identity; developer PCs do not receive this privilege.
+- The hosted server requires SAFEHOUSE_APPROVED_EMAILS and SAFEHOUSE_ORIGIN as
+  server-only variables, in addition to the public Firebase configuration.
+- Never commit .env.local, service-account files, private keys or tokens.
 
-A successful Firebase email-link sign-in proves inbox ownership. Its temporary browser-session authentication state can resume password creation after refreshing. An invalid or used link can be replaced. The registration API returns an account-neutral response and only dispatches links for server-approved addresses.
+## Tests
 
-The protected preview is explicitly sample data. It checks Firebase email verification and the provisioned member UID before rendering. The serverless API independently authorizes a Firebase token via Google's Identity Toolkit account lookup and the server-side approved address list. This preview does not connect to the FastAPI project data, and client route protection alone must never authorize real data. The backend must enforce verified identity, current approval, project membership and roles on every protected operation.
+```sh
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
 
-## Verification
+Smoke tests in Vercel builds also check the real Firebase read permission and
+production account creation permission without creating users or sending emails.
+For manual QA, test signup with your own approved unused email, verification, login,
+Google sign-in, logout, refresh, incorrect password, and direct unauthenticated
+navigation to /projects. Project and issue changes are in-memory sample data.
 
-The preview at https://safehouse-auth-136b1.vercel.app was exercised with a real approved account: email delivery, verification, password creation, password sign-in, refresh persistence, logout, and rejection of signed-out direct /projects access. A disallowed registration created no account. Local Node tests cover membership, error handling, authorization lookup, and the sample chooser. The team CI checks dependencies, lint, TypeScript and builds after commit. Google popup and cross-device session behavior still require team checks.
-
-Keep this pull request focused on the frontend and Firebase flow. The project picker currently uses in-memory demo data, and the tool interface is the next design phase.
+The backend API contract is in ../docs/api.md. The current stage includes the
+workspace shell, board/list views and right-side panels; live data and full
+end-to-end backend authorization still need integration.
