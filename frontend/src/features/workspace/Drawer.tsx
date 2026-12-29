@@ -47,8 +47,8 @@ export function Drawer({ title, close, editor, children }: DrawerProps) {
   </dialog>
 }
 
-type ChoiceProps = {label:string; value:string; options:string[]; change:(value:string)=>void; disabled?:boolean}
-export function Choice({label,value,options,change,disabled}:ChoiceProps) {
+type ChoiceProps = {compact?:boolean; label:string; value:string; options:string[]; change:(value:string)=>void; disabled?:boolean}
+export function Choice({compact,label,value,options,change,disabled}:ChoiceProps) {
   const [open,show] = useState(false)
   const [above,flip] = useState(false)
   const root=useRef<HTMLDivElement>(null)
@@ -79,7 +79,7 @@ export function Choice({label,value,options,change,disabled}:ChoiceProps) {
         const rect=e.currentTarget.getBoundingClientRect()
         flip(innerHeight-rect.bottom<Math.min(options.length*38+22,250)&&rect.top>innerHeight-rect.bottom)
         show(!open)
-      }}>{badge(value)}{value||'All types'}{!disabled&&<ChevronDown/>}</button>
+      }}> {compact?<span title={label}>&bull;&bull;&bull;</span>:<>{badge(value)}{value||'All types'}{!disabled&&<ChevronDown/>}</>}</button>
     {open&&<div role="menu" aria-label={label} className={'choice-list'+(above?' above':'')}>
       {options.map(option=><button key={option} type="button" role="menuitemradio" aria-checked={option===value} tabIndex={-1}
         onClick={()=>{change(option);finish()}}>{badge(option)}{option||'All types'}{option===value&&<Check/>}</button>)}

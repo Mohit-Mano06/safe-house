@@ -21,12 +21,22 @@ export function seed(projects) {
     owner:p.team[[0,1,2,0,3,2,1,0,4,1,2][i]%p.team.length],
     priority:['High','Medium','Low','High','Medium','Medium','High','Low','Medium','Low','High'][i],
     status:!p.sprint || i>=9 ? 'Backlog' : stages[p.key==='SH'?Math.floor(i/3):i%3],
+    sprintId:p.sprint && i<9 ? activeId(p) : null,
+    parentId:p.key==='SH' && i===4 ? 'SH-131' : null,
+    storyPoints:[3,5,null,3,2,0,5,2,1][i] ?? null,
     notes:''
   })))
 }
-export function visibleIssues(items, key, page, search, owner, type, assignee = 'AK') {
-  return items.filter(i => (page==='My work' ? i.owner===assignee : i.project===key)
-    && (page!=='Backlog'||i.status==='Backlog') && (page!=='Board'||i.status!=='Backlog')
+// Demo projects created before explicit IDs use a stable project-local identifier.
+function activeId(p) { return p.sprint ? p.activeSprintId ?? p.key+'-active' : null }
+export function boardIssues(project,items) {
+  const id=activeId(project)
+  return id ? items.filter(i=>i.project===project.key && i.sprintId===id && i.type!=='Chapter') : []
+}
+
+export function visibleIssues(items, key, page, search, owner, type, assignee = 'AK', project = {key,sprint:'active'}) {
+  return (page==='Board'?boardIssues(project,items):items).filter(i => (page==='My work' ? i.owner===assignee : i.project===key)
+    && (page!=='Backlog'||i.sprintId===null)
     && (!owner||i.owner===owner) && (!type||i.type===type)
     && (i.id+' '+i.title).toLowerCase().includes(search.trim().toLowerCase()))
 }
@@ -35,19 +45,16 @@ export function nextId(items,key) {
 }
 
 
-// Demo adapter: a project's sprint string represents its single active sprint;
-// demo Backlog means no sprint assignment. Live integration must use sprint_id,
-// the active sprint status and complete board totals, never a partial issue page.
 export function overviewSummary(project, items, assignee, complete = true) {
   const projectIssues = items.filter(issue => issue.project === project.key)
   const mine = projectIssues.filter(issue => issue.owner === assignee && issue.status !== 'Done')
   const priority = {High: 0, Medium: 1, Low: 2}
   mine.sort((a,b) => (priority[a.priority] ?? 3) - (priority[b.priority] ?? 3))
   const active = Boolean(project.sprint)
-  const scoped = active ? projectIssues.filter(issue => issue.status !== 'Backlog') : []
+  const scoped = boardIssues(project,projectIssues)
   const available = complete && scoped.every(issue => stages.includes(issue.status))
   const counts = available && active ? stages.map(status => scoped.filter(issue => issue.status === status).length) : null
   const total = counts ? counts.reduce((sum,count) => sum + count,0) : null
   const percent = total ? Math.round(100 * counts[2] / total) : null
-  return {active,counts,total,percent,backlog:complete ? projectIssues.filter(issue => issue.status === 'Backlog').length : null,mine,complete}
+  return {active,counts,total,percent,backlog:complete ? projectIssues.filter(issue => issue.sprintId === null).length : null,mine,complete}
 }

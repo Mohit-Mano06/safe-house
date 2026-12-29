@@ -21,3 +21,17 @@ The live overview loads project detail, then its sprint and issue pages. Keep to
 Run npm test, npm run typecheck, npm run lint and npm run build from frontend. The API tests use injected HTTP fixtures and native TypeScript imports (use Node 24.12+). No Firebase credentials are required for these fixtures. For manual QA, check that switching projects retains edits, signing out clears them, invalid project links return to the picker, and empty/active/viewer projects render correctly.
 
 Before live use, coordinate backend approval/revocation checks and project role enforcement. Confirm the final roster and role schema, connect API query results to the views, replace initials with backend IDs, implement authorized mutations plus invalidation and conflict handling, and test with a staging backend. Never treat demo roles as access control. Full integration, live authorization testing and Stage 6C issue interactions remain separate work.
+
+## Stage 6C.1 - Active sprint board
+
+SprintBoard.tsx renders three lanes with sticky headers and switches to a single lane with status tabs at 735px of available board width. Search, type, owner and density reuse workspace controls. Column counts follow filters. Header and Overview totals use the entire active sprint through boardIssues in model.mjs. Cards show optional estimates (including zero) and parent keys. The Move menu supports touch and keyboard. Native desktop drag cancels on Escape. There is no manual ranking. CSS limits blur to headers and respects motion preferences.
+
+boardRules.ts validates local moves and drawer saves before replacing the session snapshot. Existing types are fixed. A Quest follows its Challenge. New Quest creation needs a parent picker in the later editor stage. The demo still represents backlog with a display status. It refuses transfers of families with completed children rather than losing completion data. Full scope management belongs to sprint planning. A rejected move leaves data unchanged. API status PATCH, If-Match, conflict recovery, server permissions and live writes are pending. No new dependencies.
+
+Local review on 30 December 2026 used an isolated Vite build with a fixture identity and only static demo assets served on loopback port 8462. The normal app still requires sign-in. Reload discards changes. From frontend run npm test, npm run build and npm run lint. sprint-board.test.mjs checks state transitions and scope. board-render.test.mjs uses Vite and React server rendering without a browser.
+
+Manual checks
+- Open #/SH/board. Expect three cards per lane. Move SH-134 via drag or the three-dot menu. Verify progress in Overview. Filter by owner and confirm the full total stays nine.
+- Try completing SH-131 with SH-130 open. Complete SH-130 first, then SH-131. Reopen the parent before reopening the child.
+- Check keyboard focus, Escape, smooth movement, narrow-screen status tabs and reduced motion. Try the drawer, create an issue and search for a missing key.
+- #/TDE/board is read only. #/RLY/board links to Backlog with no active sprint. Browser and hosted checks remain manual.

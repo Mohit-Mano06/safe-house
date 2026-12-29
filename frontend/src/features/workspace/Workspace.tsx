@@ -1,11 +1,11 @@
 import {canWrite} from '@/services/workspace/types'
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {ArrowLeft,CalendarDays,CheckCircle2,CircleDashed,CircleDot,Columns3,Diamond,Layers,Library,Check,Signal,LogOut,Menu,PanelLeft,Plus,Search,SquareCheck,X,Rows3,GitBranch,Users,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
+import {ArrowLeft,CalendarDays,CircleDot,Columns3,Diamond,Layers,Library,Check,Signal,LogOut,Menu,PanelLeft,Plus,Search,SquareCheck,X,Rows3,GitBranch,Users,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
 import type {Issue,Project} from '@/services/workspace/types'
 import logo from '@/assets/logo.svg?inline'
 import {Weave} from '../projects/Artwork'
 import {tint,people} from '../projects/artworkTheme'
-import {destination,stages,pages,visibleIssues,nextId} from './model.mjs'
+import {boardIssues,destination,stages,pages,visibleIssues,nextId} from './model.mjs'
 import './workspace.css'
 import {Overview} from './Overview'
 
@@ -23,7 +23,8 @@ function trackLight(event: React.PointerEvent<HTMLButtonElement>) {
   card.style.setProperty('--light-y', (event.clientY - bounds.top) + 'px')
 }
 const types={Chapter:Library,Mission:Layers,Challenge:SquareCheck,Quest:GitBranch,Spike:Diamond}
-const states=[CircleDashed,CircleDot,CheckCircle2]
+import {SprintBoard} from './SprintBoard'
+import {saveIssue} from './boardRules'
 function Avatar({name}:{name:string}) {
   return <span className="ws-avatar" style={{color:people[name.charCodeAt(0)%5]}}>{name}</span>
 }
@@ -33,10 +34,11 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   const [mobile,showNav]=useState(false)
   const [global,searchGlobal]=useState('')
   const [panel,setPanel]=useState('')
-  const [draft,edit]=useState<Issue|null>(null)
+  const [draft,setDraft]=useState<Issue|null>(null)
+  function edit(issue:Issue|null){report('');setDraft(issue)}
   const [q,search]=useState(''),[owner,assign]=useState(''),[kind,filter]=useState('')
   const [compact,density]=useState(false)
-  const [drag,setDrag]=useState('')
+  const [problem,report]=useState('')
   const heading=useRef<HTMLHeadingElement>(null)
   const toggle=useCallback(()=>{
     if(matchMedia('(max-width: 850px)').matches)showNav(v=>!v)
@@ -64,9 +66,9 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   const board=page==='Board', mine=page==='My work'
   const list=board||mine||page==='Issues'||page==='Backlog'
   const all=issues.filter(i=>i.project===p.key)
-  const sprint=all.filter(i=>i.status!=='Backlog')
+  const sprint:Issue[]=boardIssues(p,all)
   const done=sprint.filter(i=>i.status==='Done').length
-  const shown:Issue[]=visibleIssues(issues,p.key,page,q,owner,kind,initials)
+  const shown:Issue[]=visibleIssues(issues,p.key,page,q,owner,kind,initials,p)
   const write=canWrite(p.role)
   const source=draft && projects.find(pr=>pr.key===draft.project)
   const isNew=draft&&!issues.some(i=>i.id===draft.id)
@@ -81,8 +83,8 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   function reset(){search('');assign('');filter('')}
   function card(i:Issue){
     const Icon=types[i.type as keyof typeof types]
-    return <button className="ws-card" key={i.id} onClick={()=>edit(i)} draggable={board&&write}
-      onPointerMove={trackLight} data-priority={i.priority} onDragStart={()=>setDrag(i.id)} onDragEnd={()=>setDrag('')}>
+    return <button className="ws-card" key={i.id} onClick={()=>edit(i)}
+      onPointerMove={trackLight} data-priority={i.priority}>
       <span className="ws-meta"><span className={'ws-kind ws-'+i.type}><Icon/>{i.type}</span><span className="ws-key">{i.id}</span>
       <span className="ws-level" title={i.priority+' priority'} aria-label={i.priority+' priority'}>{[1,2,3].map(n=><i key={n} style={{height:3*n+2,opacity:n>['Low','Medium','High'].indexOf(i.priority)+1?.22:1}}/>)}</span></span>
       <strong>{i.title}</strong>
@@ -113,35 +115,28 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
           <div><h1 tabIndex={-1} ref={heading}>{page==='Overview'?p.name:board&&p.sprint?p.sprint:page}
             {board&&p.sprint&&<em>Active</em>}</h1>
             <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {p.key==='SH'?'Dec 21 – Jan 3':p.name}<progress value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+p.role}</div>
+            {board&&p.sprintGoal&&<p className="sb-goal">{p.sprintGoal}</p>}
+            {board&&!write&&<span className="sb-goal">View only</span>}
             {page==='Overview'&&p.description&&<p className="ws-overview-description">{p.description}</p>}
           </div>
-          {(list||page==='Overview')&&write&&!mine&&<button className="ws-primary" onClick={()=>create(page==='Backlog'||!p.sprint?'Backlog':stages[0])}><Plus/>Create issue</button>}
+          {(list||page==='Overview')&&(!board||p.sprint)&&write&&!mine&&<button className="ws-primary" onClick={()=>create(page==='Backlog'||!p.sprint?'Backlog':stages[0])}><Plus/>Create issue</button>}
         </div>
-        {list&&<>
+        {list&&(!board||p.sprint)&&<>
           <div className="ws-tools">
             <label><Search/><input type="search" placeholder="Search issues" aria-label="Search issues" value={q} onChange={e=>search(e.target.value)}/></label>
-            <Choice label="Issue type" value={kind} options={['',...Object.keys(types)]} change={filter}/>
-            <button className="ws-density" aria-pressed={compact} onClick={()=>density(!compact)}><Rows3/>{compact?'Comfortable':'Compact'}</button>
+            <Choice label="Issue type" value={kind} options={['',...Object.keys(types).filter(t=>!board||t!=='Chapter')]} change={filter}/>
+            {board&&<button aria-pressed={owner===initials} onClick={()=>assign(owner===initials?'':initials)}>Assigned to me</button>}
+            <button className="ws-density"  aria-pressed={compact} onClick={()=>density(!compact)}><Rows3/>{compact?'Comfortable':'Compact'}</button>
             {!mine&&<div className="ws-team">{p.team.map(m=><button key={m} title={'Filter by '+m} aria-pressed={owner===m} onClick={()=>assign(owner===m?'':m)}><Avatar name={m}/></button>)}</div>}
           </div>
           {(q||owner||kind)&&<button onClick={reset}>{shown.length} {shown.length===1?'result':'results'} · Clear filters <X/></button>}
-          {board&&p.sprint?<div className="ws-board">{stages.map((s,n)=>{
-            const Status=states[n], cards=shown.filter(i=>i.status===s)
-            return <section key={s} onDragOver={e=>{if(drag)e.preventDefault()}} onDrop={e=>{
-              e.preventDefault()
-              if(write&&drag)update(issues.map(i=>i.project===p.key&&i.id===drag?{...i,status:s}:i))
-              setDrag('')
-            }}>
-              <div className="ws-column"><Status/>{s}<span>{cards.length}</span>{write&&<button aria-label={'Add issue to '+s} onClick={()=>create(s)}><Plus/></button>}</div>
-              {cards.map(card)}
-              {write&&<button className="ws-add" onClick={()=>create(s)}><Plus/>Add issue</button>}
-            </section>
-          })}</div>:board?<a href={destination(p,'Backlog')}>No active sprint · Open backlog →</a>:<div className="ws-list">{shown.map(card)}{!shown.length&&'No issues to show'}</div>}
+          {!board&&<div className="ws-list">{shown.map(card)}{!shown.length&&'No issues to show'}</div>}
         </>}
+        {board&&<SprintBoard project={p} issues={issues} shown={shown} total={sprint.length} update={update} edit={edit} create={create}/>}
         {page==='Overview'&&<Overview project={p} issues={issues} assignee={initials} openIssue={edit}/>}
         {page==='Sprints'&&<div className="ws-list">
           <a href={destination(p,'Board')}><Columns3/>{p.sprint||'No active sprint'} · {done} of {sprint.length} complete</a>
-          <a href={destination(p,'Backlog')}><Rows3/>Backlog · {all.length-sprint.length} issues</a>
+          <a href={destination(p,'Backlog')}><Rows3/>Backlog · {all.filter(i=>i.sprintId===null).length} issues</a>
         </div>}
         {page==='Members'&&p.team.map(m=><div className="ws-member" key={m}><Avatar name={m}/>{m===initials?account:m}</div>)}
         {page==='Settings'&&<div className="ws-list"><strong>Project key · {p.key}</strong><button onClick={toggle}><PanelLeft/>Toggle sidebar</button><a href={destination(p,'Members')}>View members</a></div>}
@@ -173,7 +168,9 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
         e.preventDefault()
         if(!draft.title.trim()||readOnly)return
         const saved={...draft,title:draft.title.trim()}
-        update(isNew?[saved,...issues]:issues.map(i=>i.id===draft.id?saved:i))
+        const result=saveIssue(source,issues,saved)
+        if(result.error){report(result.error);return}
+        update(result.items)
         dismiss();reset()
       }}>
         <div className="drawer-body">
@@ -182,12 +179,13 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
             {(['status','type','priority','owner'] as const).map(field=>{
               const label={status:'Status',type:'Issue type',priority:'Priority',owner:'Assignee'}[field]
               const Icon={status:CircleDot,type:Layers,priority:Signal,owner:Users}[field]
-              const options={status:source.sprint?[...stages,'Backlog']:['Backlog'],type:Object.keys(types),priority:['High','Medium','Low'],owner:['Unassigned',...source.team]}
+              const options={status:source.sprint?[...stages,'Backlog']:['Backlog'],type:Object.keys(types).filter(t=>t!=='Quest'&&(t!=='Chapter'||draft.status==='Backlog')),priority:['High','Medium','Low'],owner:['Unassigned',...source.team]}
               return <div key={field} className="property"><span><Icon/>{label}</span>
-                <Choice label={label} value={draft[field]} disabled={readOnly} options={options[field]} change={value=>edit({...draft,[field]:value})}/>
+                <Choice label={label} value={draft[field]} disabled={readOnly||(field==='type'&&!isNew)} options={options[field]} change={value=>edit({...draft,[field]:value})}/>
               </div>
             })}
           </div>
+          {problem&&<p role="alert" className="sb-alert">{problem}</p>}
           <label className="notes">Description<textarea placeholder={readOnly?'No description':'Add context, requirements or notes…'} readOnly={readOnly} rows={6} value={draft.notes} onChange={e=>edit({...draft,notes:e.target.value})}/></label>
         </div>
         <div className="drawer-actions">

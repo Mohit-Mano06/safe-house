@@ -7,6 +7,9 @@ export type Project = {
   description?: string | null
   role: Role | null
   createdBy?: string
+  activeSprintId?: string
+  sprintDates?: string
+  sprintGoal?: string
   sprint: string
   team: string[]
   i: number
@@ -24,6 +27,9 @@ export type Issue = {
   id: string
   project: string
   title: string
+  sprintId?: string | null
+  parentId?: string | null
+  storyPoints?: number | null
   notes: string
   status: string
   type: string

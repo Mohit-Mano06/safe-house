@@ -1,0 +1,55 @@
+.ws .sb-goal{margin:7px 0 0;color:#abbed3;font-size:13px}
+.sb{container-type:inline-size}
+.sb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,20px);min-height:50vh}
+.sb-lane{--lane:#afbed5;padding:0 10px 12px;border:1px solid #c1dcff16;border-radius:18px;min-width:0;background:linear-gradient(155deg,#cde5ff09,transparent 45%),#0d182551;box-shadow:inset 0 1px #ffffff06}
+.sb-lane:nth-child(2){--lane:#87bcff}
+.sb-lane:nth-child(3){--lane:#6edab9}
+.sb-lane[data-over=true]{border-color:var(--lane);background:color-mix(in srgb,var(--lane) 10%,#101e30)}
+.ws .sb-lane .ws-column{position:sticky;top:0;z-index:2;height:46px;margin:0 -4px 4px;padding-left:9px;border-radius:13px;background:#142133ef;font-size:13px}
+.sb-lane .ws-column>svg{color:var(--lane)}
+.ws .sb-ticket{position:relative;border-radius:14px;border:1px solid #bedbff21;box-shadow:0 4px 12px #040b161a,inset 0 1px #ffffff0b;background:linear-gradient(135deg,#ffffff08,transparent 60%),#1b283ae8;margin-bottom:10px}
+.ws .sb-ticket:is(:hover,:focus-within){border-color:rgb(var(--rgb)/.5);box-shadow:0 9px 24px #02091440,inset 0 1px #ffffff18}
+.sb-ticket:has([aria-expanded=true]){z-index:4}
+.ws button.sb-open{display:grid;grid-template-columns:minmax(0,1fr);width:100%;text-align:left;gap:12px;padding:14px;border-radius:inherit;background:none;color:#edf4ff;scroll-margin-block:58px 16px}
+.sb-open[draggable=true]{cursor:grab}
+.sb-open strong{font-size:14px;line-height:1.4;letter-spacing:-.012em;font-weight:560;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sb-key,.sb-info{display:flex;align-items:center;gap:7px;font-size:12px;color:#adbed4}
+.sb-key{margin-right:26px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.sb-key span{font-size:11px}
+.sb-Mission{color:#8cb4ff}.sb-Challenge{color:#65d5ca}.sb-Quest{color:#ecc079}.sb-Spike{color:#df9ae1}
+.sb-info .ws-level{margin-left:0}
+.sb-spacer{flex:1}
+.sb-points{padding:1px 6px;color:#d0deef;background:#ffffff0b;border:1px solid #ffffff0d;border-radius:6px;font-variant-numeric:tabular-nums}
+.ws .sb-ticket>.choice{position:absolute;right:5px;top:5px}
+.ws .sb-ticket .choice-trigger{width:34px;height:32px;justify-content:center;background:transparent;border-color:transparent;padding:0;letter-spacing:1px;font-size:11px}
+.ws .sb-ticket[data-drag=true]{opacity:.35;border-style:dashed}
+.ws-dense button.sb-open{padding:10px 12px;gap:6px}
+.sb-tabs,.sb-live{display:none}
+.sb-live{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sb-slot,.sb-empty{display:grid;place-items:center;text-align:center;padding:24px 8px;border:1px dashed #adc9ed33;border-radius:13px;color:#a7bbd2;font-size:13px}
+.sb-empty{gap:8px;background:#b1d9ff06;margin-bottom:12px}
+.sb-empty strong{font-size:16px;color:#eff6ff}
+.ws .sb-empty a{color:#a5d8ff;background:#91bcff0f}
+.sb-alert{display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px;padding:10px 14px;background:#fbaf7412;color:#ffd5b3;border-radius:10px;font-size:13px}
+@container (max-width:735px){
+  .sb-grid{grid-template-columns:1fr}
+  .sb-lane[data-current=false]{display:none}
+  .sb-tabs{display:flex;margin:8px 0;gap:2px}
+  .ws .sb-tabs button{flex:1;justify-content:center;gap:4px;padding:9px 2px;font-size:12px}
+  .sb-tabs span{color:#a8bfd9}
+}
+@media (prefers-reduced-transparency:no-preference){
+  .ws .sb-lane .ws-column{backdrop-filter:blur(14px);background:#152336da}
+}
+@media (prefers-reduced-motion:no-preference){
+  .sb-ticket,.sb-lane{transition:border-color .16s,box-shadow .16s,transform .16s,background-color .16s}
+  .sb-ticket[data-moved=true]{animation:sb-place .22s ease-out}
+  @keyframes sb-place{from{transform:translateY(-5px);border-color:var(--lane)}}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .sb-ticket:hover:not(:focus-within,[data-drag=true]){transform:translateY(-2px)}
+}
+@media (pointer:coarse){
+  .ws .sb-ticket .choice-trigger{width:44px;height:44px}
+  .ws .sb-ticket>.choice{top:0;right:0}
+}
