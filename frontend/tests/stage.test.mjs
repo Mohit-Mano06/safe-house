@@ -37,3 +37,17 @@ test('invalid names and keys', () => {
     assert.ok(projectError(projects, 'Project', k))
 })
 test('new project key', () => assert.equal(projectError(projects, 'New', 'N2'), ''))
+
+test('picker uses the design limits and checks duplicates case-insensitively', () => {
+  for (const name of [' a ', 'x'.repeat(121)]) assert.ok(projectError(projects, name, 'AB'))
+  for (const key of ['A', 'sh', 'A1234567890']) assert.ok(projectError(projects, 'New', key))
+  assert.equal(projectError(projects, 'x'.repeat(120), 'Z123456789'), '')
+})
+test('project keys are suggested and recency ordering preserves unseen projects', async () => {
+  const { suggestKey } = await import('../src/features/projects/filter.mjs')
+  assert.equal(suggestKey('SafeHouse'), 'SH')
+  assert.equal(suggestKey(' 123 Orbit'), 'ORB')
+  assert.equal(suggestKey('Safe House'), 'SH')
+  assert.deepEqual(listProjects(projects, '', 'recent', ['SH']).map(p => p.key), ['SH','TDE','ORB'])
+  assert.deepEqual(listProjects(projects, '', 'key').map(p => p.key), ['ORB','SH','TDE'])
+})

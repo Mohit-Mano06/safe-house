@@ -76,16 +76,16 @@
   color: #aab9cc;
 }
 :where(#authShell) .project-wrap {
-  width: min(1080px, 90%);
+  width: min(1140px, 90%);
   margin: auto;
-  padding: clamp(120px, 16svh, 178px) 0 54px;
+  padding: clamp(112px, 14svh, 154px) 0 54px;
   position: relative;
 }
 :where(#authShell) .project-top {
   justify-content: space-between;
   align-items: flex-end;
   gap: 22px;
-  margin-bottom: 34px;
+  margin-bottom: 26px;
   flex-wrap: wrap;
 }
 :where(#authShell) .eyeline,
@@ -114,7 +114,7 @@
 :where(#authShell) #projectTitle {
   /* Stage 5A login loaded Manrope up to 700. */
   font:
-    700 clamp(36px, 4vw, 52px) / 1.12 var(--heading),
+    700 clamp(32px, 3.4vw, 44px) / 1.12 var(--heading),
     sans-serif;
   letter-spacing: -0.058em;
   margin: 10px 0 0;
@@ -142,7 +142,7 @@
   color: #9dabc1;
 }
 :where(#authShell) .search-box input {
-  width: 156px;
+  width: 178px;
   background: none;
   color: #eff5ff;
   border: none;
@@ -240,25 +240,30 @@
 }
 :where(#authShell) #projectGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+@media (max-width: 1020px) {
+  :where(#authShell) #projectGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 :where(#authShell) .project-card {
   position: relative;
   isolation: isolate;
   text-align: left;
-  background: linear-gradient(120deg, #141f30ed, #101a29ec);
+  background: linear-gradient(145deg, #223349b8, #121e3099 62%, #142337b3);
+  backdrop-filter: blur(14px) saturate(125%);
+  min-height: 226px;
   border: 1px solid #c3dcff28;
   box-shadow:
     0 10px 32px #03071033,
-    inset 0 1px #ffffff07;
+    inset 0 1px #ffffff16;
   border-radius: 22px;
-  padding: 26px 28px 19px;
+  padding: 21px 22px 15px;
   overflow: hidden;
   transition:
-    border-color 0.28s,
-    transform 0.32s var(--ease),
-    box-shadow 0.3s;
+    border-color 160ms,
+    transform 180ms var(--ease),
+    box-shadow 180ms;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -278,7 +283,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    260px circle at var(--px, 85%) var(--py, 0%),
+    240px circle at 85% 0%,
     rgb(var(--rgb) / 0.11),
     transparent
   );
@@ -291,12 +296,12 @@
   right: -3%;
   top: -12px;
   width: 56%;
-  height: 172px;
+  height: 122px;
   z-index: -1;
   color: var(--accent);
   stroke-width: 0.85;
   mask-image: linear-gradient(90deg, transparent, black 32%);
-  transition: transform 0.7s var(--ease);
+  transition: transform 180ms var(--ease);
 }
 :where(#authShell) .project-id {
   gap: 14px;
@@ -327,32 +332,37 @@
 }
 :where(#authShell) .pc-name {
   font:
-    700 26px/1.2 var(--heading),
+    700 23px/1.2 var(--heading),
     sans-serif;
   letter-spacing: -0.043em;
-  margin: 20px 0 5px;
+  margin: 16px 0 6px;
   overflow-wrap: anywhere;
   max-width: 100%;
 }
-:where(#authShell) .project-meta {
-  gap: 9px;
-  font-weight: 400;
-  color: #afbdd1;
-  font-size: 14px;
-  margin-bottom: 24px;
+:where(#authShell) .pc-description,
+:where(#authShell) .pc-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
-:where(#authShell) .project-meta i {
-  width: 3px;
-  height: 3px;
-  background: #7889a1;
-  border-radius: 50%;
+:where(#authShell) .pc-description {
+  font: 400 14px/1.5 var(--body), sans-serif;
+  color: #b5c5d9;
+  margin-bottom: 18px;
+}
+:where(#authShell) .pc-role {
+  font-size: 12px;
+  font-weight: 500;
+  color: #c1cee1;
 }
 :where(#authShell) .pc-end {
   border-top: 1px solid #adc7f01a;
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding-top: 16px;
+  padding-top: 11px;
   margin-top: auto;
 }
 :where(#authShell) .sprint {
@@ -427,17 +437,27 @@
   color: #a2b3ca;
 }
 :where(#authShell) #projectModal {
-  width: min(92%, 450px);
-  padding: 32px;
-  background: linear-gradient(145deg, #192a3b, #101b2a);
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100%, 438px);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: auto;
+  padding: 36px clamp(20px, 4vw, 32px);
+  text-align: left;
+  background: radial-gradient(ellipse at 100% 0%, #365e8540, transparent 52%),
+    linear-gradient(155deg, #17283dea, #0b1422f5);
+  backdrop-filter: blur(22px) saturate(130%);
   border: 1px solid #cce6ff2e;
-  border-radius: 24px;
-  box-shadow: 0 20px 70px #0007;
+  border-radius: 0;
+  box-shadow: -16px 0 70px #0005;
   color: #eef5ff;
 }
 :where(#authShell) #projectModal::backdrop {
   background: #030913af;
-  backdrop-filter: blur(9px);
+  backdrop-filter: blur(4px);
 }
 :where(#authShell) #projectModal h2 {
   font-size: 28px;
@@ -468,7 +488,10 @@
   padding: 0 16px;
   font-size: 14px;
 }
-:where(#authShell) #projectModal input {
+:where(#authShell) #projectModal :is(input, textarea) {
+  font-family: inherit;
+  color: inherit;
+  resize: vertical;
   width: 100%;
   font-size: 16px;
   padding: 10px 12px;
@@ -547,7 +570,7 @@
     font-size: 13px;
   }
   :where(#authShell) svg.weave {
-    height: 145px;
+    height: 106px;
   }
 }
 @media (max-width: 400px) {
@@ -583,4 +606,35 @@
   :where(#authShell) .sprint {
     font-size: 12px;
   }
+}
+
+#projectModal small { color: #a9bdd4; font-size: 12px; line-height: 1.5; }
+#projectModal textarea { min-height: 100px; line-height: 1.5; }
+#projectModal form { margin-top: 28px; }
+#projectModal label { font-size: 14px; color: #dce6f4; }
+#picker .search-box:focus-within,
+#picker button:focus-visible,
+#projectModal :is(input,textarea,button):focus-visible {
+  outline: 2px solid #88c7ff;
+  outline-offset: 3px;
+}
+#picker .forward { margin-left: auto; }
+#picker .forward svg { height: 16px; }
+#picker .pop, #demoHeader .pop {
+  backdrop-filter: blur(18px);
+  background: #152234f2;
+  box-shadow: inset 0 1px #ffffff10, 0 15px 40px #03091466;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #picker .pop:not([hidden]), #demoHeader .pop:not([hidden]) {
+    animation: picker-reveal 150ms ease-out;
+  }
+}
+@keyframes picker-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+@media (max-width: 540px) {
+  #picker .project-tools { display: grid; grid-template-columns: 1fr 44px; }
+  #picker #newProject { grid-column: 1 / -1; width: 100%; }
+  #picker .search-box input { width: 100%; min-width: 0; }
 }

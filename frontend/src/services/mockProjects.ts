@@ -1,4 +1,5 @@
 export type Project = {
+  description?: string | null
   name: string
   key: string
   role: 'Admin' | 'Member' | 'Viewer'
@@ -9,7 +10,7 @@ export type Project = {
 export const sample: Project[] = [
   {
     name: 'SafeHouse',
-    key: 'SH',
+    key: 'SH', description: 'Plan the workspace, track issues and ship the first release.',
     role: 'Admin',
     sprint: 'Sprint 03',
     team: ['AK', 'RM', 'SK', 'VN', 'AD'],
@@ -17,16 +18,16 @@ export const sample: Project[] = [
   },
   {
     name: 'Orbit',
-    key: 'ORB',
+    key: 'ORB', description: 'Map the onboarding journey and measure product adoption.',
     role: 'Member',
     sprint: 'Sprint 08',
     team: ['RM', 'VN', 'AK'],
     i: 1,
   },
-  { name: 'Relay', key: 'RLY', role: 'Admin', sprint: '', team: ['AK', 'SK', 'AD', 'RM'], i: 2 },
+  { name: 'Relay', key: 'RLY', description: 'Coordinate launch checklists and handoffs across teams.', role: 'Admin', sprint: '', team: ['AK', 'SK', 'AD', 'RM'], i: 2 },
   {
     name: 'Tide',
-    key: 'TDE',
+    key: 'TDE', description: 'Collect customer feedback and explore research questions.',
     role: 'Viewer',
     sprint: 'Sprint 02',
     team: ['AD', 'AK', 'VN', 'SK', 'RM', 'ND'],

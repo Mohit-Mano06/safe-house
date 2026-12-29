@@ -1,14 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Project } from '@/services/mockProjects'
 import { animate } from '@/lib/animation'
-import { projectError } from './filter.mjs'
+import { projectError, suggestKey } from './filter.mjs'
 
 type Props = {
+  initials: string
   projects: Project[]
   close: () => void
   add: (p: Project) => void
 }
-export function ProjectDialog({ projects, close, add }: Props) {
+export function ProjectDialog({ projects, close, add, initials }: Props) {
+  const [name, setName] = useState('')
+  const [manualKey, setManualKey] = useState<string | null>(null)
   const dialog = useRef<HTMLDialogElement>(null),
     [problem, setProblem] = useState('')
   useLayoutEffect(() => {
@@ -17,10 +20,10 @@ export function ProjectDialog({ projects, close, add }: Props) {
     animate(
       el,
       [
-        { opacity: 0, transform: 'translateY(12px) scale(.98)' },
+        { opacity: 0, transform: 'translateX(34px)' },
         { opacity: 1, transform: 'none' },
       ],
-      260,
+      200,
       'ease-out',
     )
     return () => el.close()
@@ -47,18 +50,18 @@ export function ProjectDialog({ projects, close, add }: Props) {
             <div className="eyeline">Demo workspace</div>
             <h2 id="modalTitle">New project</h2>
             <p>This sample project lasts until you sign out or reload.</p>
-            <form
+            <form onChange={() => setProblem('')}
               onSubmit={(e) => {
                 e.preventDefault()
                 const data = new FormData(e.currentTarget),
                   name = String(data.get('projectName')).trim(),
-                  key = String(data.get('projectKey')).toUpperCase()
+                  key = String(data.get('projectKey')).trim().toUpperCase()
                 const error = projectError(projects, name, key)
                 if (error) {
                   setProblem(error)
                   return
                 }
-                add({ name, key, role: 'Admin', team: ['AK'], sprint: '', i: 1 })
+                add({ name, key, role: 'Admin', description: String(data.get('description')).trim() || null, team: [initials], sprint: '', i: 1 + projects.length % 3 })
               }}
             >
               <label>
@@ -66,7 +69,10 @@ export function ProjectDialog({ projects, close, add }: Props) {
                 <input
                   name="projectName"
                   placeholder="Project name"
-                  maxLength={60}
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  minLength={2}
+                  maxLength={120}
                   required
                   autoFocus
                 />
@@ -76,11 +82,18 @@ export function ProjectDialog({ projects, close, add }: Props) {
                 <input
                   name="projectKey"
                   placeholder="ABC"
+                  value={manualKey ?? suggestKey(name)}
+                  onChange={e => setManualKey(e.target.value.toUpperCase())}
                   maxLength={10}
                   required
-                  pattern="[A-Za-z][A-Za-z0-9]{0,9}"
-                  title="Start with a letter and use up to 10 letters or numbers"
+                  pattern="[A-Za-z][A-Za-z0-9]{1,9}"
+                  title="Use 2–10 letters or numbers, starting with a letter"
                 />
+              </label>
+              <small>Use 2–10 letters or numbers. The key is permanent.</small>
+              <label>
+                Description (optional)
+                <textarea name="description" rows={4} maxLength={20000} placeholder="What is this project about?" />
               </label>
               <div id="keyProblem" role="alert" hidden={!problem}>
                 {problem}
