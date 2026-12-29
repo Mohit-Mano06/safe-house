@@ -1,0 +1,3 @@
+# Exact historical false positive: Firebase-generated public web API key, API-restricted in Google Cloud.
+# Removed from the current env template. Do not ignore future keys or other findings.
+a7542ca2e06c7a4a2b8fbe0217e946210c609c5b:frontend/.env.example:gcp-api-key:2

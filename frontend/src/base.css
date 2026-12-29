@@ -1,0 +1,25 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+#loginView {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  background: #0e141a;
+}
+#backHome {
+  align-self: flex-start;
+  margin-top: 16px;
+  color: #b4c6dd;
+  font-size: 14px;
+}
+.loading #backHome {
+  visibility: hidden;
+}
+#marketing[inert] {
+  pointer-events: none;
+}

@@ -1,0 +1,84 @@
+.ws dialog.drawer {
+  --line:#d6e9ff18;
+  --pad:24px;
+  width:min(410px,100%);height:calc(100% - 24px);margin:12px 12px 12px auto;
+  color:#edf4ff;border:1px solid #d3e7ff26;border-radius:22px;
+  background:radial-gradient(ellipse 100% 40% at 100% 0,rgb(var(--rgb)/.105),transparent),
+    linear-gradient(135deg,#21334aed,#101828f5 58%,#101d2ef2);
+  backdrop-filter:blur(18px) saturate(130%);
+  box-shadow:inset 0 1px #ffffff14,0 22px 80px #0007;
+  overflow:hidden;animation:none;
+}
+.ws dialog.drawer.editor{width:min(486px,100%)}
+.ws dialog.drawer.wide{width:min(860px,calc(100% - 24px))}
+.ws .drawer::backdrop{background:#02091178;backdrop-filter:none}
+.ws .drawer-frame,.ws .drawer form{display:flex;flex-direction:column;height:100%;min-height:0;gap:0}
+.ws .drawer-body{padding:var(--pad);flex:1;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere}
+.ws .drawer-heading,.ws .drawer-actions,.ws .property,.ws .property>span,.ws .drawer-search,.ws .identity{display:flex;gap:10px;align-items:center}
+.ws .drawer-heading,.ws .drawer-actions{padding:15px var(--pad);border-bottom:1px solid var(--line);flex:none}
+.ws .drawer-heading>svg{color:var(--accent)}
+.ws .drawer-heading strong{font-size:14px;font-weight:550;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws .drawer-heading button{padding:7px;border-radius:9px;border:1px solid var(--line);background:#ffffff05}
+.ws .drawer-heading button:hover{background:#ffffff14}
+.ws .drawer-actions{border:0;border-top:1px solid var(--line);justify-content:flex-end;background:#070f1d38}
+.ws .drawer-actions span,.ws .drawer-actions a{margin-right:auto;color:#aabbd0}
+.ws .drawer input.issue-name{background:transparent;border:0;border-radius:0;padding:4px 0 10px;font:600 23px/1.35 Inter,system-ui;letter-spacing:-.035em;outline:none;border-bottom:1px solid transparent}
+.ws .drawer input.issue-name:focus{border-color:rgb(var(--rgb)/.42)}
+.ws .fields{margin:20px 0 26px;padding:8px 14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(125deg,#e3efff08,#a4c0ff03);box-shadow:inset 0 1px #ffffff08}
+.ws .property{justify-content:space-between;padding:8px 0;font-size:13px}
+.ws .property+.property{border-top:1px solid var(--line)}
+.ws .property>span,.ws .notes{font-size:13px;color:#afc0d5}
+.ws .property>span svg{width:15px;color:#8da2bd}
+.ws .drawer label.notes{gap:12px;text-transform:none;font-weight:550}
+.ws .drawer .notes textarea{padding:15px;resize:vertical;font:400 14px/1.65 Inter,system-ui;border-radius:13px;background:#060e1d50;border-color:var(--line);color:#e4edfa;min-height:120px}
+.ws .drawer :is(input,textarea)::placeholder{color:#91a5bf}
+.ws .choice{position:relative;font-size:13px}
+.ws .choice button{white-space:nowrap;text-align:left;gap:9px;font-weight:500;color:#dfebfa}
+.ws .choice-trigger{width:165px;height:35px;background:#0813244d;border:1px solid #dcf1ff1c;border-radius:10px}
+.ws .ws-tools .choice-trigger{width:auto;min-width:117px;height:34px;background:#ccdeff06;color:#b6c8dd}
+.ws .choice-trigger:disabled{opacity:1;cursor:default;border-color:transparent}
+.ws .choice-trigger:is(:hover,[aria-expanded=true]):enabled{background:#ffffff0e;border-color:rgb(var(--rgb)/.39)}
+.ws .choice button svg{width:14px;margin-left:auto;color:#abc3da}
+.ws .choice i{width:9px;height:9px;border-radius:50%;background:var(--tone,#9caec6);box-shadow:0 0 0 3px color-mix(in srgb,var(--tone,#9caec6) 13%,transparent)}
+.ws [data-tone="In Progress"],.ws [data-tone=Medium],.ws [data-tone=Spike]{--tone:#f6c467}
+.ws [data-tone=Done],.ws [data-tone=Quest]{--tone:#67e0b3}
+.ws [data-tone=High],.ws [data-tone=Chapter]{--tone:#ff9396}
+.ws [data-tone=Mission]{--tone:#bc9bfa}
+.ws [data-tone=Low],.ws [data-tone=Challenge]{--tone:#88b7ff}
+.ws .choice-list{position:absolute;top:calc(100% + 5px);right:0;z-index:9;padding:5px;min-width:max(100%,166px);max-height:min(246px,42dvh);overflow:auto;scrollbar-width:thin;border:1px solid #ffffff24;background:linear-gradient(125deg,#26384d,#142034);box-shadow:0 14px 40px #01071280,inset 0 1px #ffffff0a;border-radius:13px}
+.ws .choice-list.above{top:auto;bottom:calc(100% + 5px)}
+.ws .ws-tools .choice-list{left:0;right:auto}
+.ws .choice-list button{width:100%;min-height:36px}
+.ws .choice-list button[aria-checked=true]{color:var(--accent);background:rgb(var(--rgb)/.08)}
+.ws .choice-list button:is(:hover,:focus-visible){background:#ffffff12;outline-offset:-2px}
+.ws .drawer-avatar{display:grid;place-items:center;border-radius:50%;background:rgb(var(--rgb)/.15);color:var(--accent);font-size:10px;width:22px;height:22px}
+.ws .drawer-search{background:#08132077;border:1px solid var(--line);border-radius:12px;padding:0 13px;color:#a6bcd8}
+.ws .drawer-search:focus-within{border-color:rgb(var(--rgb)/.47)}
+.ws .drawer .drawer-search input{padding:12px 0;background:none;color:#eef6ff;border:0;outline:0}
+.ws .drawer-caption{margin:22px 0 10px;font-weight:550;color:#97acc7;font-size:12px}
+.ws .drawer .result,.ws .identity{width:100%;text-align:left;gap:13px;padding:12px;border:1px solid var(--line);background:#bbd8ff06;border-radius:13px;margin:7px 0;color:#eff5ff}
+.ws .drawer .result:hover{background:rgb(var(--rgb)/.09);border-color:rgb(var(--rgb)/.28)}
+.ws .result b{color:var(--accent);background:rgb(var(--rgb)/.12);border-radius:10px;padding:10px 5px;min-width:38px;font-size:12px;text-align:center;max-width:62px}
+.ws .result span{min-width:0;flex:1;font-weight:550}
+.ws .result small{display:block;color:#a2b5cf;font-weight:400;margin-top:3px}
+.ws .result svg{color:var(--accent)}
+.ws .identity strong{min-width:0;font-weight:500}
+.ws .drawer .exit{margin-top:20px;color:#ffafad}
+@media(max-width:560px){
+  .ws dialog.drawer,.ws dialog.drawer.editor{--pad:16px;width:100%;height:100%;margin:0;border-radius:0}
+  .ws .drawer .expand{display:none}
+  .ws .fields{padding:5px 9px}
+  .ws .property .choice-trigger{width:144px}
+  .ws .property>span{gap:5px}
+}
+@media(prefers-reduced-transparency:reduce){.ws dialog.drawer{background:#152135;backdrop-filter:none}}
+@media(prefers-reduced-motion:no-preference){
+  .ws dialog.drawer[open]{animation:drawer-in .25s cubic-bezier(.2,.78,.2,1);transition:width .22s ease}
+  .ws .choice-list{animation:choice-in .14s ease-out}
+  .ws .choice-trigger svg{transition:transform .16s}
+  .ws .choice-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+  @keyframes drawer-in{from{opacity:0;transform:translateX(60px)}}
+  @keyframes choice-in{from{opacity:0;transform:translateY(-3px)}}
+}
+
+.ws .choice .drawer-avatar svg{margin:0;color:var(--accent);width:15px;height:15px}

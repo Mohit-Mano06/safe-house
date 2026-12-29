@@ -33,7 +33,7 @@ const fadeUp = [
 // Replace this timer with the workspace readiness promise when the API is connected.
 const waitForWorkspace = () => pause(reducedMotion() ? 350 : 2000);
 
-export default function LoginPage() {
+export default function LoginPage({ onPreview }: { onPreview?: () => void }) {
   const [cursor, setCursor] = useState(() => {
     const saved = localStorage.getItem("sh-cursor");
     return saved && saved in CURSORS ? saved : "Figma";
@@ -229,6 +229,7 @@ export default function LoginPage() {
     await moveLogo("center", 810);
     await waitForWorkspace();
     await moveLogo("dock", 870);
+    if (brandRef.current && onPreview) return onPreview();
     replayRef.current?.focus({ preventScroll: true });
   };
 
