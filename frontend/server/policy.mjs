@@ -7,7 +7,3 @@ export function permitted(claims, list) {
   return claims?.email_verified === true && !!claims.uid &&
     ['password','google.com'].includes(claims.firebase?.sign_in_provider) && approved(claims.email,list)
 }
-export async function register(email, list, send) {
-  if (approved(email, list)) await send(normalize(email))
-  return {accepted:true}
-}

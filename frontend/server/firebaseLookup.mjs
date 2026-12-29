@@ -16,10 +16,20 @@ export async function lookupIdentity(token, projectId, apiKey, request = fetch) 
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token}),
     signal:AbortSignal.timeout(9000),redirect:'error'
   })
-  if (!response.ok) throw new Error('invalid-token')
+  if (!response.ok) throw new Error(response.status === 400 || response.status === 401 ? 'invalid-token' : 'lookup-unavailable')
   const data=await response.json()
   const user=data.users?.length===1 && data.users[0]
   if (!user || user.localId!==claims.sub || user.disabled ||
     (user.validSince && Number(user.validSince)>claims.auth_time)) throw new Error('invalid-token')
-  return {...claims,uid:user.localId,email:user.email,email_verified:user.emailVerified===true}
+  const setupComplete = hasLogin(user)
+  return {...claims,setupComplete,uid:user.localId,email:user.email,email_verified:user.emailVerified===true}
+}
+
+export function hasLogin(user) {
+  // Email links and passwords share the password provider. A provider ID
+  // alone cannot tell us whether this member has set a password.
+  const updated = user.passwordUpdatedAt ?? 0
+  if (typeof updated !== 'number' || !Number.isFinite(updated) || updated < 0) throw new Error('lookup-unavailable')
+  return updated > 0 || Boolean(user.passwordHash) ||
+    user.providerUserInfo?.some(provider => provider.providerId === 'google.com') === true
 }
