@@ -9,6 +9,10 @@ type DrawerProps = {
   children: (dismiss: () => void) => ReactNode
 }
 
+function DrawerContent({children, onDismiss}: {children:DrawerProps['children']; onDismiss:()=>void}) {
+  return <>{children(onDismiss)}</>
+}
+
 export function Drawer({ title, close, editor, children }: DrawerProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [wide, expand] = useState(false)
@@ -38,7 +42,7 @@ export function Drawer({ title, close, editor, children }: DrawerProps) {
         </button>}
         <button type="button" aria-label="Close" onClick={dismiss}><X/></button>
       </div>
-      {children(dismiss)}
+      <DrawerContent onDismiss={dismiss}>{children}</DrawerContent>
     </div>
   </dialog>
 }
