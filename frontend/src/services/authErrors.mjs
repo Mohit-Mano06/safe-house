@@ -8,6 +8,7 @@ export function authErrorMessage(error) {
   if (error?.name === 'TypeError') return 'Could not reach the workspace service. Try again in this tab.'
 
   if (error?.message === 'google-redirect-missing') return 'Google sign-in did not finish. Try again, or use email sign-in.'
+  if (error?.message === 'google-prepare-retry') return 'Google sign-in setup took too long. Try again, or use email sign-in.'
   if (error?.message === 'profile-403') return 'Workspace access denied. Contact your administrator.'
   if (error?.message === 'profile-401') return 'Your session expired. Please sign in again.'
   if (error?.message === 'profile-503' || error?.name === 'TimeoutError') return 'Workspace service unavailable. Please try again.'

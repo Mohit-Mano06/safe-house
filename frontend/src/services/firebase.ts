@@ -66,24 +66,26 @@ export function prepareGoogleSignIn() {
   return prepareGooglePopup(getWorkspaceAuth(), (auth: Auth) => setPersistence(auth, browserSessionPersistence))
 }
 
-export async function signInWithGoogle() {
+export async function signInWithGoogle(redirectOnly = false) {
   const auth = getWorkspaceAuth()
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
-  try {
-    const result = await signInWithPopup(auth, provider)
-    return verified(result.user)
-  } catch (error) {
-    if ((error as { code?: string })?.code !== 'auth/popup-blocked') throw error
-    // Chrome can block even a prepared popup. Use the official same-tab
-    // OAuth flow only for a blocked window, never for denied/cancelled access.
-    sessionStorage.setItem(googleRedirectKey, '1')
+  if (!redirectOnly) {
     try {
-      return await signInWithRedirect(auth, provider)
-    } catch (redirectError) {
-      sessionStorage.removeItem(googleRedirectKey)
-      throw redirectError
+      const result = await signInWithPopup(auth, provider)
+      return verified(result.user)
+    } catch (error) {
+      if ((error as { code?: string })?.code !== 'auth/popup-blocked') throw error
     }
+  }
+  // Use redirect for a blocked popup or timed-out optional warmup, never
+  // for denied/cancelled access.
+  sessionStorage.setItem(googleRedirectKey, '1')
+  try {
+    return await signInWithRedirect(auth, provider)
+  } catch (redirectError) {
+    sessionStorage.removeItem(googleRedirectKey)
+    throw redirectError
   }
 }
 

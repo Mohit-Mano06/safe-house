@@ -13,25 +13,37 @@ test('Google preparation awaits session persistence and OAuth iframe before enab
   assert.deepEqual(calls,['ready','session','iframe'])
   assert.equal(finished,false)
   release()
-  assert.equal(await ready,true)
+  assert.equal(await ready,'popup')
 })
 test('preparation preserves existing session, fails if persistence fails and tolerates unavailable SDK warmup', async () => {
   const auth = {currentUser:{uid:'existing'},authStateReady:async()=>{}}
-  assert.equal(await prepareGooglePopup(auth,assert.fail),false)
+  assert.equal(await prepareGooglePopup(auth,assert.fail),'signed-in')
   auth.currentUser=null
   await assert.rejects(prepareGooglePopup(auth,async()=>{throw Error('storage')}),/storage/)
-  assert.equal(await prepareGooglePopup(auth,async()=>{}),true)
+  assert.equal(await prepareGooglePopup(auth,async()=>{}),'popup')
   auth._popupRedirectResolver={_initialize:async()=>{throw Error('iframe')}}
-  assert.equal(await prepareGooglePopup(auth,async()=>{}),true)
+  assert.equal(await prepareGooglePopup(auth,async()=>{}),'popup')
+})
+test('stalled optional iframe enables redirect instead of disabling Google indefinitely', async () => {
+  const auth = {currentUser:null,authStateReady:async()=>{},_popupRedirectResolver:{_initialize:()=>new Promise(()=>{})}}
+  assert.equal(await prepareGooglePopup(auth,async()=>{},10),'redirect')
+})
+test('stalled session or persistence offers retry without weakening session policy', async () => {
+  const never = () => new Promise(()=>{})
+  assert.equal(await prepareGooglePopup({currentUser:null,authStateReady:never},assert.fail,10),'retry')
+  assert.equal(await prepareGooglePopup({currentUser:null,authStateReady:async()=>{}},never,10),'retry')
 })
 test('Google click does not await persistence or iframe and still checks approved identity',()=>{
   const src=readFileSync(new URL('../src/services/firebase.ts',import.meta.url),'utf8')
-  const fn=src.match(/export async function signInWithGoogle\(\) \{[\s\S]*?\n\}/)[0]
+  const fn=src.match(/export async function signInWithGoogle\(redirectOnly = false\) \{[\s\S]*?\n\}/)[0]
   assert.match(fn,/const result = await signInWithPopup\(auth, provider\)/)
   assert.doesNotMatch(fn,/await (?:setPersistence|prepareGoogle)/)
   assert.match(fn,/return verified\(result.user\)/)
   const form=readFileSync(new URL('../src/features/auth/AuthForm.tsx',import.meta.url),'utf8')
-  assert.match(form,/id="google"[^>]+!googleReady/)
+  assert.match(form,/id="google"[^>]+googleReady === 'preparing'/)
+  assert.match(form,/googleReady === 'retry' \? 'Retry Google sign-in'/)
+  assert.match(form,/signInWithGoogle\(mode === 'redirect'\)/)
+  assert.match(fn,/if \(!redirectOnly\)/)
   assert.match(form,/aria-describedby="google-error"/)
 })
 

@@ -70,7 +70,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     [error, setError] = useState('')
   const [remember, setRemember] = useState(false)
   const [pending, setPending] = useState<'Email' | 'Google' | 'Reset' | null>(null)
-  const [googleReady, setGoogleReady] = useState(false)
+  const [googleReady, setGoogleReady] = useState<'preparing' | 'popup' | 'redirect' | 'retry' | 'signed-in'>('preparing')
   const [googleError, setGoogleError] = useState('')
   const password = step === 'password',
     reset = step !== 'email' && !password
@@ -161,11 +161,14 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     if (initializing || busy || configurationError || pending || step !== 'email') return
     let active = true
     void Promise.resolve().then(prepareGoogleSignIn).then(ready => {
-      if (active) setGoogleReady(ready)
+      if (active) {
+        setGoogleReady(ready)
+        if (ready === 'retry') setGoogleError('Google sign-in setup took too long. Try again, or use email sign-in.')
+      }
     }).catch(() => {
       if (active) {
-        setGoogleReady(false)
-        setGoogleError('Google sign-in could not be prepared. Refresh to retry, or use email.')
+        setGoogleReady('retry')
+        setGoogleError('Google sign-in could not be prepared. Try again, or use email sign-in.')
       }
     })
     return () => { active = false }
@@ -186,13 +189,22 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     onSuccess(method)
   }
   async function authenticate(method: 'Email' | 'Google') {
-    if (disabled || (method === 'Google' && !googleReady)) return
+    if (disabled || (method === 'Google' && (googleReady === 'preparing' || googleReady === 'signed-in'))) return
     setPending(method)
     setError('')
     setGoogleError('')
-    if (method === 'Email') setGoogleReady(false)
+    if (method === 'Email') setGoogleReady('preparing')
     try {
-      if (method === 'Google') await signInWithGoogle()
+      if (method === 'Google') {
+        const mode = googleReady === 'retry' ? await prepareGoogleSignIn() : googleReady
+        setGoogleReady(mode)
+        if (mode === 'signed-in') {
+          if (await signedInMember()) return complete(method)
+          throw new Error('google-prepare-retry')
+        }
+        if (mode === 'retry') throw new Error('google-prepare-retry')
+        await signInWithGoogle(mode === 'redirect')
+      }
       else if (signup) {
         if (!passwordStrength(value).valid) return invalid('Meet all three password requirements.')
         await createAccount(email,value)
@@ -421,9 +433,9 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
                   <span>or</span>
                   <div />
                 </div>
-                <button id="google" type="button" disabled={disabled || !!configurationError || !googleReady} aria-describedby="google-error" onClick={() => void authenticate('Google')}>
+                <button id="google" type="button" disabled={disabled || !!configurationError || googleReady === 'preparing' || googleReady === 'signed-in'} aria-describedby="google-error" onClick={() => void authenticate('Google')}>
                   <GoogleIcon />
-                  <span>{pending === 'Google' ? 'Connecting to Google…' : !googleReady && !googleError ? 'Preparing Google sign-in…' : signup ? 'Continue with Google' : 'Sign in with Google'}</span>
+                  <span>{pending === 'Google' ? 'Connecting to Google…' : googleReady === 'preparing' ? 'Preparing Google sign-in…' : googleReady === 'retry' ? 'Retry Google sign-in' : signup ? 'Continue with Google' : 'Sign in with Google'}</span>
                 </button>
                 <span id="google-error" role="alert" hidden={!googleError}>{googleError}</span>
               </div>
