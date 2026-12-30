@@ -6,6 +6,7 @@ type DrawerProps = {
   title: string
   close: () => void
   editor?: boolean
+  beforeDismiss?: (finish:()=>void)=>void
   children: (dismiss: () => void) => ReactNode
 }
 
@@ -13,17 +14,22 @@ function DrawerContent({children, onDismiss}: {children:DrawerProps['children'];
   return <>{children(onDismiss)}</>
 }
 
-export function Drawer({ title, close, editor, children }: DrawerProps) {
+export function Drawer({ title, close, editor, children, beforeDismiss }: DrawerProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [wide, expand] = useState(false)
   const Icon = editor ? SquarePen : title === 'Account' ? CircleUserRound : title === 'Switch project' ? ChevronsUpDown : Search
   useEffect(() => {
     const el = dialog.current!
+    const opener=document.activeElement
     el.showModal()
-    el.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus({preventScroll:true})
-    return () => el.close()
+    el.querySelector<HTMLInputElement|HTMLTextAreaElement>('input:not(:disabled),textarea[aria-label="Title"]:not([readonly])')?.focus({preventScroll:true})
+    return () => {
+      el.close()
+      if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true})
+    }
   }, [])
-  function dismiss() {
+  function dismiss(){if(beforeDismiss)beforeDismiss(finishClose);else finishClose()}
+  function finishClose() {
     const el = dialog.current!
     if (el.hasAttribute('data-leaving')) return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return close()
@@ -37,7 +43,7 @@ export function Drawer({ title, close, editor, children }: DrawerProps) {
     <div className="drawer-frame">
       <div className="drawer-heading">
         <Icon/><strong>{title}</strong>
-        {editor&&<button type="button" className="expand" aria-label={wide?'Restore panel':'Expand panel'} onClick={()=>expand(!wide)}>
+        {editor&&<button type="button" className="expand" aria-pressed={wide} onMouseDown={e=>e.preventDefault()} aria-label={wide?'Restore panel':'Expand panel'} onClick={()=>expand(!wide)}>
           {wide?<Minimize2/>:<Maximize2/>}
         </button>}
         <button type="button" aria-label="Close" onClick={dismiss}><X/></button>

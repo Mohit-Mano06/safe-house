@@ -1,11 +1,11 @@
 import {canWrite} from '@/services/workspace/types'
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {ArrowLeft,CalendarDays,CircleDot,Columns3,Diamond,Layers,Library,Check,Signal,LogOut,Menu,PanelLeft,Plus,Search,SquareCheck,X,Rows3,GitBranch,Users,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
+import {ArrowLeft,CalendarDays,Columns3,Diamond,Layers,Library,Check,LogOut,Menu,PanelLeft,Plus,Search,SquareCheck,X,Rows3,GitBranch,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
 import type {Issue,Project} from '@/services/workspace/types'
 import logo from '@/assets/logo.svg?inline'
 import {Weave} from '../projects/Artwork'
 import {tint,people} from '../projects/artworkTheme'
-import {boardIssues,destination,stages,pages,visibleIssues,nextId} from './model.mjs'
+import {boardIssues,destination,pages,visibleIssues} from './model.mjs'
 import './workspace.css'
 import {Overview} from './Overview'
 
@@ -25,6 +25,8 @@ function trackLight(event: React.PointerEvent<HTMLButtonElement>) {
 const types={Chapter:Library,Mission:Layers,Challenge:SquareCheck,Quest:GitBranch,Spike:Diamond}
 import {Backlog} from './Backlog'
 import {SprintBoard} from './SprintBoard'
+import {newIssue} from './creation'
+import {IssuePanel} from './IssuePanel'
 import {saveIssue} from './boardRules'
 function Avatar({name}:{name:string}) {
   return <span className="ws-avatar" style={{color:people[name.charCodeAt(0)%5]}}>{name}</span>
@@ -37,6 +39,15 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   const [panel,setPanel]=useState('')
   const [draft,setDraft]=useState<Issue|null>(null)
   function edit(issue:Issue|null){report('');setDraft(issue)}
+  const [trail,track]=useState<string[]>([])
+  const [savedKey,notice]=useState('')
+  const recent=issues.find(i=>i.id===savedKey)
+  function visit(next:Issue){
+    if(!draft)return
+    const index=trail.indexOf(next.id)
+    track(index<0?[...trail,draft.id]:trail.slice(0,index))
+    edit(next)
+  }
   const [q,search]=useState(''),[owner,assign]=useState(''),[kind,filter]=useState('')
   const [compact,density]=useState(false)
   const [problem,report]=useState('')
@@ -73,14 +84,11 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   const write=canWrite(p.role)
   const source=draft && projects.find(pr=>pr.key===draft.project)
   const isNew=draft&&!issues.some(i=>i.id===draft.id)
-  const readOnly=!canWrite(source?.role)
   const query=global.trim().toLowerCase()
   const matches=projects.filter(pr=>(pr.name+' '+pr.key).toLowerCase().includes(query))
   const hits=panel==='Find anything'?issues.filter(i=>(i.id+' '+i.title).toLowerCase().includes(query)):[]
   function closePanel(){setPanel('');searchGlobal('')}
-  function create(status:string){
-    edit({id:nextId(issues,p.key),project:p.key,status:status==='Backlog'?'To Do':status,sprintId:status==='Backlog'?null:p.activeSprintId,title:'',owner:p.team.includes(initials)?initials:'Unassigned',type:'Challenge',priority:'Medium',notes:''})
-  }
+  function create(){edit(newIssue(p,issues,page))}
   function reset(){search('');assign('');filter('')}
   function card(i:Issue){
     const Icon=types[i.type as keyof typeof types]
@@ -120,9 +128,9 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
             {board&&!write&&<span className="sb-goal">View only</span>}
             {page==='Overview'&&p.description&&<p className="ws-overview-description">{p.description}</p>}
           </div>
-          {(list||page==='Overview')&&(!board||p.sprint)&&write&&!mine&&<button className="ws-primary" onClick={()=>create(page==='Backlog'||!p.sprint?'Backlog':stages[0])}><Plus/>Create issue</button>}
+          {(list||page==='Overview')&&(!board||p.sprint)&&write&&!mine&&<button className="ws-primary" onClick={create}><Plus/>Create issue</button>}
         </div>
-        {page==='Backlog'&&<Backlog project={p} issues={issues} update={update} edit={edit} create={()=>create('Backlog')}/>}
+        {page==='Backlog'&&<Backlog project={p} issues={issues} update={update} edit={edit} create={create}/>}
         {list&&page!=='Backlog'&&(!board||p.sprint)&&<>
           <div className="ws-tools">
             <label><Search/><input type="search" placeholder="Search issues" aria-label="Search issues" value={q} onChange={e=>search(e.target.value)}/></label>
@@ -165,37 +173,16 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
         </div>
         <div className="drawer-actions"><a href="#/"><ArrowLeft/>All projects</a></div>
       </>}</Drawer>}
-    {draft&&source&&<Drawer editor title={(isNew?'New issue':draft.id)+' · '+source.name} close={()=>edit(null)}>{dismiss=>
-      <form onSubmit={e=>{
-        e.preventDefault()
-        if(!draft.title.trim()||readOnly)return
-        const saved={...draft,title:draft.title.trim()}
-        const result=saveIssue(source,issues,saved)
-        if(result.error){report(result.error);return}
-        update(result.items)
-        dismiss();reset()
-      }}>
-        <div className="drawer-body">
-          <input aria-label="Title" className="issue-name" required placeholder="Issue title" readOnly={readOnly} maxLength={120} value={draft.title} onChange={e=>edit({...draft,title:e.target.value})}/>
-          <div className="fields">
-            {(['status','type','priority','owner'] as const).map(field=>{
-              const label={status:'Status',type:'Issue type',priority:'Priority',owner:'Assignee'}[field]
-              const Icon={status:CircleDot,type:Layers,priority:Signal,owner:Users}[field]
-              const options={status:stages,type:Object.keys(types).filter(t=>t!=='Quest'&&(t!=='Chapter'||draft.sprintId===null)),priority:['High','Medium','Low'],owner:['Unassigned',...source.team]}
-              return <div key={field} className="property"><span><Icon/>{label}</span>
-                <Choice label={label} value={draft[field]} disabled={readOnly||(field==='type'&&!isNew)} options={options[field]} change={value=>edit({...draft,[field]:value})}/>
-              </div>
-            })}
-          </div>
-          {problem&&<p role="alert" className="sb-alert">{problem}</p>}
-          <label className="notes">Description<textarea placeholder={readOnly?'No description':'Add context, requirements or notes…'} readOnly={readOnly} rows={6} value={draft.notes} onChange={e=>edit({...draft,notes:e.target.value})}/></label>
-        </div>
-        <div className="drawer-actions">
-          {readOnly&&<span>View only</span>}
-          <button type="button" onClick={dismiss}>{readOnly?'Close issue':'Cancel'}</button>
-          {!readOnly&&<button disabled={!draft.title.trim()} className="ws-primary">{isNew?<Plus/>:<Check/>}{isNew?'Create issue':'Save changes'}</button>}
-        </div>
-      </form>
-    }</Drawer>}
+    {recent&&!draft&&<div className="ip-toast" role="status">{recent.id} saved
+      <button onClick={()=>{notice('');edit(recent)}}>Open issue</button>
+      <button aria-label="Dismiss message" onClick={()=>notice('')}><X/></button>
+    </div>}
+    {draft&&source&&<IssuePanel previous={issues.find(i=>i.id===trail.at(-1))} visit={visit} key={draft.id} issues={issues} draft={draft} project={source} isNew={!!isNew} problem={problem} change={edit} close={()=>{track([]);edit(null)}} save={saved=>{
+      const result=saveIssue(source,issues,saved)
+      if(result.error){report(result.error);return false}
+      update(result.items)
+      notice(saved.id)
+      return true
+    }}/>}
   </div>
 }

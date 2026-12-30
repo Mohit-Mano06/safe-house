@@ -12,6 +12,7 @@ export function saveIssue(p:Project, items:Issue[], draft:Issue, fromBoard=false
   if(fromBoard && (!old || !boardIssues(p,local).includes(old) || !stages.includes(draft.status)))
     return reject('This issue is outside the active sprint.')
   if(old && old.type!==draft.type) return reject('Issue type cannot change after creation.')
+  if(old && (old.parentId??null)!==(draft.parentId??null))return reject('Parent cannot change after creation.')
   const sprintId=draft.sprintId ?? null
   const backlog=sprintId===null
   if(!stages.includes(draft.status))return reject('Select a valid status.')

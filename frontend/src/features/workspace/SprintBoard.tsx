@@ -12,7 +12,7 @@ const icons={Mission:Bookmark,Challenge:SquareCheck,Quest:GitBranch,Spike:FlaskC
 const statusIcons=[CircleDashed,CircleDot,CheckCircle2]
 type Props={
   project:Project; issues:Issue[]; shown:Issue[]; total:number
-  update:(items:Issue[])=>void; edit:(i:Issue)=>void; create:(status:string)=>void
+  update:(items:Issue[])=>void; edit:(i:Issue)=>void; create:()=>void
 }
 export function SprintBoard({project,issues,shown,total,update,edit,create}:Props){
   const write=canWrite(project.role)
@@ -50,7 +50,7 @@ export function SprintBoard({project,issues,shown,total,update,edit,create}:Prop
       const Status=statusIcons[n]
       return <section key={s} aria-label={s} className="sb-lane" data-current={tab===s} data-lane={s}>
         <div className="ws-column"><Status/>{s}<span>{lanes[n].length}</span>
-          {write&&<button aria-label={'Create issue in '+s} onClick={()=>create(s)}><Plus/></button>}</div>
+          {write&&s==='To Do'&&<button aria-label={'Create issue in '+s} onClick={create}><Plus/></button>}</div>
         {!lanes[n].length&&<div className="sb-slot">{total>shown.length?'No matches':'No issues'}</div>}
         {lanes[n].map(i=>{
           const Icon=icons[i.type as keyof typeof icons]??SquareCheck

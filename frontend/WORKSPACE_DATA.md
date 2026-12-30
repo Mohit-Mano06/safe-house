@@ -57,3 +57,19 @@ Checks and manual review
 3. Move SH-123 to Sprint 03. Check the preview lists SH-122 and completed SH-116. Confirm. Board totals should change from 3 of 9 to 4 of 12. Return the family to backlog. Try moving SH-122 independently and follow its parent link.
 4. Move SH-119 to Sprint 04 and check it stays In Progress without entering the active board. Check Relay (planned only) and Tide (viewer).
 5. Run npm test, npm run build and npm run lint. Tests include backlog.test.mjs, board-render.test.mjs and the existing drag and scope suites. No browser interaction or hosted mutations during this checkpoint.
+
+## 6C.3A - Issue panel layout, 30 December 2026
+Local review only. A shared 486 px drawer expands to 860 px with writing on the left and properties on the right when space permits. Mobile uses the full screen. Save preserves filters. Sprint, points and parent are context only. Existing demo edits remain session-only.
+Check http://127.0.0.1:8462/#/SH/board. Open SH-130, confirm SH-131 and Sprint 03, type a description, expand and restore without losing the draft, then save and reopen. Check SH-129 shows zero points, Tide is view-only and a filtered backlog retains filters. Cancel discards edits without a prompt at this stage.
+Build passed, 71 passed, two hosted checks skipped, four existing lint warnings. Preview HTML and both assets returned HTTP 200. Browser interactions and visual layout await manual review. No push or deployment.
+Next after review is 6C.3B creation defaults and type-specific fields, then 6C.3C inspection and hierarchy, then 6C.3D unsaved changes, keyboard and polish.
+
+## 6C.3B - Issue creation, 30 December 2026
+Review with 6C.3A at http://127.0.0.1:8462/#/SH/board. Create on Board for the active sprint or from Overview, Issues and Backlog for unscheduled work. All start To Do, Medium, Unassigned, Challenge. Only To Do has a lane shortcut.
+Test SH-131 Add Quest and inherited sprint, optional Mission and Chapter parents for Challenges and Missions respectively, zero points, Chapter exclusions and switch-type confirmation. Mission acceptance criteria and Spike question and expected output are required during creation and included in the demo description. No new API fields or live writes. Reload resets demo changes.
+75 passed, two hosted tests skipped. Build passed, four existing lint warnings, no errors. HTTP 200 for local HTML and both assets. Interactive review pending. No push or deployment. Next is 6C.3C issue inspection and hierarchy after combined review.
+
+## 6C.3C and 6C.3D - Issue details and draft protection, 30 December 2026
+Open SH-123 in a filtered backlog. Inspect progress and follow SH-122, then go back. Try completing SH-123 with unfinished work. Check the blocker names and open the child. Edit title, description, owner, priority, points or workflow. Type and parent stay fixed. Schedule from Backlog. Viewers can inspect only.
+Check Escape with a menu open, then with unsaved text. Try Keep editing and Discard changes on close and linked navigation. Test Ctrl/Cmd+Enter, reopening from the saved notice and the compact and expanded layouts. Test browser Back and mobile manually. No deletion or live workspace writes.
+79 tests passed including rendering, project boundaries, completion rules and dirty drafts. Two hosted checks skipped. Production build passed. Lint has four existing warnings, no errors. Local preview HTML and assets returned 200. No browser automation. Signed-in, interactive and mobile checks remain for review.
