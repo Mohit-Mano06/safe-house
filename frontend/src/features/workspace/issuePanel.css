@@ -87,3 +87,7 @@
   background:#192840f5;color:#e7f0fe;font-size:13px;box-shadow:0 14px 44px #0005}
 .ws .ip-toast button{padding:5px}
 @media(max-width:560px){.ws .ip-shortcut{display:none}}
+@container (max-width:278px){
+  .ws .ip-property .choice-trigger{white-space:nowrap;font-size:12px;gap:5px;padding:6px}
+  .ws .ip-property .choice-trigger .drawer-avatar{flex:none}
+}

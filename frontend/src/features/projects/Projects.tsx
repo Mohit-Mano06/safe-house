@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tan
 import { demoQuery } from '@/services/workspace/queries'
 import { workspaceMessage, WorkspaceError } from '@/services/workspace/types'
 import './load.css'
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Workspace } from '../workspace/Workspace'
 import { destination, readLocation } from '../workspace/model.mjs'
 import { useState, useRef, useLayoutEffect } from 'react'
@@ -13,10 +13,6 @@ import { ProjectCard } from './ProjectCard'
 import { listProjects, recentKeys } from './filter.mjs'
 import type { User } from 'firebase/auth'
 
-function subscribe(fn: () => void) {
-  window.addEventListener('hashchange', fn)
-  return () => window.removeEventListener('hashchange', fn)
-}
 const labels = { recent: 'Recent first', alpha: 'Name A–Z', key: 'Project key' }
 type Props = { ready: boolean; user: User; signOut: () => void; signingOut: boolean; signOutError: string }
 
@@ -59,7 +55,24 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
     [sort, setSort] = useState('recent')
   const [menu, setMenu] = useState(''),
     [selected, setSelected] = useState<'new' | null>(null)
-  const hash = useSyncExternalStore(subscribe, () => location.hash)
+  const [hash,setHash]=useState(()=>location.hash)
+  const navigationGuard=useRef<((run:()=>void)=>void)|null>(null)
+  useLayoutEffect(()=>{
+    function navigate(){
+      const next=location.hash
+      if(next===hash)return
+      if(!navigationGuard.current){setHash(next);return}
+      // Keep the rendered workspace and URL stable while its editor resolves the draft.
+      window.history.replaceState(window.history.state,'',hash||location.pathname+location.search)
+      navigationGuard.current(()=>{
+        navigationGuard.current=null
+        location.hash=next
+        setHash(next)
+      })
+    }
+    window.addEventListener('hashchange',navigate)
+    return ()=>window.removeEventListener('hashchange',navigate)
+  },[hash])
   const route = readLocation(projects, hash)
   const opened = route?.project.key
   useEffect(() => {
@@ -121,7 +134,7 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
     location.hash = destination(p, 'Overview')
   }
   if (ready && route) return (
-    <Workspace key={hash} {...route} projects={projects} issues={issues} update={setIssues}
+    <Workspace navigationGuard={navigationGuard} key={hash} {...route} projects={projects} issues={issues} update={setIssues}
       account={user.email || account} initials={initials} signOut={signOut}
       signingOut={signingOut} error={signOutError} />
   )

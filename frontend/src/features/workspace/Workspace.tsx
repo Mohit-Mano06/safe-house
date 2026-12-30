@@ -10,6 +10,7 @@ import './workspace.css'
 import {Overview} from './Overview'
 
 type Props = {
+  navigationGuard: {current:((run:()=>void)=>void)|null};
   project:Project; projects:Project[]; page:string; issues:Issue[]; update:(items:Issue[])=>void
   account:string; initials:string; signOut:()=>void; signingOut:boolean; error:string
 }
@@ -32,7 +33,7 @@ function Avatar({name}:{name:string}) {
   return <span className="ws-avatar" style={{color:people[name.charCodeAt(0)%5]}}>{name}</span>
 }
 import {Choice,Drawer,ResultArrow} from './Drawer'
-export function Workspace({project:p,projects,page,issues,update,account,initials,signOut,signingOut,error}:Props){
+export function Workspace({navigationGuard,project:p,projects,page,issues,update,account,initials,signOut,signingOut,error}:Props){
   const [small,collapse]=useState(()=>localStorage.getItem('sh-sidebar')==='small')
   const [mobile,showNav]=useState(false)
   const [global,searchGlobal]=useState('')
@@ -177,7 +178,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
       <button onClick={()=>{notice('');edit(recent)}}>Open issue</button>
       <button aria-label="Dismiss message" onClick={()=>notice('')}><X/></button>
     </div>}
-    {draft&&source&&<IssuePanel previous={issues.find(i=>i.id===trail.at(-1))} visit={visit} key={draft.id} issues={issues} draft={draft} project={source} isNew={!!isNew} problem={problem} change={edit} close={()=>{track([]);edit(null)}} save={saved=>{
+    {draft&&source&&<IssuePanel navigationGuard={navigationGuard} previous={issues.find(i=>i.id===trail.at(-1))} visit={visit} key={draft.id} issues={issues} draft={draft} project={source} isNew={!!isNew} problem={problem} change={edit} close={()=>{track([]);edit(null)}} save={saved=>{
       const result=saveIssue(source,issues,saved)
       if(result.error){report(result.error);return false}
       update(result.items)

@@ -9,6 +9,7 @@ import {stages} from './model.mjs'
 import './issuePanel.css'
 
 type Props={
+  navigationGuard?:{current:((run:()=>void)=>void)|null}
   previous?:Issue
   visit:(next:Issue)=>void
   issues:Issue[]
@@ -42,7 +43,7 @@ function IssueTitle({value,readOnly,change}:{value:string;readOnly:boolean;chang
     onChange={e=>change(e.target.value.replace(/[\r\n]+/g,' '))}/></div>
 }
 
-export function IssuePanel({previous,visit:navigate,issues=[],draft,project,isNew,problem,change,close,save}:Props){
+export function IssuePanel({navigationGuard,previous,visit:navigate,issues=[],draft,project,isNew,problem,change,close,save}:Props){
   const readOnly=!canWrite(project.role)
   const [editing,setEditing]=useState(isNew)
   const {parent,children,open,done}=relations(issues,draft)
@@ -78,25 +79,18 @@ export function IssuePanel({previous,visit:navigate,issues=[],draft,project,isNe
   },[pending,warning])
   useLayoutEffect(()=>{
     if(!dirty)return
-    const here=location.href
     function unload(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true}
-    function route(e:HashChangeEvent){
-      if(location.href===here||submitting.current)return
-      const destination=e.newURL
-      e.stopImmediatePropagation()
-      history.replaceState(history.state,'',here)
-      queue({run:()=>{
-        window.removeEventListener('hashchange',route,true)
-        location.href=destination
-      }})
+    const route=(run:()=>void)=>{
+      lastFocus.current=document.activeElement as HTMLElement
+      queue({run})
     }
+    if(navigationGuard)navigationGuard.current=route
     window.addEventListener('beforeunload',unload)
-    window.addEventListener('hashchange',route,true)
     return ()=>{
       window.removeEventListener('beforeunload',unload)
-      window.removeEventListener('hashchange',route,true)
+      if(navigationGuard?.current===route)navigationGuard.current=null
     }
-  },[dirty])
+  },[dirty,navigationGuard])
   const parents=parentsFor(project,issues,draft.type)
   const quest=draft.type==='Quest'
   const original=issues.find(i=>i.id===draft.id)
