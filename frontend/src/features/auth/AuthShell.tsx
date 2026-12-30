@@ -1,4 +1,5 @@
 import emblemUrl from '@/assets/logo.svg?inline'
+import emblemSvg from '@/assets/logo.svg?raw'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { navigate } from '@/routes/navigation'
 import { animate, reduced } from '@/lib/animation'
@@ -9,6 +10,17 @@ import { signOutWorkspace } from '@/services/firebase'
 import { authErrorMessage } from '@/services/authErrors.mjs'
 import './auth.css'
 import '../projects/projects.css'
+
+// The same logo, with its stacks sliding out and back while it flies to the header after sign-in.
+// Three 1.1s pulls fit inside the center (2810ms) and dock (870ms) phases.
+const liveEmblemUrl = 'data:image/svg+xml,' + encodeURIComponent(emblemSvg.replace('</svg>', `<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .stack { animation: pull 1.1s ease-in-out 3 both; }
+    .stack-2 { animation-delay: .18s; }
+    .stack-3 { animation-delay: .36s; }
+    @keyframes pull { 50% { transform: translateX(var(--out)); } }
+  }
+</style></svg>`))
 
 type Phase = 'form' | 'check' | 'checked' | 'fade' | 'center' | 'dock' | 'projects' | 'returning'
 function position(brand: HTMLElement, center: boolean) {
@@ -128,7 +140,7 @@ export function AuthShell({ path, user, initializing, configurationError }: { pa
       <main>
         <header ref={brand}>
           <div>
-            <img src={emblemUrl} width={60} height={60} alt="SafeHouse emblem" />
+            <img src={phase === 'center' || phase === 'dock' ? liveEmblemUrl : emblemUrl} width={60} height={60} alt="SafeHouse emblem" />
             <span>SafeHouse</span>
           </div>
         </header>

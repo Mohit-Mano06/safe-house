@@ -24,22 +24,28 @@
   />
 
   <!-- Row 1: Top Task Bar -->
-  <rect x="138" y="226" width="222" height="48" rx="8" fill="url(#sh-ice)"/>
-  <rect x="150" y="238" width="24" height="24" rx="5" fill="url(#sh-accent)"/>
-  <rect x="186" y="242" width="110" height="6" rx="3" fill="#1E293B" opacity="0.75"/>
-  <rect x="186" y="254" width="68" height="6" rx="3" fill="#1E293B" opacity="0.55"/>
+  <g class="stack stack-1" style="--out: -80px">
+    <rect x="138" y="226" width="222" height="48" rx="8" fill="url(#sh-ice)"/>
+    <rect x="150" y="238" width="24" height="24" rx="5" fill="url(#sh-accent)"/>
+    <rect x="186" y="242" width="110" height="6" rx="3" fill="#1E293B" opacity="0.75"/>
+    <rect x="186" y="254" width="68" height="6" rx="3" fill="#1E293B" opacity="0.55"/>
+  </g>
 
   <!-- Row 2: Middle Task Bar + Right Gradient Tile -->
-  <rect x="110" y="286" width="222" height="48" rx="8" fill="url(#sh-ice)"/>
-  <rect x="122" y="298" width="24" height="24" rx="5" fill="url(#sh-accent)"/>
-  <rect x="158" y="302" width="110" height="6" rx="3" fill="#1E293B" opacity="0.75"/>
-  <rect x="158" y="314" width="68" height="6" rx="3" fill="#1E293B" opacity="0.55"/>
-  <rect x="344" y="286" width="48" height="48" rx="8" fill="url(#sh-accent)"/>
+  <g class="stack stack-2" style="--out: 80px">
+    <rect x="110" y="286" width="222" height="48" rx="8" fill="url(#sh-ice)"/>
+    <rect x="122" y="298" width="24" height="24" rx="5" fill="url(#sh-accent)"/>
+    <rect x="158" y="302" width="110" height="6" rx="3" fill="#1E293B" opacity="0.75"/>
+    <rect x="158" y="314" width="68" height="6" rx="3" fill="#1E293B" opacity="0.55"/>
+    <rect x="344" y="286" width="48" height="48" rx="8" fill="url(#sh-accent)"/>
+  </g>
 
   <!-- Row 3: Bottom Task Bar + Right Gradient Tile -->
-  <rect x="138" y="346" width="166" height="48" rx="8" fill="url(#sh-ice)"/>
-  <rect x="150" y="358" width="24" height="24" rx="5" fill="url(#sh-accent)"/>
-  <rect x="186" y="362" width="82" height="6" rx="3" fill="#1E293B" opacity="0.75"/>
-  <rect x="186" y="374" width="54" height="6" rx="3" fill="#1E293B" opacity="0.55"/>
-  <rect x="316" y="346" width="48" height="48" rx="8" fill="url(#sh-accent)"/>
+  <g class="stack stack-3" style="--out: -80px">
+    <rect x="138" y="346" width="166" height="48" rx="8" fill="url(#sh-ice)"/>
+    <rect x="150" y="358" width="24" height="24" rx="5" fill="url(#sh-accent)"/>
+    <rect x="186" y="362" width="82" height="6" rx="3" fill="#1E293B" opacity="0.75"/>
+    <rect x="186" y="374" width="54" height="6" rx="3" fill="#1E293B" opacity="0.55"/>
+    <rect x="316" y="346" width="48" height="48" rx="8" fill="url(#sh-accent)"/>
+  </g>
 </svg>
