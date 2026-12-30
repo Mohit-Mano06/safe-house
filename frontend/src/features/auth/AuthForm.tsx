@@ -141,7 +141,6 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     setError(authErrorMessage(err))
   }, [change])
   useEffect(() => {
-    if (!signup) return
     let active = true
     signedInMember().then(user => {
       if (active && user) navigate('/projects', true)
@@ -189,7 +188,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     onSuccess(method)
   }
   async function authenticate(method: 'Email' | 'Google') {
-    if (disabled || (method === 'Google' && (googleReady === 'preparing' || googleReady === 'signed-in'))) return
+    if (disabled || (method === 'Google' && googleReady === 'preparing')) return
     setPending(method)
     setError('')
     setGoogleError('')
@@ -200,6 +199,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
         setGoogleReady(mode)
         if (mode === 'signed-in') {
           if (await signedInMember()) return complete(method)
+          setGoogleReady('retry')
           throw new Error('google-prepare-retry')
         }
         if (mode === 'retry') throw new Error('google-prepare-retry')
@@ -433,7 +433,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
                   <span>or</span>
                   <div />
                 </div>
-                <button id="google" type="button" disabled={disabled || !!configurationError || googleReady === 'preparing' || googleReady === 'signed-in'} aria-describedby="google-error" onClick={() => void authenticate('Google')}>
+                <button id="google" type="button" disabled={disabled || !!configurationError || googleReady === 'preparing'} aria-describedby="google-error" onClick={() => void authenticate('Google')}>
                   <GoogleIcon />
                   <span>{pending === 'Google' ? 'Connecting to Google…' : googleReady === 'preparing' ? 'Preparing Google sign-in…' : googleReady === 'retry' ? 'Retry Google sign-in' : signup ? 'Continue with Google' : 'Sign in with Google'}</span>
                 </button>

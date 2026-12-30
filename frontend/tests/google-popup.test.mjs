@@ -41,6 +41,8 @@ test('Google click does not await persistence or iframe and still checks approve
   assert.match(fn,/return verified\(result.user\)/)
   const form=readFileSync(new URL('../src/features/auth/AuthForm.tsx',import.meta.url),'utf8')
   assert.match(form,/id="google"[^>]+googleReady === 'preparing'/)
+  assert.doesNotMatch(form,/id="google"[^>]+googleReady === 'signed-in'/)
+  assert.match(form,/if \(await signedInMember\(\)\) return complete\(method\)/)
   assert.match(form,/googleReady === 'retry' \? 'Retry Google sign-in'/)
   assert.match(form,/signInWithGoogle\(mode === 'redirect'\)/)
   assert.match(fn,/if \(!redirectOnly\)/)
