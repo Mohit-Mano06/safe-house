@@ -1,3 +1,4 @@
+import {memo} from 'react'
 import emblemUrl from '@/assets/logo.svg?inline'
 const icons = [
   <img alt="" src={emblemUrl} />,
@@ -15,7 +16,7 @@ const icons = [
 export function Mark({ i }: { i: number }) {
   return <span className="emblem">{icons[i]}</span>
 }
-export function Weave({ i }: { i: number }) {
+export const Weave=memo(function Weave({ i }: { i: number }) {
   return (
     <svg aria-hidden="true" className="weave" viewBox="0 0 300 180" preserveAspectRatio="none">
       {Array.from({ length: 34 }, (_, n) => {
@@ -63,4 +64,4 @@ export function Weave({ i }: { i: number }) {
       })}
     </svg>
   )
-}
+})

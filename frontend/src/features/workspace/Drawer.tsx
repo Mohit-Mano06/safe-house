@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronsUpDown, CircleUserRound, Maximize2, Minimize2, Search, X, SquarePen } from 'lucide-react'
 import './drawer.css'
 import {navigationKeys,nextOptionIndex} from './keyboard'
+import {menuPlacement,restoreWorkspaceFocus} from './interactionRules'
 
 type DrawerProps = {
   title: string
@@ -27,14 +28,14 @@ export function Drawer({ title, close, editor, children, beforeDismiss }: Drawer
     focus?.focus({preventScroll:true})
     return () => {
       el.close()
-      if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true})
+      restoreWorkspaceFocus(opener)
     }
   }, [])
   function dismiss(){if(dialog.current?.hasAttribute('data-leaving'))return;if(beforeDismiss)beforeDismiss(finishClose);else finishClose()}
   function finishClose() {
     const el = dialog.current!
     if (el.hasAttribute('data-leaving')) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return close()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof el.animate!=='function') return close()
     el.setAttribute('data-leaving','')
     el.inert=true
     el.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(42px)',opacity:0}],
@@ -61,6 +62,7 @@ export function Choice({compact,label,value,options,change,disabled,display}:Cho
   const [open,show] = useState(false)
   const [above,flip] = useState(false)
   const [right,alignRight]=useState(false)
+  const [limits,setLimits]=useState({maxHeight:246,maxWidth:270})
   const root=useRef<HTMLDivElement>(null)
   const trigger=useRef<HTMLButtonElement>(null)
   useEffect(()=>{
@@ -71,14 +73,18 @@ export function Choice({compact,label,value,options,change,disabled,display}:Cho
     item?.scrollIntoView({block:'nearest'})
     function outside(e:PointerEvent){if(!el.contains(e.target as Node))show(false)}
     document.addEventListener('pointerdown',outside)
-    return ()=>document.removeEventListener('pointerdown',outside)
+    const resize=()=>{show(false);trigger.current?.focus({preventScroll:true})}
+    window.addEventListener('resize',resize)
+    return ()=>{document.removeEventListener('pointerdown',outside);window.removeEventListener('resize',resize)}
   },[open])
   function finish(){show(false);trigger.current?.focus({preventScroll:true})}
   function openMenu(){
     const rect=trigger.current?.getBoundingClientRect()
     if(!rect||disabled||!options.length)return
-    alignRight(innerWidth-rect.left<Math.min(270,innerWidth*.8)&&rect.right>=166)
-    flip(innerHeight-rect.bottom<Math.min(options.length*38+22,250)&&rect.top>innerHeight-rect.bottom)
+    const scroll=trigger.current?.closest('.drawer-body,.ws-body')?.getBoundingClientRect()
+    const bounds={left:Math.max(0,scroll?.left??0),right:Math.min(innerWidth,scroll?.right??innerWidth),top:Math.max(0,scroll?.top??0),bottom:Math.min(innerHeight,scroll?.bottom??innerHeight)}
+    const plan=menuPlacement(rect,bounds,options.length)
+    alignRight(plan.alignRight);flip(plan.above);setLimits({maxHeight:plan.maxHeight,maxWidth:plan.maxWidth})
     show(true)
   }
   const valueText=(option:string)=>display?display(option):option||'All types'
@@ -95,10 +101,10 @@ export function Choice({compact,label,value,options,change,disabled,display}:Cho
       if(navigationKeys.includes(e.key)){e.preventDefault();items[nextOptionIndex(index,items.length,e.key)]?.focus()}
     }}>
     <button type="button" disabled={disabled||!options.length} ref={trigger} className="choice-trigger" aria-haspopup="menu" aria-expanded={open}
-      aria-label={label+', '+valueText(value)} onClick={()=>{if(open)finish();else openMenu()}}> {compact?<span title={label}>&bull;&bull;&bull;</span>:<>{badge(value)}{display?<span className="choice-value">{valueText(value)}</span>:valueText(value)}{!disabled&&<ChevronDown/>}</>}</button>
-    {open&&<div role="menu" aria-label={label} className={'choice-list'+(above?' above':'')+(right?' align-right':'')}>
+      aria-label={label+', '+valueText(value)} onClick={()=>{if(open)finish();else openMenu()}}> {compact?<span title={label}>&bull;&bull;&bull;</span>:<>{badge(value)}<span className="choice-value">{valueText(value)}</span>{!disabled&&<ChevronDown/>}</>}</button>
+    {open&&<div role="menu" aria-label={label} style={{maxHeight:limits.maxHeight,maxWidth:limits.maxWidth,minWidth:Math.min(166,limits.maxWidth)}} className={'choice-list'+(above?' above':'')+(right?' align-right':'')}>
       {options.map(option=><button key={option} type="button" role="menuitemradio" aria-checked={option===value} tabIndex={-1}
-        onClick={()=>{change(option);finish()}}>{badge(option)}{display?<span className="choice-value">{valueText(option)}</span>:valueText(option)}{option===value&&<Check/>}</button>)}
+        onClick={()=>{change(option);finish()}}>{badge(option)}<span className="choice-value">{valueText(option)}</span>{option===value&&<Check/>}</button>)}
     </div>}
   </div>
 }

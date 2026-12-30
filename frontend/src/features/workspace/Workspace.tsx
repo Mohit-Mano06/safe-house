@@ -1,5 +1,5 @@
 import {canWrite,hasProjectAccess} from '@/services/workspace/types'
-import {useCallback,useEffect,useRef,useState} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {ArrowLeft,CalendarDays,Diamond,Layers,Library,Check,LogOut,Menu,PanelLeft,Plus,Search,SquareCheck,X,GitBranch,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
 import type {Issue,Project,WorkspaceData} from '@/services/workspace/types'
 import logo from '@/assets/logo.svg?inline'
@@ -8,7 +8,7 @@ import {tint,people} from '../projects/artworkTheme'
 import {boardIssues,destination,pages} from './model.mjs'
 import './workspace.css'
 import {IssueFilterBar} from './IssueFilterBar'
-import {issueScope,matchIssue,type FilterView} from './filterRules'
+import {issueScope,issueMatcher,type FilterView} from './filterRules'
 import {browserStorage,defaultView,loadView,normalizeView,preferenceKey,resetView,saveView,sortIssues,type ViewPreferences} from './viewPreferences'
 import {ViewControls} from './ViewControls'
 import {SearchPalette} from './SearchPalette'
@@ -51,6 +51,8 @@ function Avatar({name}:{name:string}) {
 import {Drawer,ResultArrow} from './Drawer'
 import {ProjectMembers,MemberDetails,ProjectSettings} from './ProjectAccess'
 import {memberDirectory,isDemoProject,readSidebarPreference,saveSidebarPreference,roleLabel} from './memberRules'
+import {isEditableTarget,wrappedFocusIndex} from './interactionRules'
+import './workspacePolish.css'
 export function Workspace({rememberSearch,readSearchHistory,navigationGuard,backlogFocusRef,project:p,projects,page,issues,update,updateProjects,updateWorkspace,uid,account,initials,signOut,signingOut,error}:Props){
   const [small,collapse]=useState(()=>readSidebarPreference(browserStorage('localStorage')))
   const [memberLabel,setMemberLabel]=useState<string|null>(null)
@@ -59,7 +61,7 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
   const [global,searchGlobal]=useState('')
   const [panel,setPanel]=useState('')
   const [palette,setPalette]=useState<SearchRef[]|null>(null)
-  const openSearch=useCallback(()=>setPalette(readSearchHistory()),[readSearchHistory])
+  const openSearch=useCallback(()=>{showNav(false);setPalette(readSearchHistory())},[readSearchHistory])
   const [sprintDetail,setSprintDetail]=useState<string|null>(null)
   const [sprintEdit,setSprintEdit]=useState<SprintEditIntent|null>(null)
   const [startPreview,setStartPreview]=useState<StartPreview|null>(null)
@@ -89,11 +91,11 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
   const board=page==='Board', mine=page==='My work'
   const list=board||mine||page==='Issues'||page==='Backlog'
   const view:FilterView=list?page as FilterView:'Issues'
-  const scope=list?issueScope(view,p,projects,issues,initials):[]
+  const scope=useMemo(()=>list?issueScope(view,p,projects,issues,initials):[],[list,view,p,projects,issues,initials])
   const ctx={view,project:p,projects,issues:scope,assignee:initials}
   const key=preferenceKey(uid,p.id,view)
   const [savedView,setSavedView]=useState(()=>list?loadView(key,ctx,browserStorage('localStorage'),browserStorage('sessionStorage')):defaultView(view))
-  const preferences=normalizeView(savedView,ctx)
+  const preferences=useMemo(()=>normalizeView(savedView,{view,project:p,projects,issues:scope,assignee:initials}),[savedView,view,p,projects,scope,initials])
   const {filters,compact}=preferences
   function changeView(next:ViewPreferences){
     const value=normalizeView(next,ctx)
@@ -106,6 +108,9 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
   }
   const [problem,report]=useState('')
   const heading=useRef<HTMLHeadingElement>(null)
+  const navRef=useRef<HTMLElement>(null)
+  const menuRef=useRef<HTMLButtonElement>(null)
+  const wasMobile=useRef(false)
   const setSidebar=useCallback((compact:boolean)=>{
     saveSidebarPreference(compact,browserStorage('localStorage'));collapse(compact)
   },[])
@@ -120,37 +125,53 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
     desktop.addEventListener('change',dismiss)
     return ()=>desktop.removeEventListener('change',dismiss)
   },[])
+  useLayoutEffect(()=>{
+    if(mobile){
+      wasMobile.current=true
+      navRef.current?.querySelector<HTMLElement>('[data-nav-close]')?.focus({preventScroll:true})
+      return
+    }
+    if(!wasMobile.current)return
+    wasMobile.current=false
+    const frame=requestAnimationFrame(()=>{
+      if(document.querySelector('.ws dialog[open]'))return
+      if(menuRef.current?.getClientRects().length)menuRef.current.focus({preventScroll:true})
+      else navRef.current?.querySelector<HTMLElement>('[data-nav-close]')?.focus({preventScroll:true})
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[mobile])
   useEffect(()=>{
     function key(e:KeyboardEvent){
       if(e.defaultPrevented||e.isComposing||document.querySelector('.ws dialog[open]'))return
-      if(e.key==='Escape')showNav(false)
-      if(e.ctrlKey||e.metaKey){
+      if(e.key==='Escape'&&mobile){e.preventDefault();showNav(false);return}
+      if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&!e.repeat&&!isEditableTarget(e.target)){
         if(e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}
         if(e.key.toLowerCase()==='b'){e.preventDefault();toggle()}
       }
     }
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
-  },[toggle,openSearch])
+  },[toggle,openSearch,mobile])
   const selectedMember=page==='Members'&&memberLabel!==null?memberDirectory(p,issues)?.find(entry=>entry.label===memberLabel):undefined
-  const selectedSprint=sprintDetail?sprintSummaries(p,issues).find(s=>s.id===sprintDetail):null
-  const activeSprint=board?sprintSummaries(p,issues).find(s=>s.status==="active"):null
+  const summaries=useMemo(()=>sprintDetail||board?sprintSummaries(p,issues):[],[p,issues,sprintDetail,board])
+  const selectedSprint=sprintDetail?summaries.find(s=>s.id===sprintDetail):null
+  const activeSprint=board?summaries.find(s=>s.status==="active"):null
   const startCheck=selectedSprint?.status==="planned"?prepareSprintStart(p,issues,selectedSprint.id):null
   const completionCheck=selectedSprint?.status==="active"?prepareSprintCompletion(p,issues,selectedSprint.id):null
-  const all=issues.filter(i=>i.project===p.key)
-  const sprint:Issue[]=boardIssues(p,all)
+  const all=useMemo(()=>issues.filter(i=>i.project===p.key),[issues,p.key])
+  const sprint:Issue[]=useMemo(()=>boardIssues(p,all),[p,all])
   const done=sprint.filter(i=>i.status==='Done').length
-  const shown=sortIssues(scope.filter(i=>matchIssue(i,filters)),preferences.sort)
+  const shown=useMemo(()=>sortIssues(scope.filter(issueMatcher(filters)),preferences.sort),[scope,filters,preferences.sort])
   const write=canWrite(p.role)
   const source=draft && projects.find(pr=>pr.key===draft.project&&hasProjectAccess(pr))
   const isNew=!!draft&&!baseline
   const query=global.trim().toLowerCase()
   const matches=projects.filter(hasProjectAccess).filter(pr=>(pr.name+' '+pr.key).toLowerCase().includes(query))
-  const myOpen=issueScope('My work',p,projects,issues,initials).filter(i=>i.status!=='Done').length
+  const myOpen=useMemo(()=>issueScope('My work',p,projects,issues,initials).filter(i=>i.status!=='Done').length,[p,projects,issues,initials])
   function closePanel(){setPanel('');searchGlobal('')}
   function create(){edit(newIssue(p,issues,page))}
   function card(i:Issue){
-    const Icon=types[i.type as keyof typeof types]
+    const Icon=types[i.type as keyof typeof types]??SquareCheck
     return <button className="ws-card" key={refKey({kind:'issue',project:i.project,id:i.id})} onClick={()=>edit(i)}
       onPointerMove={trackLight} data-priority={i.priority}>
       <span className="ws-meta"><span className={'ws-kind ws-'+i.type}><Icon/>{i.type}</span><span className="ws-key">{i.id}</span>
@@ -160,10 +181,15 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
     </button>
   }
   return <div className={'ws'+(small?' ws-small':'')+(mobile?' ws-open':'')+(compact?' ws-dense':'')} style={tint(p.i)}>
-    {mobile&&<button className="ws-shade" aria-label="Dismiss navigation" onClick={()=>showNav(false)}/>}
-    <aside>
-      <div className="ws-brand"><img src={logo} alt=""/><b>SafeHouse</b><button aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl B)" onClick={toggle}><PanelLeft/></button></div>
-      <button className="ws-switch" aria-label="Switch project" onClick={()=>setPanel('Switch project')}><b>{p.key}</b><span>{p.name}<small>{isDemoProject(p)?p.team.length+' demo members':'Roster unavailable'}</small></span><ChevronsUpDown/></button>
+    {mobile&&<button className="ws-shade" tabIndex={-1} aria-hidden="true" aria-label="Dismiss navigation" onClick={()=>showNav(false)}/>}
+    <aside id="workspace-navigation" ref={navRef} role={mobile?"dialog":undefined} aria-modal={mobile?true:undefined} aria-label="Workspace navigation" onKeyDown={e=>{
+      if(!mobile||e.key!=="Tab")return
+      const items=Array.from(e.currentTarget.querySelectorAll<HTMLElement>("a[href],button:not(:disabled)")).filter(el=>el.getClientRects().length)
+      const next=wrappedFocusIndex(items.indexOf(document.activeElement as HTMLElement),items.length,e.shiftKey)
+      if(next>=0){e.preventDefault();items[next].focus()}
+    }}>
+      <div className="ws-brand"><img src={logo} alt=""/><b>SafeHouse</b><button data-nav-close aria-label={mobile?"Close navigation":"Toggle sidebar"} aria-expanded={mobile||!small} title={mobile?"Close navigation":"Toggle sidebar (Ctrl B)"} onClick={toggle}><PanelLeft/></button></div>
+      <button className="ws-switch" aria-label="Switch project" onClick={()=>{showNav(false);setPanel('Switch project')}}><b>{p.key}</b><span>{p.name}<small>{isDemoProject(p)?p.team.length+' demo members':'Roster unavailable'}</small></span><ChevronsUpDown/></button>
       <nav aria-label="Workspace">{pages.map((name,j)=>{
         return <div key={name}>{(j===1||j===6)&&<small>{j===1?'Workspace':'Project tools'}</small>}
           <a href={destination(p,name)} title={name} aria-label={name} aria-current={page===name?'page':undefined} onClick={()=>showNav(false)}><NavGlyph name={name}/><span>{name}</span>{name==='My work'&&<small className="ws-count">{myOpen}</small>}</a></div>
@@ -172,8 +198,8 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
     </aside>
     <section className="ws-view" inert={mobile}>
       <div className="ws-top">
-        <button className="ws-menu" aria-label="Open navigation" onClick={toggle}><Menu/></button>
-        <button className="ws-name" onClick={()=>setPanel('Switch project')}>{p.name}</button><span>/</span>{page}
+        <button className="ws-menu" ref={menuRef} aria-label="Open navigation" aria-expanded={mobile} aria-controls="workspace-navigation" onClick={toggle}><Menu/></button>
+        <button className="ws-name" onClick={()=>setPanel('Switch project')}>{p.name}</button><span aria-hidden="true">/</span><span className="ws-crumb">{page}</span>
         <button className="ws-find" aria-label="Global search" onClick={()=>openSearch()}><Search/><span>Search</span><kbd>Ctrl K</kbd></button>
         <button aria-label="Account menu" onClick={()=>setPanel('Account')}><Avatar name={initials}/></button>
       </div>
@@ -182,7 +208,7 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
           <Weave i={p.i}/>
           <div><h1 tabIndex={-1} ref={heading}>{page==='Overview'?p.name:board&&p.sprint?p.sprint:page}
             {board&&p.sprint&&<em>Active</em>}</h1>
-            <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {activeSprint?sprintDate(activeSprint):'Dates not set'}<progress value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+roleLabel(p.role)}</div>
+            <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {activeSprint?sprintDate(activeSprint):'Dates not set'}<progress aria-label="Sprint progress" value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+roleLabel(p.role)}</div>
             {board&&p.sprintGoal&&<p className="sb-goal">{p.sprintGoal}</p>}
             {board&&!write&&<span className="sb-goal">View only</span>}
             {page==='Overview'&&p.description&&<p className="ws-overview-description">{p.description}</p>}

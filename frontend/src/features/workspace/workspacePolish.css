@@ -1,0 +1,102 @@
+/* Final responsive and interaction pass. Keep glass on grouped surfaces, not on every row. */
+.ws .ws-view,.ws .ws-body{min-height:0;min-width:0}
+.ws .ws-body{overscroll-behavior-y:contain;scroll-padding-block:60px 20px}
+.ws .ws-banner>div{min-width:0;max-width:100%}
+.ws .ws-banner h1{flex-wrap:wrap;overflow-wrap:anywhere;gap:7px 12px}
+.ws .ws-sub{flex-wrap:wrap;overflow-wrap:anywhere}
+.ws .ws-banner .ws-primary{flex:none;max-width:100%}
+.ws .ws-crumb{color:#bbcade;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws .ws-top .ws-name{min-width:0;flex-shrink:1}
+.ws .ws-top .ws-find{flex:none}
+.ws .ws-foot{overflow-wrap:anywhere;flex:none;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.ws aside{scrollbar-width:thin;max-width:calc(100% - 24px)}
+.ws aside :is(a,button):focus-visible{outline-offset:-2px}
+.ws .ws-switch>b{min-width:38px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ws .ws-list{container-type:inline-size}
+.ws .ws-list .ws-card{grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,142px)}
+.ws .ws-list .ws-card :is(.ws-meta,.ws-row){flex-wrap:wrap;min-width:0}
+.ws .ws-key,.ws .sb-key,.ws .bl-title span,.ws .sm-row-summary{overflow-wrap:anywhere;white-space:normal}
+.ws .ws-list .ws-card strong{min-width:0}
+.ws .drawer .drawer-actions{flex-wrap:wrap;gap:8px;padding-bottom:max(15px,env(safe-area-inset-bottom))}
+.ws .drawer .drawer-body{min-height:0;overscroll-behavior:contain;scroll-padding-block:12px}
+.ws .drawer-heading strong{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.ws .choice-list{min-width:0;overflow-x:hidden}
+.ws .choice-list:not(.align-right){left:0;right:auto}
+.ws .choice-list.align-right{left:auto;right:0}
+.ws .choice-list button{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.ws .choice-list button i{flex:none}
+.ws .choice-trigger{max-width:100%;min-width:0;min-height:34px}
+.ws .choice-trigger .choice-value{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ws .sb-ticket .choice-trigger{min-height:32px}
+.ws .bl-row .choice-trigger{min-height:30px}
+.ws .bl-title span{min-width:0;max-width:42%;overflow-wrap:anywhere}
+.ws .bl-heading strong,.ws .bl-group summary strong{min-width:0;overflow-wrap:anywhere}
+.ws .bl-group summary{flex-wrap:wrap}
+.ws .bl-row .bl-status{min-width:0}
+.ws .ip-family button{flex-wrap:wrap}
+.ws .ip-family button span,.ws .ip-family small{white-space:normal;overflow-wrap:anywhere}
+.ws .ip-toast{max-width:calc(100% - 24px);flex-wrap:wrap;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}
+.ws .sm-card-head h3,.ws .sm-row-name,.ws .sm-row-summary,.ws .sm-history summary strong,.ws .pa-person strong{min-width:0;overflow-wrap:anywhere}
+.ws .pa-search{min-width:0}
+.ws .pa-preference>div{min-width:0}
+.ws .pa-key{white-space:normal}
+.ws .pa-role{max-width:100%;white-space:normal}
+.ws .pa-role svg{flex:none}
+.ws .sl-totals>div{min-width:0;overflow-wrap:anywhere}
+.ws .drawer :is(button,a,input,textarea,select):focus-visible{outline-offset:2px}
+.ws .sp-result[aria-selected=true]{box-shadow:inset 2px 0 var(--accent)}
+@container (max-width:640px){
+  .ws .ws-list .ws-card{grid-template-columns:minmax(0,1fr);gap:8px}
+  .ws .ws-list .ws-card .ws-row{justify-content:space-between}
+}
+@media(max-width:850px){
+  .ws-open aside{width:min(270px,calc(100% - 24px));max-height:calc(100% - 16px);border:1px solid #c7dfff24;border-radius:17px;box-shadow:0 16px 48px #02081580}
+  .ws .ws-top{padding-inline:clamp(10px,3vw,24px);gap:5px}
+  .ws .ws-top .ws-name{max-width:36%}
+  .ws .ws-top .ws-find{margin-left:auto}
+  .ws .ws-top button{min-height:40px}
+  .ws .ws-top .ws-find{padding-inline:9px}
+}
+@media(max-width:460px){
+  .ws .ws-body{padding-inline:12px}
+  .ws .ws-banner{padding-top:16px;padding-bottom:16px;gap:12px;margin-bottom:15px}
+  .ws .ws-banner h1{font-size:24px}
+  .ws .ws-banner .ws-primary{min-height:40px}
+  .ws .ws-top .ws-name{max-width:29%}
+  .ws .ws-top .ws-crumb{font-size:12px}
+  .ws .ws-top>button:last-child{padding-inline:5px}
+  .ws .ws-top .ws-menu{padding-inline:5px}
+  .ws .ws-foot{font-size:10px}
+  .ws .drawer .drawer-actions{padding-inline:12px}
+  .ws .sl-totals{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ws .sm-actions{gap:7px}
+  .ws .sm-actions>button{white-space:normal}
+  .ws .sm-row-summary{max-width:75px}
+  .ws .pa-section-head{gap:12px}
+  .ws .pa-table-head{display:none}
+  .ws .pa-member-row{grid-template-columns:minmax(0,1fr) auto 15px}
+}
+@media(max-width:340px){
+  .ws .ws-top .ws-name{max-width:25%}
+  .ws .ws-top .ws-crumb{font-size:11px}
+  .ws .ov-counts{grid-template-columns:1fr}
+  .ws .sl-totals{grid-template-columns:1fr}
+  .ws .drawer .property{flex-wrap:wrap}
+}
+@media(pointer:coarse){
+  .ws :is(.ws-menu,.ws-brand button,.ws-top>button:last-child,.drawer-heading button,.if-reset,.if-quick,.ws-density,.sb-tabs button,.pa-search button){min-height:44px;min-width:44px}
+  .ws .ws-tools .choice-trigger,.ws .choice-list button,.ws .bl-row .choice-trigger{min-height:44px}
+  .ws .bl-row .bl-grip{min-height:44px}
+  .ws .bl-row{min-height:56px}
+  .ws .sb-key{margin-right:42px}
+  .ws .pa-member-row,.ws .pa-link{min-height:48px}
+}
+@media(prefers-reduced-transparency:reduce){
+  .ws :is(.pa-surface,.sm-active,.sm-planned,.sm-history,.sm-empty,.bl-group,.sb-lane,.sb-ticket){background:#192537;box-shadow:inset 0 1px #ffffff12}
+  .ws.ws-open aside{background:#101a29}
+}
+@media(forced-colors:active){
+  .ws :is(button,a,input,select,textarea):focus-visible,.ws summary:focus-visible{outline:2px solid Highlight}
+  .ws :is(.ws-card,.sb-ticket,.pa-surface,.sm-active,.sm-planned,.sm-history,.bl-group){border:1px solid CanvasText}
+  .ws [aria-current=page],.ws [aria-pressed=true],.ws [aria-selected=true]{outline:2px solid Highlight;outline-offset:-2px}
+}

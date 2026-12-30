@@ -232,4 +232,4 @@
     .ws .ws-card:hover:before {opacity:1}
   }
 }
-@media(prefers-reduced-motion:reduce){.ws *{animation:none!important;transition:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.ws *{animation:none!important;transition:none!important}}

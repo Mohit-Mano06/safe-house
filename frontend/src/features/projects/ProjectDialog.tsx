@@ -16,6 +16,7 @@ export function ProjectDialog({ projects, close, add, initials }: Props) {
     [problem, setProblem] = useState('')
   useLayoutEffect(() => {
     const el = dialog.current!
+    const opener=document.activeElement
     el.showModal()
     animate(
       el,
@@ -26,14 +27,17 @@ export function ProjectDialog({ projects, close, add, initials }: Props) {
       200,
       'ease-out',
     )
-    return () => el.close()
+    return () => {
+      el.close()
+      if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true})
+    }
   }, [])
   return (
     <dialog
       id="projectModal"
       ref={dialog}
       aria-labelledby="modalTitle"
-      onCancel={close}
+      onCancel={e=>{e.preventDefault();close()}}
       onClick={(e) => {
         if (e.target !== dialog.current) return
         const b = e.currentTarget.getBoundingClientRect()
@@ -59,6 +63,8 @@ export function ProjectDialog({ projects, close, add, initials }: Props) {
                 const error = projectError(projects, name, key)
                 if (error) {
                   setProblem(error)
+                  const field=name.length<2||name.length>120?"projectName":"projectKey"
+                  e.currentTarget.querySelector<HTMLInputElement>(`input[name="${field}"]`)?.focus()
                   return
                 }
                 add({ id: 'demo-' + key, name, key, role: 'Admin', description: String(data.get('description')).trim() || null, team: [initials], sprint: '', i: 1 + projects.length % 3 })

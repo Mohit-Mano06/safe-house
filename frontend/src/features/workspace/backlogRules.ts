@@ -1,6 +1,6 @@
 import {canWrite,type Issue,type Project} from '../../services/workspace/types.ts'
 
-import {defaultFilters,matchIssue} from './filterRules.ts'
+import {defaultFilters,issueMatcher} from './filterRules.ts'
 import {sortIssues} from './viewPreferences.ts'
 import {activeId} from './model.mjs'
 import {availablePlannedSprints} from './sprintRecords.ts'
@@ -24,7 +24,7 @@ export function scheduleKey(p:Project,items:Issue[],id:string){
 }
 
 export function filterRows(rows:Issue[],f:typeof defaults){
-  return sortIssues(rows.filter(i=>matchIssue(i,f)),f.sort)
+  return sortIssues(rows.filter(issueMatcher(f)),f.sort)
 }
 
 // Array order models backlog_rank in the isolated demo. Validate the complete

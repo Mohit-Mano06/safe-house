@@ -2,7 +2,7 @@ import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {ArrowUpRight,Check,ChevronRight,Diamond,GitBranch,Layers,Library,Search,SquareCheck,X} from 'lucide-react'
 import type {Issue,Project} from '@/services/workspace/types'
 import {nextSearchIndex,refKey,searchWorkspace,type SearchHit,type SearchRef} from './searchRules'
-import {navigationKeys} from './keyboard'
+import {searchNavigationKey,restoreWorkspaceFocus} from './interactionRules'
 import './searchPalette.css'
 
 const icons={Chapter:Library,Mission:Layers,Challenge:SquareCheck,Quest:GitBranch,Spike:Diamond}
@@ -24,7 +24,7 @@ export function SearchPalette({projects,issues,current,history,close,select}:Pro
     input.current?.focus({preventScroll:true})
     return ()=>{
       el.close()
-      if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true})
+      restoreWorkspaceFocus(opener)
     }
   },[])
   useEffect(()=>{
@@ -54,7 +54,7 @@ export function SearchPalette({projects,issues,current,history,close,select}:Pro
         placeholder="Find a project or issue..." maxLength={300} value={query} onChange={e=>update(e.target.value)}
         onKeyDown={e=>{
           if(e.nativeEvent.isComposing)return
-          if(navigationKeys.includes(e.key)){
+          if(searchNavigationKey(e.key)){
             e.preventDefault();setActive(nextSearchIndex(index,hits.length,e.key))
           }else if(e.key==='Enter'){
             e.preventDefault();if(index>=0)select(hits[index])

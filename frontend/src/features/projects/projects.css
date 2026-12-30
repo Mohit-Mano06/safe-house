@@ -638,3 +638,15 @@
   #picker #newProject { grid-column: 1 / -1; width: 100%; }
   #picker .search-box input { width: 100%; min-width: 0; }
 }
+
+/* Keep project picker content readable at narrow widths and long names. */
+#picker .project-top>div,#picker .project-tools,#picker .project-card{min-width:0;max-width:100%}
+#picker .pc-name,#picker .pc-description,#picker .project-id small{overflow-wrap:anywhere;min-width:0}
+#picker .pop,#demoHeader .pop{max-width:calc(100vw - 24px)}
+#demoHeader .account-email{overflow-wrap:anywhere;white-space:normal}
+#projectModal{max-width:100%;max-height:100dvh;overscroll-behavior:contain}
+#projectModal .project-actions{flex-wrap:wrap;gap:8px}
+@media(max-width:400px){#picker .project-tools{width:100%;grid-template-columns:minmax(0,1fr) 44px}#picker .search-box{min-width:0}#picker .project-wrap{width:calc(100% - 24px)}}
+@media(pointer:coarse){#picker :is(#newProject,#sortProjects,.pop button),#demoHeader :is(#userButton,.pop button),#projectModal button{min-height:44px}}
+@media(prefers-reduced-transparency:reduce){#picker .project-card,#picker .pop,#demoHeader .pop{background:#182638;backdrop-filter:none}}
+@media(forced-colors:active){#picker .project-card{border:1px solid CanvasText}#picker button:focus-visible,#projectModal button:focus-visible{outline:2px solid Highlight}}

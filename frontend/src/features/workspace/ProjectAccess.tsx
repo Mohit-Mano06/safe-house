@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useMemo,useState} from 'react'
 import {ArrowRight,ChevronRight,Eye,Folder,KeyRound,PanelLeft,PanelLeftClose,Search,ShieldCheck,UserRound,Users,UsersRound,X} from 'lucide-react'
 import type {Issue,Project,Role} from '../../services/workspace/types'
 import {Choice,Drawer} from './Drawer'
@@ -26,8 +26,8 @@ function Roles({role}:{role:Role|null}) {
 type MembersProps={project:Project;issues:Issue[];open:(label:string)=>void}
 export function ProjectMembers({project,issues,open}:MembersProps) {
   const [query,setQuery]=useState('')
-  const directory=memberDirectory(project,issues)
-  const shown=searchMembers(directory??[],query)
+  const directory=useMemo(()=>memberDirectory(project,issues),[project,issues])
+  const shown=useMemo(()=>searchMembers(directory??[],query),[directory,query])
   return <div className="pa-layout">
     <section className="pa-surface pa-directory" aria-labelledby="pa-directory-title">
       <div className="pa-section-head"><div><h2 id="pa-directory-title"><UsersRound/> Team directory</h2><p>{directory===null?'Member data is unavailable.': 'Demo assignment directory; individual member roles are not provided.'}</p></div><div className="pa-current"><small>Your project role</small><RoleBadge role={project.role}/></div></div>

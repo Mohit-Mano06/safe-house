@@ -20,8 +20,9 @@ export function clearFilter(view:FilterView,f:IssueFilters,key:FilterKey):IssueF
   return {...f,[key]:defaultFilters(view)[key]}
 }
 export const sprintKey=(project:string,id:string)=>JSON.stringify([project,id])
-export function matchIssue(i:Issue,f:IssueFilters){
-  return matchesTerms(searchTerms(f.search),i.id,i.title,i.notes)
+export function issueMatcher(f:IssueFilters){
+  const terms=searchTerms(f.search)
+  return (i:Issue)=>matchesTerms(terms,i.id,i.title,i.notes)
     && (f.type==='All types'?i.type!=='Chapter'||f.chapters:i.type===f.type)
     && (f.status==='All statuses'||(f.status==='Open'?i.status!=='Done':i.status===f.status))
     && (f.priority==='All priorities'||i.priority===f.priority)
@@ -29,6 +30,7 @@ export function matchIssue(i:Issue,f:IssueFilters){
     && (f.project==='All projects'||i.project===f.project)
     && (f.sprint==='Any sprint'||(f.sprint==='Backlog'?i.sprintId==null:i.sprintId!=null&&sprintKey(i.project,i.sprintId)===f.sprint))
 }
+export const matchIssue=(i:Issue,f:IssueFilters)=>issueMatcher(f)(i)
 export function issueScope(view:FilterView,project:Project,projects:Project[],items:Issue[],assignee:string):Issue[]{
   const allowed=new Set(projects.filter(hasProjectAccess).map(p=>p.key))
   const scoped=items.filter(i=>allowed.has(i.project)&&(view==='My work'?i.owner===assignee:i.project===project.key))
