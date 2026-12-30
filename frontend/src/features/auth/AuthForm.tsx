@@ -3,7 +3,7 @@ import { animate, fade, reduced } from '@/lib/animation'
 import { navigate } from '@/routes/navigation'
 import { passwordStrength } from './password.mjs'
 import { GoogleIcon } from './GoogleIcon'
-import { createAccount, signedInMember, resetWorkspacePassword, signInWithEmail, signInWithGoogle } from '@/services/firebase'
+import { createAccount, signedInMember, resetWorkspacePassword, signInWithEmail, signInWithGoogle, prepareGoogleSignIn } from '@/services/firebase'
 import { authErrorMessage } from '@/services/authErrors.mjs'
 
 function Meter({ value }: { value: string }) {
@@ -70,6 +70,8 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     [error, setError] = useState('')
   const [remember, setRemember] = useState(false)
   const [pending, setPending] = useState<'Email' | 'Google' | 'Reset' | null>(null)
+  const [googleReady, setGoogleReady] = useState(false)
+  const [googleError, setGoogleError] = useState('')
   const password = step === 'password',
     reset = step !== 'email' && !password
   const disabled = busy || initializing || !!pending
@@ -83,6 +85,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
   const light = useSpotlight()
   const change = useCallback((next: typeof step, focus = true) => {
     setError('')
+    setGoogleError('')
     setVisible(false)
     setValue('')
     setStep(next)
@@ -128,7 +131,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
         350,
       )
     previous.current = height
-  }, [step, signup, error])
+  }, [step, signup, error, googleError])
   const setupError = useCallback((err: unknown) => {
     const reason = (err as Error)?.message
     if (reason === 'already-signed-in') return navigate('/projects', true)
@@ -145,6 +148,19 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     }).catch(err => { if (active) setupError(err) })
     return () => { active = false }
   }, [signup, setupError])
+  useEffect(() => {
+    if (initializing || busy || configurationError || pending || step !== 'email') return
+    let active = true
+    void Promise.resolve().then(prepareGoogleSignIn).then(ready => {
+      if (active) setGoogleReady(ready)
+    }).catch(() => {
+      if (active) {
+        setGoogleReady(false)
+        setGoogleError('Google sign-in could not be prepared. Refresh to retry, or use email.')
+      }
+    })
+    return () => { active = false }
+  }, [initializing, busy, configurationError, pending, step])
   function invalid(message: string) {
     setError(message)
     const field = (password ? pass : mail).current!
@@ -161,9 +177,11 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     onSuccess(method)
   }
   async function authenticate(method: 'Email' | 'Google') {
-    if (disabled) return
+    if (disabled || (method === 'Google' && !googleReady)) return
     setPending(method)
     setError('')
+    setGoogleError('')
+    if (method === 'Email') setGoogleReady(false)
     try {
       if (method === 'Google') await signInWithGoogle()
       else if (signup) {
@@ -175,7 +193,8 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
       else await signInWithEmail(email, value, remember)
       complete(method)
     } catch (error) {
-      if (signup) setupError(error)
+      if (method === 'Google') setGoogleError(authErrorMessage(error))
+      else if (signup) setupError(error)
       else setError(authErrorMessage(error))
     } finally {
       setPending(null)
@@ -393,10 +412,11 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
                   <span>or</span>
                   <div />
                 </div>
-                <button id="google" type="button" disabled={disabled || !!configurationError} onClick={() => void authenticate('Google')}>
+                <button id="google" type="button" disabled={disabled || !!configurationError || !googleReady} aria-describedby="google-error" onClick={() => void authenticate('Google')}>
                   <GoogleIcon />
-                  <span>{pending === 'Google' ? 'Connecting to Google…' : signup ? 'Continue with Google' : 'Sign in with Google'}</span>
+                  <span>{pending === 'Google' ? 'Connecting to Google…' : !googleReady && !googleError ? 'Preparing Google sign-in…' : signup ? 'Continue with Google' : 'Sign in with Google'}</span>
                 </button>
+                <span id="google-error" role="alert" hidden={!googleError}>{googleError}</span>
               </div>
             </form>
           </div>

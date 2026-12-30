@@ -745,3 +745,5 @@
 #authShell.loading header {
   margin: 0;
 }
+
+:where(#authShell) #google-error { color: #ffaaa4; font-size: 0.875rem; }

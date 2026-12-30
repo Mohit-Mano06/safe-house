@@ -31,7 +31,7 @@ export function authErrorMessage(error) {
     case 'auth/cancelled-popup-request':
       return 'Google sign-in was cancelled. Try again when you are ready.'
     case 'auth/popup-blocked':
-      return 'Allow pop-ups for SafeHouse and try Google sign-in again.'
+      return 'Google sign-in could not open a window. Try again, or use email sign-in.'
     case 'auth/unauthorized-domain':
     case 'auth/invalid-api-key':
     case 'auth/invalid-app-credential':

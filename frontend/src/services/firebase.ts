@@ -17,6 +17,7 @@ import {
 } from 'firebase/auth'
 import { authErrorMessage } from './authErrors.mjs'
 import { hasVerifiedEmail, matchesApprovedProfile } from './authPolicy.mjs'
+import { prepareGooglePopup } from './googlePopup.mjs'
 
 let client: Auth | undefined
 
@@ -58,9 +59,12 @@ export async function signInWithEmail(email: string, password: string, remember:
   return verified(result.user)
 }
 
+export function prepareGoogleSignIn() {
+  return prepareGooglePopup(getWorkspaceAuth(), (auth: Auth) => setPersistence(auth, browserSessionPersistence))
+}
+
 export async function signInWithGoogle() {
   const auth = getWorkspaceAuth()
-  await setPersistence(auth, browserSessionPersistence)
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
   const result = await signInWithPopup(auth, provider)
