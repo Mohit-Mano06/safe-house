@@ -1,0 +1,35 @@
+.ws dialog.sp-palette{
+  position:fixed;inset:clamp(48px,15dvh,170px) 0 auto;margin:0 auto;
+  width:min(620px,calc(100% - 28px));max-height:min(70dvh,620px);padding:0;
+  border:1px solid #b5d8ff35;border-radius:20px;color:#e9eff9;overflow:hidden;
+  background:radial-gradient(ellipse at top left,rgb(var(--rgb)/.15),transparent 58%),linear-gradient(140deg,#1b2b40f7,#101927fa 70%);
+  box-shadow:0 26px 100px #0009,inset 0 1px #ffffff19;backdrop-filter:blur(16px) saturate(120%);
+}
+.ws .sp-palette::backdrop{background:#02071099}
+.ws .sp-inner{display:flex;flex-direction:column;max-height:min(70dvh,620px);min-height:0}
+.ws .sp-input{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--edge);flex:none}
+.ws .sp-input>svg{color:var(--accent);width:21px;height:21px}
+.ws .sp-input input{min-width:0;flex:1;border:0;background:transparent;color:#edf4ff;font:500 16px Inter,system-ui;padding:9px 0;outline:none}
+.ws .sp-input input::placeholder{color:#9aacbf}
+.ws .sp-input:has(input:focus-visible){box-shadow:inset 0 -2px var(--accent)}
+.ws .sp-input button{padding:5px;color:#9fb2cc}
+.ws .sp-palette kbd{margin:0;color:#a9bdd3;background:#ffffff08;white-space:nowrap}
+.ws .sp-scroll{overflow:auto;min-height:0;scrollbar-width:thin;padding:5px 8px 10px;overscroll-behavior:contain}
+.ws .sp-label{font:600 11px/1.5 Inter,system-ui;color:#9bb0c9;padding:12px 12px 5px}
+.ws .sp-result{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:11px;cursor:pointer;border:1px solid transparent;min-height:58px}
+.ws .sp-result[aria-selected=true]{background:rgb(var(--rgb)/.10);border-color:rgb(var(--rgb)/.20)}
+.ws .sp-glyph{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid #c7d7fa1c;border-radius:10px;background:#bdcfff0a;color:var(--accent);font-weight:700;font-size:11px}
+.ws .sp-glyph[data-kind=Mission]{color:#bc9bfa}.ws .sp-glyph[data-kind=Quest]{color:#67e0b3}.ws .sp-glyph[data-kind=Spike]{color:#f6c467}.ws .sp-glyph[data-kind=Chapter]{color:#ff9396}
+.ws .sp-result-name{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.ws .sp-result-name :is(strong,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws .sp-result-name strong{font-size:14px;font-weight:550;color:#eef5ff}
+.ws .sp-result-name small,.ws .sp-status{font-size:12px;color:#9db1c9}
+.ws .sp-status{white-space:nowrap}
+.ws .sp-arrow{color:#8ea8c4;opacity:0}.ws .sp-result[aria-selected=true] .sp-arrow{opacity:1}
+.ws .sp-footer{border-top:1px solid var(--edge);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;font-size:11px;color:#a4b7cf}
+.ws .sp-keys{display:flex;align-items:center;gap:5px;white-space:nowrap}.ws .sp-keys svg{width:13px}
+.ws .sp-empty{padding:34px 20px 44px;text-align:center;display:grid;justify-items:center;gap:9px;color:#a6b9cf}
+.ws .sp-empty strong{color:#e7f0ff}.ws .sp-empty svg{width:27px;height:27px;color:var(--accent)}
+@media(max-width:560px){.ws dialog.sp-palette{inset:12px 0 auto;max-height:calc(100dvh - 24px)}.ws .sp-inner{max-height:calc(100dvh - 24px)}.ws .sp-input{padding:10px;gap:7px}.ws .sp-result{padding:9px;gap:8px}.ws .sp-status,.ws .sp-keys{display:none}}
+@media(prefers-reduced-transparency:reduce){.ws dialog.sp-palette{backdrop-filter:none;background:#172438}}
+@media(prefers-reduced-motion:no-preference){.ws dialog.sp-palette[open]{animation:sp-in .18s cubic-bezier(.2,.8,.2,1)}@keyframes sp-in{from{opacity:0;transform:translateY(-8px) scale(.985)}}}

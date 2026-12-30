@@ -1,30 +1,92 @@
-import { useSyncExternalStore } from 'react'
+import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
+import { demoQuery } from '@/services/workspace/queries'
+import { workspaceMessage, WorkspaceError } from '@/services/workspace/types'
+import './load.css'
+import { useEffect, useMemo } from 'react'
+import { rememberSearch, type SearchRef } from '../workspace/searchRules'
 import { Workspace } from '../workspace/Workspace'
-import { destination, readLocation, seed } from '../workspace/model.mjs'
+import { destination, readLocation } from '../workspace/model.mjs'
 import { useState, useRef, useLayoutEffect } from 'react'
-import { sample, type Project } from '@/services/mockProjects'
+import type { Issue, Project, WorkspaceData } from '@/services/workspace/types'
 import { animate } from '@/lib/animation'
 import { ProjectDialog } from './ProjectDialog'
 import { ProjectCard } from './ProjectCard'
-import { listProjects } from './filter.mjs'
+import { listProjects, recentKeys } from './filter.mjs'
 import type { User } from 'firebase/auth'
 
-function subscribe(fn: () => void) {
-  window.addEventListener('hashchange', fn)
-  return () => window.removeEventListener('hashchange', fn)
+const labels = { recent: 'Recent first', alpha: 'Name A–Z', key: 'Project key' }
+type Props = { ready: boolean; user: User; signOut: () => void; signingOut: boolean; signOutError: string }
+
+export function Projects(props: Props) {
+  return <WorkspaceSession key={props.user.uid} {...props} />
 }
-const labels = { recent: 'Recent first', alpha: 'Name A–Z', role: 'My role' }
-export function Projects({ ready, signOut, user, signingOut, signOutError }: { ready: boolean; signOut: () => void; user: User; signingOut: boolean; signOutError: string }) {
-  const [projects, setProjects] = useState(sample),
-    [term, setTerm] = useState(''),
+
+function WorkspaceSession(props: Props) {
+  const [client] = useState(() => new QueryClient())
+  return <QueryClientProvider client={client}><ProjectLoader {...props}/></QueryClientProvider>
+}
+
+function ProjectLoader(props: Props) {
+  const client = useQueryClient()
+  const options = demoQuery(props.user.uid)
+  const result = useQuery(options)
+  if (result.isPending || result.isError) {
+    if (!props.ready) return null
+    const denied = result.error instanceof WorkspaceError && [401,403].includes(result.error.status)
+    return <div id="picker" className="project-loading">
+      {result.isError ? <div className="project-failure" role="alert">
+        <h2>{workspaceMessage(result.error)}</h2>
+        {!denied && <button className="plain" onClick={()=>void result.refetch()}>Try again</button>}
+        <button className="plain" disabled={props.signingOut} onClick={props.signOut}>Sign out</button>
+        {props.signOutError && <p>{props.signOutError}</p>}
+      </div> : <div role="status" aria-busy="true" aria-label="Loading projects">
+        <div className="project-skeleton" aria-hidden="true"><i/><i/><i/></div>
+      </div>}
+    </div>
+  }
+  const update = (change: Partial<WorkspaceData>) =>
+    client.setQueryData<WorkspaceData>(options.queryKey, old => old && {...old, ...change})
+  return <ProjectViews {...props} {...result.data}
+    setIssues={issues=>update({issues})} setProjects={projects=>update({projects})} setWorkspace={update}/>
+}
+
+function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects, issues, setIssues, setProjects, setWorkspace }:
+  Props & WorkspaceData & {setIssues:(items:Issue[])=>void; setProjects:(items:Project[])=>void;setWorkspace:(data:WorkspaceData)=>void}) {
+  const [term, setTerm] = useState(''),
     [sort, setSort] = useState('recent')
   const [menu, setMenu] = useState(''),
-    [selected, setSelected] = useState<'new' | null>(null),
-    [notice, setNotice] = useState('')
-  const hash = useSyncExternalStore(subscribe, () => location.hash)
+    [selected, setSelected] = useState<'new' | null>(null)
+  const [hash,setHash]=useState(()=>location.hash)
+  const backlogFocusRef=useRef<{project:string;sprint:string}|null>(null)
+  const navigationGuard=useRef<((run:()=>void)=>void)|null>(null)
+  useLayoutEffect(()=>{
+    function navigate(){
+      const next=location.hash
+      if(next===hash)return
+      if(!navigationGuard.current){setHash(next);return}
+      // Keep the rendered workspace and URL stable while its editor resolves the draft.
+      window.history.replaceState(window.history.state,'',hash||location.pathname+location.search)
+      navigationGuard.current(()=>{
+        navigationGuard.current=null
+        location.hash=next
+        setHash(next)
+      })
+    }
+    window.addEventListener('hashchange',navigate)
+    return ()=>window.removeEventListener('hashchange',navigate)
+  },[hash])
   const route = readLocation(projects, hash)
-  const [issues, setIssues] = useState(() => seed(sample))
-  const items: Project[] = listProjects(projects, term, sort)
+  const opened = route?.project.key
+  const recents=useRef<SearchRef[]>([])
+  function remember(ref:SearchRef){recents.current=rememberSearch(recents.current,ref)}
+  useEffect(() => {
+    if (ready && opened){
+      recentKeys(user.uid, opened)
+      recents.current=rememberSearch(recents.current,{kind:'project',project:opened})
+    }
+  }, [ready, opened, user.uid])
+  const history = useMemo(() => opened ? [] : recentKeys(user.uid), [user.uid, opened])
+  const items: Project[] = listProjects(projects, term, sort, history)
   const account = user.displayName?.trim() || user.email || 'SafeHouse user'
   const initials = user.displayName?.trim()
     ? account.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
@@ -44,12 +106,12 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
       animate(
         el,
         [
-          { opacity: 0, transform: 'translateY(16px)' },
+          { opacity: 0, transform: 'translateY(8px)' },
           { opacity: 1, transform: 'none' },
         ],
-        520,
+        260,
         'cubic-bezier(.2,.7,.25,1)',
-        60 * i,
+        Math.min(i, 5) * 32,
       ),
     )
   }, [ready, hash, projects])
@@ -76,14 +138,11 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
     setTerm('')
     setSort('recent')
     setSelected(null)
-    setNotice(p.name + ' was added to this demo.')
-    requestAnimationFrame(() =>
-      picker.current?.querySelector<HTMLButtonElement>('.project-card')?.focus(),
-    )
+    location.hash = destination(p, 'Overview')
   }
   if (ready && route) return (
-    <Workspace key={hash} {...route} projects={projects} issues={issues} update={setIssues}
-      account={user.email || account} initials={initials} signOut={signOut}
+    <Workspace rememberSearch={remember} readSearchHistory={()=>recents.current} navigationGuard={navigationGuard} backlogFocusRef={backlogFocusRef} key={hash} {...route} projects={projects} issues={issues} update={setIssues} updateProjects={setProjects} updateWorkspace={setWorkspace}
+      uid={user.uid} account={user.email || account} initials={initials} signOut={signOut}
       signingOut={signingOut} error={signOutError} />
   )
   return (
@@ -108,19 +167,18 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
                   ref={query}
                   type="search"
                   aria-label="Search projects"
-                  placeholder="Search projects"
+                  placeholder="Search by name or key"
                   autoComplete="off"
                   value={term}
                   onChange={(e) => {
                     setTerm(e.target.value)
-                    setNotice('')
                   }}
                 />
               </label>
               <div className="sort-box">
                 <button
                   id="sortProjects"
-                  aria-label="Sort projects"
+                  aria-label={'Sort projects: ' + labels[sort as keyof typeof labels]}
                   aria-expanded={menu === 'sort'}
                   aria-controls="projectOrder"
                   onClick={() => setMenu(menu === 'sort' ? '' : 'sort')}
@@ -156,12 +214,13 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
           </div>
           <div id="projectGrid" aria-labelledby="projectTitle">
             {items.map((p) => (
-              <ProjectCard key={p.key} project={p} open={() => { location.hash = destination(p) }} />
+              <ProjectCard key={p.key} project={p} open={() => { location.hash = destination(p, 'Overview') }} />
             ))}
           </div>
           {!items.length && (
             <div id="emptyProjects">
-              <h2>No projects found</h2>
+              <h2>{term.trim() ? 'No projects found' : 'Create your first project'}</h2>
+              {term.trim() && <>
               <p>Try another name or project key.</p>
               <button
                 className="plain"
@@ -173,12 +232,13 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
               >
                 Clear search
               </button>
+              </>}
             </div>
           )}
           <div id="projectMessage" role="status">
             {term.trim() && items.length
               ? items.length + ' matching project' + (items.length === 1 ? '' : 's')
-              : notice}
+              : hash && hash !== '#/' ? 'Project or page unavailable. Choose an accessible project.' : ''}
           </div>
         </div>
       </div>
@@ -206,6 +266,7 @@ export function Projects({ ready, signOut, user, signingOut, signOutError }: { r
       </div>
       {selected && (
         <ProjectDialog
+          initials={initials}
           close={() => setSelected(null)}
           projects={projects}
           add={add}

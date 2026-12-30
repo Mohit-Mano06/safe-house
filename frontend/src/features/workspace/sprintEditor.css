@@ -1,0 +1,26 @@
+.se-body{display:grid;align-content:start;gap:18px}
+.se-body>.sm-phase{justify-self:start}
+.se-body h2{font-size:24px;letter-spacing:-.035em;margin:-8px 0 4px;line-height:1.3}
+.se-field{display:grid;gap:8px;min-width:0;color:#c7d6e7;font-size:13px;font-weight:550}
+.se-field>span,.se-schedule-heading{display:flex;align-items:center;gap:7px}
+.se-field small,.se-schedule-heading small{margin-left:auto;color:#9eb1c8;font-size:11px;font-weight:400}
+.ws .se-field input,.ws .se-field textarea{width:100%;min-width:0;background:#08132280;border:1px solid #c7dfff24;border-radius:11px;padding:11px 12px;color:#edf4ff;font:400 14px/1.5 Inter,system-ui}
+.ws .se-field textarea{resize:vertical;min-height:100px}
+.ws .se-field :is(input,textarea):focus{border-color:rgb(var(--rgb)/.65);outline:2px solid rgb(var(--rgb)/.14);outline-offset:1px}
+.ws .se-field [aria-invalid=true]{border-color:#f3a5a5}
+.se-dates{display:grid;gap:14px;background:linear-gradient(135deg,#c7dfff12,#c7dfff03);border:1px solid #c7dfff23;border-radius:15px;padding:15px;min-width:0}
+.se-schedule-heading{color:#e4edf8;font-size:13px}.se-schedule-heading svg,.se-field>span svg{color:var(--accent)}
+.se-date-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ws .se-date-grid input{padding:9px 6px;font-size:12px;min-height:39px}
+.se-date-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#aebed3;font-size:11px}
+.se-date-footer span{flex:1;min-width:130px;line-height:1.5}
+.ws .se-date-footer button{padding:5px 7px;font-size:11px;white-space:nowrap}
+.se-note{font-size:12px;color:#aebed3;margin:0;line-height:1.55}
+.se-error{background:#eb777711;color:#ffc1c1;border:1px solid #fa888833;border-radius:10px;padding:10px 12px;font-size:13px;margin:0}
+.se-confirm{padding:16px var(--pad);border-top:1px solid var(--line);background:#142337}
+.se-confirm p{color:#b7c8db;font-size:12px;margin:5px 0 12px}
+.se-confirm>div{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.ws .se-confirm button:last-child{color:#ffd1d1;background:#ef777721;border:1px solid #ef777733}
+.ws .se-actions button:disabled,.ws .se-date-footer button:disabled{opacity:.45;cursor:not-allowed}
+.ws .se-actions .se-shortcut{font-size:11px;white-space:nowrap}
+@media(max-width:450px){.se-date-grid{grid-template-columns:1fr}.ws .se-actions .se-shortcut{display:none}}

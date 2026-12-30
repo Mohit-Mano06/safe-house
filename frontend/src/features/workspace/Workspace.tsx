@@ -1,16 +1,34 @@
+import {canWrite,hasProjectAccess} from '@/services/workspace/types'
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {ArrowLeft,CalendarDays,CheckCircle2,CircleDashed,CircleDot,Columns3,Diamond,Layers,Library,Check,Signal,LogOut,Menu,PanelLeft,Plus,Search,SquareCheck,X,Rows3,GitBranch,Users,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
-import type {Project} from '@/services/mockProjects'
+import {ArrowLeft,CalendarDays,Diamond,Layers,Library,Check,LogOut,Menu,PanelLeft,Plus,Search,SquareCheck,X,GitBranch,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
+import type {Issue,Project,WorkspaceData} from '@/services/workspace/types'
 import logo from '@/assets/logo.svg?inline'
 import {Weave} from '../projects/Artwork'
 import {tint,people} from '../projects/artworkTheme'
-import {destination,stages,pages,visibleIssues,nextId,seed} from './model.mjs'
+import {boardIssues,destination,pages} from './model.mjs'
 import './workspace.css'
+import {IssueFilterBar} from './IssueFilterBar'
+import {issueScope,matchIssue,type FilterView} from './filterRules'
+import {browserStorage,defaultView,loadView,normalizeView,preferenceKey,resetView,saveView,sortIssues,type ViewPreferences} from './viewPreferences'
+import {ViewControls} from './ViewControls'
+import {SearchPalette} from './SearchPalette'
+import {refKey,type SearchRef} from './searchRules'
+import {Overview} from './Overview'
+import {SprintManagement,SprintDetails} from './SprintManagement'
+import {sprintDate,sprintSummaries} from './sprintManagementRules'
+import {SprintStart} from './SprintStart'
+import {SprintComplete} from './SprintComplete'
+import {prepareSprintCompletion,completeSprint,type CompletionPreview} from './sprintCompletion'
+import {prepareSprintStart,startSprint,type StartPreview} from './sprintLifecycle'
+import {SprintEditor} from './SprintEditor'
+import {canManageSprints,saveSprintMetadata,type SprintEditIntent} from './sprintEditorRules'
 
-type Issue = ReturnType<typeof seed>[number]
 type Props = {
-  project:Project; projects:Project[]; page:string; issues:Issue[]; update:(items:Issue[])=>void
-  account:string; initials:string; signOut:()=>void; signingOut:boolean; error:string
+  rememberSearch:(ref:SearchRef)=>void; readSearchHistory:()=>SearchRef[];
+  backlogFocusRef?: {current:{project:string;sprint:string}|null};
+  navigationGuard: {current:((run:()=>void)=>void)|null};
+  project:Project; projects:Project[]; page:string; issues:Issue[]; update:(items:Issue[])=>void; updateProjects?:(projects:Project[])=>void;updateWorkspace?:(data:WorkspaceData)=>void
+  uid:string; account:string; initials:string; signOut:()=>void; signingOut:boolean; error:string
 }
 import {NavGlyph} from './NavGlyph'
 
@@ -22,27 +40,74 @@ function trackLight(event: React.PointerEvent<HTMLButtonElement>) {
   card.style.setProperty('--light-y', (event.clientY - bounds.top) + 'px')
 }
 const types={Chapter:Library,Mission:Layers,Challenge:SquareCheck,Quest:GitBranch,Spike:Diamond}
-const states=[CircleDashed,CircleDot,CheckCircle2]
+import {Backlog} from './Backlog'
+import {SprintBoard} from './SprintBoard'
+import {newIssue} from './creation'
+import {IssuePanel} from './IssuePanel'
+import {saveIssue} from './boardRules'
 function Avatar({name}:{name:string}) {
   return <span className="ws-avatar" style={{color:people[name.charCodeAt(0)%5]}}>{name}</span>
 }
-import {Choice,Drawer,ResultArrow} from './Drawer'
-export function Workspace({project:p,projects,page,issues,update,account,initials,signOut,signingOut,error}:Props){
-  const [small,collapse]=useState(()=>localStorage.getItem('sh-sidebar')==='small')
+import {Drawer,ResultArrow} from './Drawer'
+export function Workspace({rememberSearch,readSearchHistory,navigationGuard,backlogFocusRef,project:p,projects,page,issues,update,updateProjects,updateWorkspace,uid,account,initials,signOut,signingOut,error}:Props){
+  const [small,collapse]=useState(()=>{try{return browserStorage('localStorage')?.getItem('sh-sidebar')==='small'}catch{return false}})
   const [mobile,showNav]=useState(false)
   const [global,searchGlobal]=useState('')
   const [panel,setPanel]=useState('')
-  const [draft,edit]=useState<Issue|null>(null)
-  const [q,search]=useState(''),[owner,assign]=useState(''),[kind,filter]=useState('')
-  const [compact,density]=useState(false)
-  const [drag,setDrag]=useState('')
+  const [palette,setPalette]=useState<SearchRef[]|null>(null)
+  const openSearch=useCallback(()=>setPalette(readSearchHistory()),[readSearchHistory])
+  const [sprintDetail,setSprintDetail]=useState<string|null>(null)
+  const [sprintEdit,setSprintEdit]=useState<SprintEditIntent|null>(null)
+  const [startPreview,setStartPreview]=useState<StartPreview|null>(null)
+  const [completionPreview,setCompletionPreview]=useState<CompletionPreview|null>(null)
+  const [returnAction,setReturnAction]=useState<"edit"|"start"|"complete">("edit")
+  const [sprintNotice,setSprintNotice]=useState('')
+  const [returnIssue,setReturnIssue]=useState<string|null>(null)
+  const [draft,setDraft]=useState<Issue|null>(null)
+  const [baseline,setBaseline]=useState<Issue|null>(null)
+  function edit(issue:Issue|null){
+    if(issue&&!projects.some(p=>p.key===issue.project&&hasProjectAccess(p)))return
+    const source=issue?issues.find(i=>i.id===issue.id&&i.project===issue.project)??null:null
+    if(source)rememberSearch({kind:'issue',project:source.project,id:source.id})
+    setBaseline(source)
+    report('');setDraft(source??issue)
+  }
+  function changeDraft(issue:Issue){report('');setDraft(issue)}
+  const [trail,track]=useState<string[]>([])
+  const [savedKey,notice]=useState<{project:string;id:string}|null>(null)
+  const recent=savedKey&&projects.some(p=>p.key===savedKey.project&&hasProjectAccess(p))?issues.find(i=>i.id===savedKey.id&&i.project===savedKey.project):undefined
+  function visit(next:Issue){
+    if(!draft)return
+    const index=trail.indexOf(next.id)
+    track(index<0?[...trail,draft.id]:trail.slice(0,index))
+    edit(next)
+  }
+  const board=page==='Board', mine=page==='My work'
+  const list=board||mine||page==='Issues'||page==='Backlog'
+  const view:FilterView=list?page as FilterView:'Issues'
+  const scope=list?issueScope(view,p,projects,issues,initials):[]
+  const ctx={view,project:p,projects,issues:scope,assignee:initials}
+  const key=preferenceKey(uid,p.id,view)
+  const [savedView,setSavedView]=useState(()=>list?loadView(key,ctx,browserStorage('localStorage'),browserStorage('sessionStorage')):defaultView(view))
+  const preferences=normalizeView(savedView,ctx)
+  const {filters,compact}=preferences
+  function changeView(next:ViewPreferences){
+    const value=normalizeView(next,ctx)
+    setSavedView(value)
+    saveView(key,value,browserStorage('localStorage'),browserStorage('sessionStorage'))
+  }
+  function restoreView(){
+    setSavedView(defaultView(view))
+    resetView(key,browserStorage('localStorage'),browserStorage('sessionStorage'))
+  }
+  const [problem,report]=useState('')
   const heading=useRef<HTMLHeadingElement>(null)
   const toggle=useCallback(()=>{
     if(matchMedia('(max-width: 850px)').matches)showNav(v=>!v)
-    else {localStorage.setItem('sh-sidebar',small?'wide':'small');collapse(!small)}
+    else {try{browserStorage('localStorage')?.setItem('sh-sidebar',small?'wide':'small')}catch{/* optional preference */}collapse(!small)}
   },[small])
   useEffect(()=>{
-    heading.current?.focus()
+    if(!document.activeElement?.closest(".bl-group"))heading.current?.focus()
     const desktop=matchMedia('(min-width: 851px)')
     const dismiss=()=>showNav(false)
     desktop.addEventListener('change',dismiss)
@@ -50,38 +115,36 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
   },[])
   useEffect(()=>{
     function key(e:KeyboardEvent){
-      if(document.querySelector('.ws dialog[open]'))return
+      if(e.defaultPrevented||e.isComposing||document.querySelector('.ws dialog[open]'))return
       if(e.key==='Escape')showNav(false)
       if(e.ctrlKey||e.metaKey){
-        if(e.key.toLowerCase()==='k'){e.preventDefault();setPanel('Find anything')}
+        if(e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}
         if(e.key.toLowerCase()==='b'){e.preventDefault();toggle()}
       }
     }
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
-  },[toggle])
-  const board=page==='Board', mine=page==='My work'
-  const list=board||mine||page==='Issues'||page==='Backlog'
+  },[toggle,openSearch])
+  const selectedSprint=sprintDetail?sprintSummaries(p,issues).find(s=>s.id===sprintDetail):null
+  const activeSprint=board?sprintSummaries(p,issues).find(s=>s.status==="active"):null
+  const startCheck=selectedSprint?.status==="planned"?prepareSprintStart(p,issues,selectedSprint.id):null
+  const completionCheck=selectedSprint?.status==="active"?prepareSprintCompletion(p,issues,selectedSprint.id):null
   const all=issues.filter(i=>i.project===p.key)
-  const sprint=all.filter(i=>i.status!=='Backlog')
+  const sprint:Issue[]=boardIssues(p,all)
   const done=sprint.filter(i=>i.status==='Done').length
-  const shown:Issue[]=visibleIssues(issues,p.key,page,q,owner,kind)
-  const write=p.role!=='Viewer'
-  const source=draft && projects.find(pr=>pr.key===draft.project)
-  const isNew=draft&&!issues.some(i=>i.id===draft.id)
-  const readOnly=source?.role==='Viewer'
+  const shown=sortIssues(scope.filter(i=>matchIssue(i,filters)),preferences.sort)
+  const write=canWrite(p.role)
+  const source=draft && projects.find(pr=>pr.key===draft.project&&hasProjectAccess(pr))
+  const isNew=!!draft&&!baseline
   const query=global.trim().toLowerCase()
-  const matches=projects.filter(pr=>(pr.name+' '+pr.key).toLowerCase().includes(query))
-  const hits=panel==='Find anything'?issues.filter(i=>(i.id+' '+i.title).toLowerCase().includes(query)):[]
+  const matches=projects.filter(hasProjectAccess).filter(pr=>(pr.name+' '+pr.key).toLowerCase().includes(query))
+  const myOpen=issueScope('My work',p,projects,issues,initials).filter(i=>i.status!=='Done').length
   function closePanel(){setPanel('');searchGlobal('')}
-  function create(status:string){
-    edit({id:nextId(issues,p.key),project:p.key,status,title:'',owner:'AK',type:'Challenge',priority:'Medium',notes:''})
-  }
-  function reset(){search('');assign('');filter('')}
+  function create(){edit(newIssue(p,issues,page))}
   function card(i:Issue){
     const Icon=types[i.type as keyof typeof types]
-    return <button className="ws-card" key={i.id} onClick={()=>edit(i)} draggable={board&&write}
-      onPointerMove={trackLight} data-priority={i.priority} onDragStart={()=>setDrag(i.id)} onDragEnd={()=>setDrag('')}>
+    return <button className="ws-card" key={refKey({kind:'issue',project:i.project,id:i.id})} onClick={()=>edit(i)}
+      onPointerMove={trackLight} data-priority={i.priority}>
       <span className="ws-meta"><span className={'ws-kind ws-'+i.type}><Icon/>{i.type}</span><span className="ws-key">{i.id}</span>
       <span className="ws-level" title={i.priority+' priority'} aria-label={i.priority+' priority'}>{[1,2,3].map(n=><i key={n} style={{height:3*n+2,opacity:n>['Low','Medium','High'].indexOf(i.priority)+1?.22:1}}/>)}</span></span>
       <strong>{i.title}</strong>
@@ -95,7 +158,7 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
       <button className="ws-switch" aria-label="Switch project" onClick={()=>setPanel('Switch project')}><b>{p.key}</b><span>{p.name}<small>{p.team.length} members</small></span><ChevronsUpDown/></button>
       <nav aria-label="Workspace">{pages.map((name,j)=>{
         return <div key={name}>{(j===1||j===6)&&<small>{j===1?'Workspace':'Project tools'}</small>}
-          <a href={destination(p,name)} title={name} aria-label={name} aria-current={page===name?'page':undefined} onClick={()=>showNav(false)}><NavGlyph name={name}/><span>{name}</span>{name==='My work'&&<small className="ws-count">{issues.filter(i=>i.owner==='AK'&&i.status!=='Done').length}</small>}</a></div>
+          <a href={destination(p,name)} title={name} aria-label={name} aria-current={page===name?'page':undefined} onClick={()=>showNav(false)}><NavGlyph name={name}/><span>{name}</span>{name==='My work'&&<small className="ws-count">{myOpen}</small>}</a></div>
       })}</nav>
       <a href="#/" aria-label="All projects" title="All projects"><ArrowLeft/><span>All projects</span></a>
     </aside>
@@ -103,49 +166,46 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
       <div className="ws-top">
         <button className="ws-menu" aria-label="Open navigation" onClick={toggle}><Menu/></button>
         <button className="ws-name" onClick={()=>setPanel('Switch project')}>{p.name}</button><span>/</span>{page}
-        <button className="ws-find" aria-label="Global search" onClick={()=>setPanel('Find anything')}><Search/><span>Search</span><kbd>Ctrl K</kbd></button>
+        <button className="ws-find" aria-label="Global search" onClick={()=>openSearch()}><Search/><span>Search</span><kbd>Ctrl K</kbd></button>
         <button aria-label="Account menu" onClick={()=>setPanel('Account')}><Avatar name={initials}/></button>
       </div>
       <div className="ws-body">
-        <div className="ws-banner">
+        <div className={'ws-banner'+(page==='Overview'?' ws-overview-banner':'')}>
           <Weave i={p.i}/>
-          <div><h1 tabIndex={-1} ref={heading}>{board&&p.sprint?p.sprint:page}
+          <div><h1 tabIndex={-1} ref={heading}>{page==='Overview'?p.name:board&&p.sprint?p.sprint:page}
             {board&&p.sprint&&<em>Active</em>}</h1>
-            <div className="ws-sub">{board&&p.sprint?<><CalendarDays/> {p.key==='SH'?'Dec 21 – Jan 3':p.name}<progress value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+p.role}</div>
+            <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {activeSprint?sprintDate(activeSprint):'Dates not set'}<progress value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+p.role}</div>
+            {board&&p.sprintGoal&&<p className="sb-goal">{p.sprintGoal}</p>}
+            {board&&!write&&<span className="sb-goal">View only</span>}
+            {page==='Overview'&&p.description&&<p className="ws-overview-description">{p.description}</p>}
           </div>
-          {list&&write&&!mine&&<button className="ws-primary" onClick={()=>create(page==='Backlog'||!p.sprint?'Backlog':stages[0])}><Plus/>Create issue</button>}
+          {(list||page==='Overview')&&(!board||p.sprint)&&write&&!mine&&<button className="ws-primary" onClick={create}><Plus/>Create issue</button>}
         </div>
-        {list&&<>
-          <div className="ws-tools">
-            <label><Search/><input type="search" placeholder="Search issues" aria-label="Search issues" value={q} onChange={e=>search(e.target.value)}/></label>
-            <Choice label="Issue type" value={kind} options={['',...Object.keys(types)]} change={filter}/>
-            <button className="ws-density" aria-pressed={compact} onClick={()=>density(!compact)}><Rows3/>{compact?'Comfortable':'Compact'}</button>
-            {!mine&&<div className="ws-team">{p.team.map(m=><button key={m} title={'Filter by '+m} aria-pressed={owner===m} onClick={()=>assign(owner===m?'':m)}><Avatar name={m}/></button>)}</div>}
-          </div>
-          {(q||owner||kind)&&<button onClick={reset}>{shown.length} {shown.length===1?'result':'results'} · Clear filters <X/></button>}
-          {board&&p.sprint?<div className="ws-board">{stages.map((s,n)=>{
-            const Status=states[n], cards=shown.filter(i=>i.status===s)
-            return <section key={s} onDragOver={e=>{if(drag)e.preventDefault()}} onDrop={e=>{
-              e.preventDefault()
-              if(write&&drag)update(issues.map(i=>i.project===p.key&&i.id===drag?{...i,status:s}:i))
-              setDrag('')
-            }}>
-              <div className="ws-column"><Status/>{s}<span>{cards.length}</span>{write&&<button aria-label={'Add issue to '+s} onClick={()=>create(s)}><Plus/></button>}</div>
-              {cards.map(card)}
-              {write&&<button className="ws-add" onClick={()=>create(s)}><Plus/>Add issue</button>}
-            </section>
-          })}</div>:board?<a href={destination(p,'Backlog')}>No active sprint · Open backlog →</a>:<div className="ws-list">{shown.map(card)}{!shown.length&&'No issues to show'}</div>}
+        {page==='Backlog'&&<Backlog focusTargetRef={backlogFocusRef} project={p} issues={issues} update={update} edit={edit} create={create} preferences={preferences} changeView={changeView} resetView={restoreView}/>}
+        {list&&page!=='Backlog'&&(!board||p.sprint)&&<>
+          <IssueFilterBar view={page as FilterView} project={p} projects={projects} issues={scope} assignee={initials}
+            value={filters} change={next=>changeView({...preferences,filters:next})} matched={shown.length} total={scope.length}
+            extras={<ViewControls view={view} value={preferences} change={changeView} reset={restoreView}/>}/>
+          {!board&&<div className="ws-list">{shown.map(card)}{!shown.length&&<p className="if-empty">{scope.length?'No issues match these filters.':'No issues to show.'}</p>}</div>}
         </>}
-        {['Overview','Sprints'].includes(page)&&<div className="ws-list">
-          <a href={destination(p,'Board')}><Columns3/>{p.sprint||'No active sprint'} · {done} of {sprint.length} complete</a>
-          <a href={destination(p,'Backlog')}><Rows3/>Backlog · {all.length-sprint.length} issues</a>
-          {page==='Overview'&&<a href={destination(p,'Members')}><Users/>{p.team.length} members</a>}
-        </div>}
-        {page==='Members'&&p.team.map(m=><div className="ws-member" key={m}><Avatar name={m}/>{m==='AK'?account:m}</div>)}
+        {board&&<SprintBoard project={p} issues={issues} shown={shown} total={sprint.length} update={update} edit={edit} create={create}/>}
+        {page==='Overview'&&<Overview project={p} issues={issues} assignee={initials} openIssue={edit}/>}
+        {page==='Sprints'&&<SprintManagement project={p} issues={issues} open={id=>{setReturnAction("edit");setSprintNotice("");setReturnIssue(null);setSprintDetail(id)}} create={updateProjects?()=>{if(canManageSprints(p)){setSprintNotice("");setSprintEdit({kind:"create",id:crypto.randomUUID()})}}:undefined}/>}
+        {page==='Members'&&p.team.map(m=><div className="ws-member" key={m}><Avatar name={m}/>{m===initials?account:m}</div>)}
         {page==='Settings'&&<div className="ws-list"><strong>Project key · {p.key}</strong><button onClick={toggle}><PanelLeft/>Toggle sidebar</button><a href={destination(p,'Members')}>View members</a></div>}
       </div>
-      <div className="ws-foot">Demo workspace · Changes last until reload or sign-out</div>
+      <div className="ws-foot">Demo workspace · Issue changes reset on reload or sign-out</div>
     </section>
+    {palette&&<SearchPalette projects={projects} issues={issues} current={p.key} history={palette}
+      close={()=>setPalette(null)} select={hit=>{
+        setPalette(null)
+        if(hit.issue)edit(hit.issue)
+        else {
+          rememberSearch(hit.ref)
+          showNav(false)
+          location.hash=destination(hit.project,'Overview')
+        }
+      }}/>}
     {panel&&<Drawer title={panel} close={closePanel}>{()=>panel==='Account'?
       <div className="drawer-body">
         <div className="identity"><Avatar name={initials}/><strong>{account}</strong></div>
@@ -155,45 +215,42 @@ export function Workspace({project:p,projects,page,issues,update,account,initial
         {error&&<span role="alert">{error}</span>}
       </div>:<>
         <div className="drawer-body">
-          <div className="drawer-search"><Search/><input autoFocus placeholder={panel==='Switch project'?'Find a project':'Search projects and issues'} aria-label="Find" value={global} onChange={e=>searchGlobal(e.target.value)}/></div>
+          <div className="drawer-search"><Search/><input autoFocus placeholder='Find a project' aria-label="Find" value={global} onChange={e=>searchGlobal(e.target.value)}/></div>
           {matches.length>0&&<div className="drawer-caption">Projects</div>}
-          {matches.map(pr=><a className="result" key={pr.key} href={destination(pr)} style={tint(pr.i)} onClick={()=>{showNav(false);closePanel()}}>
+          {matches.map(pr=><a className="result" key={pr.key} href={destination(pr,'Overview')} style={tint(pr.i)} onClick={()=>{showNav(false);closePanel()}}>
             <b>{pr.key}</b><span>{pr.name}<small>{pr.sprint||'No active sprint'} · {pr.role}</small></span>{p.key===pr.key?<Check/>:<ResultArrow/>}
           </a>)}
-          {hits.length>0&&<div className="drawer-caption">Issues</div>}
-          {hits.map(i=><button className="result" key={i.id} onClick={()=>{closePanel();edit(i)}}><span>{i.title}<small>{i.id} · {i.status}</small></span><ResultArrow/></button>)}
-          {!matches.length&&!hits.length&&<p role="status">No matches. Try a different name or key.</p>}
+          {!matches.length&&<p role="status">No matches. Try a different name or key.</p>}
         </div>
         <div className="drawer-actions"><a href="#/"><ArrowLeft/>All projects</a></div>
       </>}</Drawer>}
-    {draft&&source&&<Drawer editor title={(isNew?'New issue':draft.id)+' · '+source.name} close={()=>edit(null)}>{dismiss=>
-      <form onSubmit={e=>{
-        e.preventDefault()
-        if(!draft.title.trim()||source.role==='Viewer')return
-        const saved={...draft,title:draft.title.trim()}
-        update(isNew?[saved,...issues]:issues.map(i=>i.id===draft.id?saved:i))
-        dismiss();reset()
-      }}>
-        <div className="drawer-body">
-          <input aria-label="Title" className="issue-name" required placeholder="Issue title" readOnly={readOnly} maxLength={120} value={draft.title} onChange={e=>edit({...draft,title:e.target.value})}/>
-          <div className="fields">
-            {(['status','type','priority','owner'] as const).map(field=>{
-              const label={status:'Status',type:'Issue type',priority:'Priority',owner:'Assignee'}[field]
-              const Icon={status:CircleDot,type:Layers,priority:Signal,owner:Users}[field]
-              const options={status:source.sprint?[...stages,'Backlog']:['Backlog'],type:Object.keys(types),priority:['High','Medium','Low'],owner:source.team}
-              return <div key={field} className="property"><span><Icon/>{label}</span>
-                <Choice label={label} value={draft[field]} disabled={readOnly} options={options[field]} change={value=>edit({...draft,[field]:value})}/>
-              </div>
-            })}
-          </div>
-          <label className="notes">Description<textarea placeholder={readOnly?'No description':'Add context, requirements or notes…'} readOnly={readOnly} rows={6} value={draft.notes} onChange={e=>edit({...draft,notes:e.target.value})}/></label>
-        </div>
-        <div className="drawer-actions">
-          {readOnly&&<span>View only</span>}
-          <button type="button" onClick={dismiss}>{readOnly?'Close issue':'Cancel'}</button>
-          {!readOnly&&<button disabled={!draft.title.trim()} className="ws-primary">{isNew?<Plus/>:<Check/>}{isNew?'Create issue':'Save changes'}</button>}
-        </div>
-      </form>
-    }</Drawer>}
+    {recent&&!draft&&<div className="ip-toast" role="status">{recent.id} saved
+      <button onClick={()=>{notice(null);edit(recent)}}>Open issue</button>
+      <button aria-label="Dismiss message" onClick={()=>notice(null)}><X/></button>
+    </div>}
+    {selectedSprint&&!draft&&!sprintEdit&&!startPreview&&!completionPreview&&<SprintDetails project={p} sprint={selectedSprint} returnIssue={returnIssue} notice={sprintNotice} returnAction={returnAction} completeProblem={completionCheck?.error} completeSprint={updateWorkspace&&selectedSprint.status==="active"?()=>{if(completionCheck?.preview){setSprintNotice("");setReturnIssue(null);setReturnAction("complete");setCompletionPreview(completionCheck.preview)}}:undefined} startProblem={startCheck?.error} startSprint={updateProjects&&selectedSprint.status==="planned"?()=>{if(startCheck?.preview){setSprintNotice("");setReturnIssue(null);setReturnAction("start");setStartPreview(startCheck.preview)}}:undefined} editSprint={updateProjects&&selectedSprint.status==="planned"?()=>{const original=p.plannedSprints?.find(s=>s.id===selectedSprint.id);if(original&&canManageSprints(p)){setSprintNotice("");setReturnIssue(null);setReturnAction("edit");setSprintEdit({kind:"edit",original:{...original}})}}:undefined} close={()=>{setSprintDetail(null);setReturnIssue(null);requestAnimationFrame(()=>{const trigger=Array.from(document.querySelectorAll<HTMLButtonElement>("[data-sprint-open]")).find(el=>el.dataset.sprintOpen===selectedSprint.id);const group=trigger?.closest("details");if(group)group.open=true;trigger?.focus({preventScroll:true})})}} openIssue={i=>{setReturnIssue(i.id);edit(i)}} openBacklog={id=>{if(backlogFocusRef)backlogFocusRef.current={project:p.key,sprint:id};location.hash=destination(p,'Backlog')}}/>}
+    {completionPreview&&updateWorkspace&&<SprintComplete preview={completionPreview} close={()=>setCompletionPreview(null)} complete={target=>{
+      const result=completeSprint(projects,issues,p.id,completionPreview,target)
+      if(result.error)return result.error
+      updateWorkspace(result.data);setSprintDetail(completionPreview.sprint.id);setSprintNotice("Sprint completed.");setCompletionPreview(null);return null
+    }}/>}
+    {startPreview&&updateProjects&&<SprintStart preview={startPreview} close={()=>setStartPreview(null)} start={()=>{
+      const result=startSprint(projects,issues,p.id,startPreview)
+      if(result.error)return result.error
+      updateProjects(result.projects);setSprintDetail(startPreview.sprint.id);setSprintNotice("Sprint started.");setStartPreview(null);return null
+    }}/>}
+    {sprintEdit&&updateProjects&&<SprintEditor project={p} intent={sprintEdit} navigationGuardRef={navigationGuard} close={()=>{setSprintEdit(null);if(sprintEdit.kind==="create")requestAnimationFrame(()=>document.querySelector<HTMLElement>("[data-sprint-create]")?.focus())}} save={fields=>{
+      const result=saveSprintMetadata(projects,p.id,fields,sprintEdit)
+      if(result.error!==null)return result.error
+      updateProjects(result.projects);setSprintDetail(result.id);setReturnIssue(null);setSprintNotice(sprintEdit.kind==="create"?"Sprint created.":"Sprint updated.");setSprintEdit(null);return null
+    }}/>}
+    {draft&&source&&<IssuePanel navigationGuard={navigationGuard} previous={issues.find(i=>i.id===trail.at(-1)&&i.project===draft.project)} visit={visit} key={refKey({kind:'issue',project:draft.project,id:draft.id})} issues={issues} draft={draft} project={source} isNew={isNew} problem={problem} change={changeDraft} close={()=>{track([]);edit(null)}} save={saved=>{
+      const result=saveIssue(source,issues,saved,false,baseline?{kind:'edit',original:baseline}:{kind:'create'})
+      if(result.error){report(result.error);return false}
+      update(result.items)
+      rememberSearch({kind:'issue',project:saved.project,id:saved.id})
+      notice({project:saved.project,id:saved.id})
+      return true
+    }}/>}
   </div>
 }
