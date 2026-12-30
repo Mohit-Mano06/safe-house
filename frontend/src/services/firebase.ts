@@ -20,6 +20,7 @@ import {
 import { authErrorMessage } from './authErrors.mjs'
 import { hasVerifiedEmail, matchesApprovedProfile } from './authPolicy.mjs'
 import { prepareGooglePopup } from './googlePopup.mjs'
+import { workspaceAuthDomain } from './authDomain.mjs'
 
 let client: Auth | undefined
 
@@ -28,7 +29,7 @@ export function getWorkspaceAuth(): Auth {
   if (client) return client
   const options = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    authDomain: workspaceAuthDomain(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN, location.origin),
     projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
     appId: import.meta.env.VITE_FIREBASE_APP_ID,
   }
