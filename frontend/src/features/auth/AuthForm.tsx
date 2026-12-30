@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { animate, fade, reduced } from '@/lib/animation'
 import { navigate } from '@/routes/navigation'
 import { passwordStrength } from './password.mjs'
@@ -81,13 +81,13 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     focusAfter = useRef(false),
     heightMotion = useRef<Animation | undefined>(undefined)
   const light = useSpotlight()
-  function change(next: typeof step, focus = true) {
+  const change = useCallback((next: typeof step, focus = true) => {
     setError('')
     setVisible(false)
     setValue('')
     setStep(next)
     focusAfter.current = focus
-  }
+  }, [])
   useLayoutEffect(() => {
     const container = content.current!,
       bar = tabs.current!
@@ -116,7 +116,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     }
     focusAfter.current = false
     return () => ro.disconnect()
-  }, [step, signup])
+  }, [step, signup, password, reset])
   useLayoutEffect(() => {
     const box = content.current!
     heightMotion.current?.cancel()
@@ -129,14 +129,14 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
       )
     previous.current = height
   }, [step, signup, error])
-  function setupError(err: unknown) {
+  const setupError = useCallback((err: unknown) => {
     const reason = (err as Error)?.message
     if (reason === 'already-signed-in') return navigate('/projects', true)
     if (reason === 'already-active') {
       return change('active', false)
     }
     setError(authErrorMessage(err))
-  }
+  }, [change])
   useEffect(() => {
     if (!signup) return
     let active = true
@@ -144,7 +144,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
       if (active && user) navigate('/projects', true)
     }).catch(err => { if (active) setupError(err) })
     return () => { active = false }
-  }, [signup])
+  }, [signup, setupError])
   function invalid(message: string) {
     setError(message)
     const field = (password ? pass : mail).current!

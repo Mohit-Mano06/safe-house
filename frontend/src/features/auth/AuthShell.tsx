@@ -38,7 +38,6 @@ export function AuthShell({ path, user, initializing, configurationError }: { pa
     // On direct links and reload, wait for Firebase rather than opening sample data to anonymous users.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronize the animated phase before the browser paints the restored route.
     if (path === '/projects' && user && phase === 'form') setPhase('projects')
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- discard the project phase immediately on session loss or route change.
     if (phase === 'projects' && !signingOut && (path !== '/projects' || !user)) setPhase('form')
   }, [path, user, phase, signingOut])
   useLayoutEffect(() => {

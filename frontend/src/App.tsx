@@ -41,7 +41,6 @@ export default function App() {
     )
     if (!visible) {
       if (motion) motion.onfinish = () => setShown(false)
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reduced-motion users should not retain an invisible overlay.
       else setShown(false)
     }
     return () => {
