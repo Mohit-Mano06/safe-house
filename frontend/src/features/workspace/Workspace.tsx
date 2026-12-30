@@ -49,8 +49,12 @@ function Avatar({name}:{name:string}) {
   return <span className="ws-avatar" style={{color:people[name.charCodeAt(0)%5]}}>{name}</span>
 }
 import {Drawer,ResultArrow} from './Drawer'
+import {ProjectMembers,MemberDetails,ProjectSettings} from './ProjectAccess'
+import {memberDirectory,isDemoProject,readSidebarPreference,saveSidebarPreference,roleLabel} from './memberRules'
 export function Workspace({rememberSearch,readSearchHistory,navigationGuard,backlogFocusRef,project:p,projects,page,issues,update,updateProjects,updateWorkspace,uid,account,initials,signOut,signingOut,error}:Props){
-  const [small,collapse]=useState(()=>{try{return browserStorage('localStorage')?.getItem('sh-sidebar')==='small'}catch{return false}})
+  const [small,collapse]=useState(()=>readSidebarPreference(browserStorage('localStorage')))
+  const [memberLabel,setMemberLabel]=useState<string|null>(null)
+  const [memberReturnIssue,setMemberReturnIssue]=useState<string|null>(null)
   const [mobile,showNav]=useState(false)
   const [global,searchGlobal]=useState('')
   const [panel,setPanel]=useState('')
@@ -102,10 +106,13 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
   }
   const [problem,report]=useState('')
   const heading=useRef<HTMLHeadingElement>(null)
+  const setSidebar=useCallback((compact:boolean)=>{
+    saveSidebarPreference(compact,browserStorage('localStorage'));collapse(compact)
+  },[])
   const toggle=useCallback(()=>{
     if(matchMedia('(max-width: 850px)').matches)showNav(v=>!v)
-    else {try{browserStorage('localStorage')?.setItem('sh-sidebar',small?'wide':'small')}catch{/* optional preference */}collapse(!small)}
-  },[small])
+    else setSidebar(!small)
+  },[small,setSidebar])
   useEffect(()=>{
     if(!document.activeElement?.closest(".bl-group"))heading.current?.focus()
     const desktop=matchMedia('(min-width: 851px)')
@@ -125,6 +132,7 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
   },[toggle,openSearch])
+  const selectedMember=page==='Members'&&memberLabel!==null?memberDirectory(p,issues)?.find(entry=>entry.label===memberLabel):undefined
   const selectedSprint=sprintDetail?sprintSummaries(p,issues).find(s=>s.id===sprintDetail):null
   const activeSprint=board?sprintSummaries(p,issues).find(s=>s.status==="active"):null
   const startCheck=selectedSprint?.status==="planned"?prepareSprintStart(p,issues,selectedSprint.id):null
@@ -155,7 +163,7 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
     {mobile&&<button className="ws-shade" aria-label="Dismiss navigation" onClick={()=>showNav(false)}/>}
     <aside>
       <div className="ws-brand"><img src={logo} alt=""/><b>SafeHouse</b><button aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl B)" onClick={toggle}><PanelLeft/></button></div>
-      <button className="ws-switch" aria-label="Switch project" onClick={()=>setPanel('Switch project')}><b>{p.key}</b><span>{p.name}<small>{p.team.length} members</small></span><ChevronsUpDown/></button>
+      <button className="ws-switch" aria-label="Switch project" onClick={()=>setPanel('Switch project')}><b>{p.key}</b><span>{p.name}<small>{isDemoProject(p)?p.team.length+' demo members':'Roster unavailable'}</small></span><ChevronsUpDown/></button>
       <nav aria-label="Workspace">{pages.map((name,j)=>{
         return <div key={name}>{(j===1||j===6)&&<small>{j===1?'Workspace':'Project tools'}</small>}
           <a href={destination(p,name)} title={name} aria-label={name} aria-current={page===name?'page':undefined} onClick={()=>showNav(false)}><NavGlyph name={name}/><span>{name}</span>{name==='My work'&&<small className="ws-count">{myOpen}</small>}</a></div>
@@ -174,7 +182,7 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
           <Weave i={p.i}/>
           <div><h1 tabIndex={-1} ref={heading}>{page==='Overview'?p.name:board&&p.sprint?p.sprint:page}
             {board&&p.sprint&&<em>Active</em>}</h1>
-            <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {activeSprint?sprintDate(activeSprint):'Dates not set'}<progress value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+p.role}</div>
+            <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {activeSprint?sprintDate(activeSprint):'Dates not set'}<progress value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+roleLabel(p.role)}</div>
             {board&&p.sprintGoal&&<p className="sb-goal">{p.sprintGoal}</p>}
             {board&&!write&&<span className="sb-goal">View only</span>}
             {page==='Overview'&&p.description&&<p className="ws-overview-description">{p.description}</p>}
@@ -191,11 +199,14 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
         {board&&<SprintBoard project={p} issues={issues} shown={shown} total={sprint.length} update={update} edit={edit} create={create}/>}
         {page==='Overview'&&<Overview project={p} issues={issues} assignee={initials} openIssue={edit}/>}
         {page==='Sprints'&&<SprintManagement project={p} issues={issues} open={id=>{setReturnAction("edit");setSprintNotice("");setReturnIssue(null);setSprintDetail(id)}} create={updateProjects?()=>{if(canManageSprints(p)){setSprintNotice("");setSprintEdit({kind:"create",id:crypto.randomUUID()})}}:undefined}/>}
-        {page==='Members'&&p.team.map(m=><div className="ws-member" key={m}><Avatar name={m}/>{m===initials?account:m}</div>)}
-        {page==='Settings'&&<div className="ws-list"><strong>Project key · {p.key}</strong><button onClick={toggle}><PanelLeft/>Toggle sidebar</button><a href={destination(p,'Members')}>View members</a></div>}
+        {page==='Members'&&<ProjectMembers project={p} issues={issues} open={label=>{setMemberReturnIssue(null);setMemberLabel(label)}}/>}
+        {page==='Settings'&&<ProjectSettings project={p} compact={small} setCompact={setSidebar}/>}
       </div>
       <div className="ws-foot">Demo workspace · Issue changes reset on reload or sign-out</div>
     </section>
+    {selectedMember&&!draft&&<MemberDetails project={p} entry={selectedMember} returnIssueId={memberReturnIssue} close={()=>{
+      setMemberLabel(null);setMemberReturnIssue(null);requestAnimationFrame(()=>Array.from(document.querySelectorAll<HTMLButtonElement>('[data-member-label]')).find(el=>el.dataset.memberLabel===selectedMember.label)?.focus({preventScroll:true}))
+    }} openIssue={issue=>{setMemberReturnIssue(issue.id);edit(issue)}}/>}
     {palette&&<SearchPalette projects={projects} issues={issues} current={p.key} history={palette}
       close={()=>setPalette(null)} select={hit=>{
         setPalette(null)
@@ -210,7 +221,7 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
       <div className="drawer-body">
         <div className="identity"><Avatar name={initials}/><strong>{account}</strong></div>
         <div className="drawer-caption">Current project</div>
-        <button className="result" onClick={()=>setPanel('Switch project')}><b>{p.key}</b><span>{p.name}<small>{p.role}</small></span><ChevronsUpDown/></button>
+        <button className="result" onClick={()=>setPanel('Switch project')}><b>{p.key}</b><span>{p.name}<small>{roleLabel(p.role)}</small></span><ChevronsUpDown/></button>
         <button className="exit" disabled={signingOut} onClick={signOut}><LogOut/>{signingOut?'Signing out…':'Sign out'}</button>
         {error&&<span role="alert">{error}</span>}
       </div>:<>

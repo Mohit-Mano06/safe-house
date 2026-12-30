@@ -18,7 +18,7 @@ function DrawerContent({children, onDismiss}: {children:DrawerProps['children'];
 export function Drawer({ title, close, editor, children, beforeDismiss }: DrawerProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [wide, expand] = useState(false)
-  const Icon = editor ? SquarePen : title === 'Account' ? CircleUserRound : title === 'Switch project' ? ChevronsUpDown : title === 'Sprint details' ? CalendarDays : Search
+  const Icon = editor ? SquarePen : (title === 'Account' || title === 'Member details') ? CircleUserRound : title === 'Switch project' ? ChevronsUpDown : title === 'Sprint details' ? CalendarDays : Search
   useEffect(() => {
     const el = dialog.current!
     const opener=document.activeElement

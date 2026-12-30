@@ -1,0 +1,43 @@
+.pa-layout{max-width:1120px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(230px,1fr);align-items:start;gap:16px;padding-bottom:24px}
+.pa-surface{min-width:0;border:1px solid #c7dfff24;border-radius:19px;background:radial-gradient(ellipse at 100% 0,rgb(var(--rgb)/.08),transparent 60%),linear-gradient(145deg,#d3e4ff13,#b4d0ff03 65%),#182538b3;box-shadow:inset 0 1px #ffffff14,0 8px 28px #02081538}
+.pa-section-head,.pa-toolbar,.pa-person,.pa-current,.pa-role,.pa-role-item>div,.pa-preference,.pa-choice,.pa-key,.pa-detail-person,.pa-detail-role,.pa-workload{display:flex;align-items:center;gap:10px;min-width:0}
+.pa-section-head{padding:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.pa-surface h2{font-size:16px;line-height:1.4;font-weight:600;margin:0;display:flex;align-items:center;gap:9px;letter-spacing:-.015em}
+.pa-surface h2 svg{color:var(--accent)}
+.pa-surface p,.pa-detail p{font-size:12px;line-height:1.6;color:#adbed2;margin:5px 0 0;overflow-wrap:anywhere}
+.pa-current{flex-direction:column;align-items:flex-start;gap:4px}
+.pa-current small,.pa-role-item small,.pa-fields dt,.pa-fields dd small,.pa-preference small{color:#adbed2;font-size:11px}
+.pa-role{width:max-content;max-width:100%;gap:5px;padding:4px 8px;font-size:11px;font-weight:550;line-height:1.35;border:1px solid #c7dfff26;border-radius:20px;color:#aec1d7;background:#c7dfff0b;white-space:nowrap}
+.ws .pa-role svg{width:12px;height:12px}
+.pa-role[data-role=Admin]{color:#8ce9c7;background:#75dfbd12;border-color:#75dfbd2b}
+.pa-role[data-role=Member]{color:#a9cfff;background:#87baff12;border-color:#87baff29}
+.pa-role[data-role=Viewer]{color:#d0c2f8;background:#c4a7fa12;border-color:#c4a7fa29}
+.pa-toolbar{justify-content:space-between;flex-wrap:wrap;padding:0 20px 14px;color:#adbed2;font-size:11px}
+.pa-search{display:flex;align-items:center;gap:9px;flex:1;min-width:140px;max-width:300px;border:1px solid #c7dfff29;border-radius:10px;background:#0b172470;padding:7px 10px;color:#a6bdd7}
+.pa-search:focus-within{outline:2px solid #77baff;outline-offset:2px}
+.pa-search input{width:100%;min-width:0;border:0;background:none;color:#edf4ff;font:inherit;font-size:13px;outline:none}
+.ws .pa-search input:focus-visible{outline:none}
+.ws .pa-search button{padding:2px}
+.pa-table-head,.ws .pa-member-row{display:grid;grid-template-columns:minmax(85px,1.2fr) minmax(96px,1fr) minmax(65px,.6fr) 17px;align-items:center;gap:10px;padding:13px 20px}
+.pa-table-head{border-top:1px solid #c7dfff14;border-bottom:1px solid #c7dfff14;background:#07142132;color:#aebfd3;font-size:11px}
+.ws .pa-member-row{width:100%;text-align:left;border-radius:0;border-bottom:1px solid #c7dfff14;transition:background .18s,color .18s;min-width:0}
+.ws .pa-member-row:last-child{border-bottom:0;border-radius:0 0 19px 19px}
+.ws .pa-member-row:hover{background:#bcdfff12;color:#fff}.ws .pa-member-row:focus-visible{outline-offset:-3px}
+.pa-avatar{display:grid;place-items:center;flex:none;width:36px;height:36px;letter-spacing:.02em;font-size:12px;font-weight:650;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:12px;background:color-mix(in srgb,currentColor 10%,transparent)}
+.pa-person strong,.pa-issue-row strong{color:#e9eff9;font-weight:550;overflow-wrap:anywhere;min-width:0}
+.pa-open-count{font-variant-numeric:tabular-nums;color:#e9eff9}.pa-open-count small{color:#adbed2;font-size:11px}
+.pa-roles,.pa-card{padding:20px}.pa-role-item{border-top:1px solid #c7dfff18;margin-top:14px;padding-top:14px}.pa-role-item>div{justify-content:space-between;flex-wrap:wrap}
+.pa-empty{display:grid;justify-items:center;gap:8px;text-align:center;padding:35px 20px;color:#c2d6ec}.pa-empty>svg{color:var(--accent);width:25px;height:25px}
+.pa-settings-main{display:grid;gap:16px;min-width:0}
+.pa-fields{margin:16px 0 0}.pa-fields>div{display:grid;grid-template-columns:minmax(100px,.7fr) minmax(0,1.3fr);gap:12px;border-top:1px solid #c7dfff18;padding:14px 0}.pa-fields>div:last-child{padding-bottom:0}.pa-fields dt{font-size:12px}.pa-fields dd{margin:0;color:#e9eff9;overflow-wrap:anywhere;white-space:pre-wrap}.pa-fields dd small{display:block;margin-top:5px}
+.pa-key{display:inline-flex;width:max-content;max-width:100%;padding:3px 9px;border-radius:7px;background:#9fc9ff0e;border:1px solid #c7dfff22;color:#b9d8f2;overflow-wrap:anywhere}
+.pa-preference{justify-content:space-between;flex-wrap:wrap;border-top:1px solid #c7dfff18;margin-top:16px;padding-top:16px}.pa-preference strong,.pa-preference small{display:block}.pa-preference small{margin-top:4px}
+.pa-choice{color:var(--accent)}.pa-access>.pa-role{margin-top:10px}.pa-access .pa-access-note{margin:18px 0}
+.ws .pa-link{padding:10px 12px;border:1px solid #c7dfff24;border-radius:10px;justify-content:space-between;background:#ffffff05;font-size:12px}
+.pa-detail-person{margin-bottom:20px}.pa-detail-person .pa-avatar{width:56px;height:56px;font-size:19px;border-radius:18px}.pa-detail-person h2{font-size:24px;margin:0;letter-spacing:-.04em}
+.pa-detail-role{justify-content:space-between;border-block:1px solid #c7dfff20;padding:13px 0;color:#adbed2;font-size:12px}
+.pa-workload{margin:18px 0;gap:9px}.pa-workload>div{flex:1;border:1px solid #c7dfff20;border-radius:12px;background:#ffffff06;padding:14px}.pa-workload strong,.pa-workload small{display:block}.pa-workload strong{font-size:25px;font-variant-numeric:tabular-nums;color:#e8f8f4}.pa-workload small{font-size:11px;color:#adbed2}
+.pa-detail h3{margin:24px 0 3px;font-size:14px}.ws .pa-issue-row{width:100%;justify-content:space-between;text-align:left;border:1px solid #c7dfff19;background:#ffffff05;margin-top:8px;padding:11px}.pa-issue-row>span{display:grid;gap:4px;min-width:0}.pa-issue-row small{color:#adbed2;font-size:11px}.pa-no-work{padding:14px 0}
+@media(max-width:1050px){.pa-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){.pa-section-head,.pa-roles,.pa-card{padding:15px}.pa-toolbar{padding:0 15px 12px}.pa-table-head{display:none}.ws .pa-member-row{grid-template-columns:minmax(0,1fr) auto 15px;gap:7px;padding:12px 15px}.pa-member-row .pa-role{grid-column:1;grid-row:2;margin-left:43px}.pa-member-row .pa-open-count{grid-column:2;grid-row:1 / span 2}.pa-member-row>svg{grid-column:3;grid-row:1 / span 2}.pa-fields>div{grid-template-columns:1fr;gap:5px}.pa-fields dd{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.pa-layout *,.pa-detail *{transition:none!important;animation:none!important}}
