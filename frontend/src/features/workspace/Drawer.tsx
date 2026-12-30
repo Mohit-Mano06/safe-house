@@ -23,18 +23,20 @@ export function Drawer({ title, close, editor, children, beforeDismiss }: Drawer
     const el = dialog.current!
     const opener=document.activeElement
     el.showModal()
-    el.querySelector<HTMLElement>('[data-return-focus],input:not(:disabled),textarea[aria-label="Title"]:not([readonly])')?.focus({preventScroll:true})
+    const focus=el.querySelector<HTMLElement>('[data-return-focus]:not(:disabled)')??el.querySelector<HTMLElement>('input:not(:disabled),textarea[aria-label="Title"]:not([readonly])')
+    focus?.focus({preventScroll:true})
     return () => {
       el.close()
       if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true})
     }
   }, [])
-  function dismiss(){if(beforeDismiss)beforeDismiss(finishClose);else finishClose()}
+  function dismiss(){if(dialog.current?.hasAttribute('data-leaving'))return;if(beforeDismiss)beforeDismiss(finishClose);else finishClose()}
   function finishClose() {
     const el = dialog.current!
     if (el.hasAttribute('data-leaving')) return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return close()
     el.setAttribute('data-leaving','')
+    el.inert=true
     el.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(42px)',opacity:0}],
       {duration:155,easing:'ease-in',fill:'forwards'}).onfinish = close
   }

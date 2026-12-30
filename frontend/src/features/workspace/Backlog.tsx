@@ -83,7 +83,7 @@ export function Backlog({project:p,issues,update,edit,create,preferences,changeV
       </button>
       <span className="bl-status" data-state={i.status} title={i.status}><Status aria-label={i.status}/><span>{i.status}</span></span>
       <div className="bl-priority" data-level={i.priority}><Choice label={i.id+' priority'} value={i.priority} options={['High','Medium','Low']} disabled={!write} change={priority=>change(i,{priority})}/></div>
-      <span className="bl-pts" title="Story points">{i.storyPoints??'–'}</span>
+      <span className="bl-pts" title={i.carriedDone&&i.status==="Done"?"Previously completed; not counted as new effort":"Story points"}>{i.storyPoints??'–'}</span>
       <div className="bl-owner"><Choice label={i.id+' assignee'} value={i.owner==='Unassigned'?'—':i.owner} options={['—',...p.team]} disabled={!write} change={owner=>change(i,{owner:owner==='—'?'Unassigned':owner})}/></div>
       {write?<button title="Move issue" aria-label={'Move '+i.id} onClick={()=>show(actionForRow())}><ArrowDownUp/></button>:<span/>}
     </article>

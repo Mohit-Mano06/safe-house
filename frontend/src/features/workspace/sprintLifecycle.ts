@@ -1,6 +1,7 @@
 import type {Issue,Project} from '../../services/workspace/types.ts'
 import {canManageSprints,sprintFieldError,sprintFields} from './sprintEditorRules.ts'
 import {sprintSummaries,type SprintSummary} from './sprintManagementRules.ts'
+import {sprintScopeError} from './sprintScope.ts'
 
 export type StartPreview={projectId:string;sprint:SprintSummary;signature:string}
 type PreviewResult={preview:StartPreview;error:null}|{preview:null;error:string}
@@ -22,11 +23,8 @@ export function prepareSprintStart(project:Project,issues:Issue[],id:string):Pre
     (record.startDate&&record.endDate&&Date.parse(record.endDate)<Date.parse(record.startDate)))return fail('Review the sprint name and dates before starting.')
   const local=issues.filter(i=>i.project===project.key)
   const scope=local.filter(i=>i.sprintId===id)
-  if(scope.some(i=>i.type==='Chapter')||new Set(scope.map(i=>i.id)).size!==scope.length)return fail('Review the sprint scope before starting.')
-  for(const i of scope){
-    if(i.type==='Quest'&&!local.some(p=>p.id===i.parentId&&p.type==='Challenge'&&p.sprintId===id))return fail('A Quest must be scheduled with its parent Challenge.')
-    if(i.type==='Challenge'&&local.some(q=>q.type==='Quest'&&q.parentId===i.id&&q.sprintId!==id))return fail('A Challenge and its Quests must share the same sprint.')
-  }
+  const scopeError=sprintScopeError(project,issues,id)
+  if(scopeError)return fail(scopeError)
   const sprint=sprintSummaries(project,issues).find(s=>s.id===id&&s.status==='planned')
   if(!sprint||!sprint.counts)return fail('The sprint scope cannot be verified.')
   // Capture all displayed and scheduling-relevant fields. Order changes alone do not invalidate the preview.

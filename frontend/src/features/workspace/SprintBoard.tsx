@@ -77,7 +77,7 @@ export function SprintBoard({project,issues,shown,total,update,edit,create}:Prop
                 <span className="ws-level">{[1,2,3].map(k=><i key={k} style={{height:3*k+2,opacity:k>['Low','Medium','High'].indexOf(i.priority)+1?.22:1}}/>)}</span>
                 {i.priority}
                 <span className="sb-spacer"/>
-                {i.storyPoints!=null&&<span className="sb-points" title="Story points" aria-label={i.storyPoints+' story points'}>{i.storyPoints}</span>}
+                {i.storyPoints!=null&&<span className="sb-points" title={i.carriedDone&&i.status==="Done"?"Previously completed; not counted as new effort":"Story points"} aria-label={i.storyPoints+' story points'+(i.carriedDone&&i.status==="Done"?", previously completed":"")}>{i.storyPoints}</span>}
                 <span className="ws-avatar" title={i.owner} style={{color:people[i.owner.charCodeAt(0)%5]}}>
                   {i.owner==='Unassigned'?<UserRound aria-label="Unassigned"/>:i.owner}</span>
               </span>

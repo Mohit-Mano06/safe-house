@@ -1,7 +1,8 @@
 import type {Issue,Project,Sprint,SprintResult,WorkspaceData} from '../../services/workspace/types.ts'
 import {canManageSprints} from './sprintEditorRules.ts'
 import {activeId} from './model.mjs'
-import {completionBlockers,fieldError} from './issueValidation.ts'
+import {sprintScopeError} from './sprintScope.ts'
+import {availablePlannedSprints} from './sprintRecords.ts'
 import {sprintSummaries,type SprintSummary} from './sprintManagementRules.ts'
 
 export type CompletionPreview={projectId:string;sprint:SprintSummary;signature:string;unfinished:number;carriedDone:number;movingIds:string[];destinations:{id:string;name:string}[]}
@@ -12,20 +13,15 @@ export function prepareSprintCompletion(project:Project,issues:Issue[],id:string
   if(!id||activeId(project)!==id||project.completedSprints?.some(s=>s.id===id)||project.plannedSprints?.some(s=>s.id===id))return fail('This sprint is no longer active.')
   const local=issues.filter(i=>i.project===project.key)
   const scope=local.filter(i=>i.sprintId===id)
-  if(new Set(local.map(i=>i.id)).size!==local.length||scope.some(i=>fieldError(i)))return fail('Review invalid or duplicate issues before completing this sprint.')
-  for(const i of scope){
-    if(i.type==='Quest'&&!local.some(p=>p.id===i.parentId&&p.type==='Challenge'&&p.sprintId===id))return fail('A Quest must share the sprint of its parent Challenge.')
-    if(i.type==='Challenge'&&local.some(q=>q.type==='Quest'&&q.parentId===i.id&&q.sprintId!==id))return fail('A Challenge and its Quests must share the same sprint.')
-    if(i.status==='Done'&&completionBlockers(local,i).length)return fail('Complete or reopen parents with unfinished descendants before closing.')
-  }
+  const scopeError=sprintScopeError(project,issues,id)
+  if(scopeError)return fail(scopeError)
   const sprint=sprintSummaries(project,issues).find(s=>s.id===id&&s.status==='active')
   if(!sprint||!sprint.counts)return fail('Sprint scope cannot be verified.')
   const unfinished=scope.filter(i=>i.status!=='Done')
   const openParents=new Set(unfinished.filter(i=>i.type==='Challenge').map(i=>i.id))
   const carriedDone=scope.filter(i=>i.type==='Quest'&&i.status==='Done'&&i.parentId&&openParents.has(i.parentId))
   const movingIds=[...unfinished,...carriedDone].map(i=>i.id)
-  const planned=project.plannedSprints??[]
-  const destinations=planned.filter(s=>s.id!==id&&planned.filter(p=>p.id===s.id).length===1&&!project.completedSprints?.some(c=>c.id===s.id)).map(s=>({id:s.id,name:s.name}))
+  const destinations=availablePlannedSprints(project).map(s=>({id:s.id,name:s.name}))
   const signature=JSON.stringify([project.id,id,sprint.name,sprint.goal,sprint.startDate,sprint.endDate,sprint.dateLabel??null,sprint.startedAt??null,
     scope.map(i=>[i.id,i.title,i.type,i.status,i.parentId??null,i.storyPoints??null,i.carriedDone??false,i.owner,i.priority,i.notes]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),
     destinations.map(s=>[s.id,s.name]).sort((a,b)=>a[0].localeCompare(b[0]))])

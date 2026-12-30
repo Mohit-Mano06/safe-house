@@ -3,7 +3,7 @@ import type {Issue,Project} from '@/services/workspace/types'
 import {canWrite} from '@/services/workspace/types'
 import {destination,stages} from './model.mjs'
 import {Drawer} from './Drawer'
-import {sprintDate,sprintSummaries,type SprintSummary} from './sprintManagementRules'
+import {formatSprintDay,sprintDate,sprintSummaries,type SprintSummary} from './sprintManagementRules'
 import {canManageSprints} from './sprintEditorRules'
 import {sprintStartBlock} from './sprintLifecycle'
 import './sprintManagement.css'
@@ -19,7 +19,7 @@ function Progress({s}:{s:SprintSummary}){
   </div>
 }
 function Estimate({s}:{s:SprintSummary}){
-  return <span>{s.points===null?'No estimates':s.points+' pts'+(s.estimated<s.effortTotal?' · '+s.estimated+'/'+s.effortTotal+' estimated':'')}</span>
+  return <span>{s.points===null?(s.effortTotal===0&&(s.results?.length??s.issues.length)>0?'No new effort':'No estimates'):s.points+' pts'+(s.estimated<s.effortTotal?' · '+s.estimated+'/'+s.effortTotal+' estimated':'')}</span>
 }
 export function SprintManagement({project,issues,open,create}:Props){
   const summaries=sprintSummaries(project,issues),active=summaries.find(s=>s.status==='active'),planned=summaries.filter(s=>s.status==='planned'),completed=summaries.filter(s=>s.status==='completed')
@@ -47,7 +47,7 @@ export function SprintDetails({project,sprint:s,close,openIssue,openBacklog,retu
     <div className="drawer-body sm-detail">
       {notice&&<p className="sm-saved" role="status"><CheckCircle2/>{notice}</p>}
       <span className="sm-phase" data-phase={s.status}>{s.status}</span><h2>{s.name}</h2><p className="sm-date"><CalendarDays/>{sprintDate(s)}</p>
-      {s.status==="completed"&&s.completedAt&&<p className="sm-muted">Closed {new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(s.completedAt))}</p>}
+      {s.status==="completed"&&<p className="sm-muted">{formatSprintDay(s.completedAt)?"Closed "+formatSprintDay(s.completedAt):"Closure date unavailable"}</p>}
       <div className="sm-goal"><Target/><p>{s.goal||'No sprint goal set.'}</p></div>
       {s.status==='completed'?<>{s.results&&s.counts?<><Progress s={s}/><p className="sm-muted"><Estimate s={s}/></p><h3><ListChecks/>Sprint results <span>{s.results.length}</span></h3>{s.results.map(i=><div className="sm-result" key={i.id}><div><small>{i.id} · {i.type}</small><strong>{i.title}</strong>{i.carriedDone&&<small>Previously completed Quest</small>}</div><span>{i.status}</span></div>)}{!s.results.length&&<p className="sm-muted">No issues were scheduled.</p>}</>:<p className="sm-muted">Closure snapshot unavailable. Historical totals cannot be verified.</p>}</>:<>
       <Progress s={s}/><p className="sm-muted"><Estimate s={s}/></p>

@@ -3,13 +3,14 @@ import {canWrite,type Issue,type Project} from '../../services/workspace/types.t
 import {defaultFilters,matchIssue} from './filterRules.ts'
 import {sortIssues} from './viewPreferences.ts'
 import {activeId} from './model.mjs'
+import {availablePlannedSprints} from './sprintRecords.ts'
 
 export const defaults={...defaultFilters('Backlog'),sort:'Manual'}
 export function sprintOptions(p:Project){
   const active=activeId(p)
   return [
-    ...(active ? [{id:active,name:p.sprint,state:'Active'}]:[]),
-    ...(p.plannedSprints??[]).filter(s=>s.id!==active).map(s=>({...s,state:'Planned'}))
+    ...(active&&!p.completedSprints?.some(s=>s.id===active&&s.status==='completed') ? [{id:active,name:p.sprint,state:'Active'}]:[]),
+    ...availablePlannedSprints(p).map(s=>({...s,state:'Planned'}))
   ]
 }
 

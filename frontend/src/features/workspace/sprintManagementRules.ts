@@ -1,12 +1,13 @@
 import type {Issue,Project,Sprint} from '../../services/workspace/types.ts'
 import {activeId,stages} from './model.mjs'
+import {availablePlannedSprints} from './sprintRecords.ts'
 
 export type SprintSummary = Omit<Sprint,'projectId'> & {dateLabel?:string; issues:Issue[]; counts:number[]|null; points:number|null; estimated:number; effortTotal:number}
 export function sprintSummaries(project:Project,issues:Issue[]):SprintSummary[]{
   const active=activeId(project)
   const records:Omit<SprintSummary,'issues'|'counts'|'points'|'estimated'|'effortTotal'>[]=[
     ...(active?[{id:active,name:project.sprint,status:'active' as const,goal:project.sprintGoal??null,startDate:project.sprintStartDate??null,endDate:project.sprintEndDate??null,dateLabel:project.sprintDates,startedAt:project.sprintStartedAt}]:[]),
-    ...(project.plannedSprints??[]).map(s=>({id:s.id,name:s.name,goal:s.goal??null,status:'planned' as const,startDate:s.startDate??null,endDate:s.endDate??null})),
+    ...availablePlannedSprints(project).map(s=>({id:s.id,name:s.name,goal:s.goal??null,status:'planned' as const,startDate:s.startDate??null,endDate:s.endDate??null})),
     ...(project.completedSprints??[]).filter(s=>s.projectId===project.id&&s.status==='completed')
   ]
   const seen=new Set<string>()
@@ -25,8 +26,8 @@ export function sprintSummaries(project:Project,issues:Issue[]):SprintSummary[]{
     return (da===db?0:a.status==='completed'&&da!==Infinity&&db!==Infinity?db-da:da-db)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id)
   })
 }
+export function formatSprintDay(value?:string|null){if(!value)return '';const d=new Date(value);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(d):''}
 export function sprintDate(s:SprintSummary){
-  const format=(value:string|null)=>{if(!value)return '';const d=new Date(value);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(d):''}
-  const start=format(s.startDate),end=format(s.endDate)
+  const start=formatSprintDay(s.startDate),end=formatSprintDay(s.endDate)
   return s.dateLabel || (start&&end?start+' – '+end:start?'Starts '+start:end?'Ends '+end:'Dates not set')
 }

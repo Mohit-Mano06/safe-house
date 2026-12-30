@@ -20,7 +20,7 @@ export function SprintComplete({preview,close,complete}:{preview:CompletionPrevi
       {unfinished>0?<section className="sl-scope sl-destinations" aria-label="Destination for unfinished work">
         <h3>Move unfinished work to</h3>
         {[{id:null,name:'Backlog'},...destinations].map(d=><label key={d.id??'backlog'} className="sl-option">
-          <input type="radio" name="carryover" checked={target===d.id} onChange={()=>setTarget(d.id)}/><Layers/><span>{d.name}<small>{d.id===null?'Append to the backlog':'Keep planned for the next sprint'}</small></span>
+          <input type="radio" name="carryover" checked={target===d.id} onChange={()=>setTarget(d.id)}/><Layers/><span>{d.name}<small>{d.id===null?'Append to the backlog':'Keep scheduled in this planned sprint'}</small></span>
         </label>)}
       </section>:<p className="sl-note">No unfinished issues need to move.</p>}
       <p className="sl-note">Closing captures an immutable sprint history and clears the active Board. You can then start another planned sprint.</p>
