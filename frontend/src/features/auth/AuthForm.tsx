@@ -3,7 +3,7 @@ import { animate, fade, reduced } from '@/lib/animation'
 import { navigate } from '@/routes/navigation'
 import { passwordStrength } from './password.mjs'
 import { GoogleIcon } from './GoogleIcon'
-import { createAccount, signedInMember, resetWorkspacePassword, signInWithEmail, signInWithGoogle, prepareGoogleSignIn } from '@/services/firebase'
+import { createAccount, signedInMember, resetWorkspacePassword, signInWithEmail, signInWithGoogle, prepareGoogleSignIn, finishGoogleRedirect } from '@/services/firebase'
 import { authErrorMessage } from '@/services/authErrors.mjs'
 
 function Meter({ value }: { value: string }) {
@@ -148,6 +148,15 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
     }).catch(err => { if (active) setupError(err) })
     return () => { active = false }
   }, [signup, setupError])
+  useEffect(() => {
+    let active = true
+    void Promise.resolve().then(finishGoogleRedirect).then(user => {
+      if (active && user) navigate('/projects', true)
+    }).catch(error => {
+      if (active) setGoogleError(authErrorMessage(error))
+    })
+    return () => { active = false }
+  }, [])
   useEffect(() => {
     if (initializing || busy || configurationError || pending || step !== 'email') return
     let active = true

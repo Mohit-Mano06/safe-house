@@ -11,6 +11,8 @@ import {
   setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   type Auth,
   type User,
@@ -67,8 +69,40 @@ export async function signInWithGoogle() {
   const auth = getWorkspaceAuth()
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
-  const result = await signInWithPopup(auth, provider)
-  return verified(result.user)
+  try {
+    const result = await signInWithPopup(auth, provider)
+    return verified(result.user)
+  } catch (error) {
+    if ((error as { code?: string })?.code !== 'auth/popup-blocked') throw error
+    // Chrome can block even a prepared popup. Use the official same-tab
+    // OAuth flow only for a blocked window, never for denied/cancelled access.
+    sessionStorage.setItem(googleRedirectKey, '1')
+    try {
+      return await signInWithRedirect(auth, provider)
+    } catch (redirectError) {
+      sessionStorage.removeItem(googleRedirectKey)
+      throw redirectError
+    }
+  }
+}
+
+const googleRedirectKey = 'safehouse:google-redirect'
+let resumedGoogle: Promise<User | null> | undefined
+
+export function finishGoogleRedirect(): Promise<User | null> {
+  if (resumedGoogle) return resumedGoogle
+  if (sessionStorage.getItem(googleRedirectKey) !== '1') return Promise.resolve(null)
+  resumedGoogle = Promise.resolve().then(async () => {
+    try {
+      const result = await getRedirectResult(getWorkspaceAuth())
+      if (!result) throw new Error('google-redirect-missing')
+      return await verified(result.user)
+    } finally {
+      sessionStorage.removeItem(googleRedirectKey)
+      resumedGoogle = undefined
+    }
+  })
+  return resumedGoogle
 }
 
 export async function resetWorkspacePassword(email: string) {

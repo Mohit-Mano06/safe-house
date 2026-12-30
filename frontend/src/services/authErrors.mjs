@@ -7,6 +7,7 @@ export function authErrorMessage(error) {
   if (/^profile-5[0-9]{2}$/.test(error?.message || '')) return 'Workspace service unavailable. Try again in this tab.'
   if (error?.name === 'TypeError') return 'Could not reach the workspace service. Try again in this tab.'
 
+  if (error?.message === 'google-redirect-missing') return 'Google sign-in did not finish. Try again, or use email sign-in.'
   if (error?.message === 'profile-403') return 'Workspace access denied. Contact your administrator.'
   if (error?.message === 'profile-401') return 'Your session expired. Please sign in again.'
   if (error?.message === 'profile-503' || error?.name === 'TimeoutError') return 'Workspace service unavailable. Please try again.'
@@ -36,6 +37,8 @@ export function authErrorMessage(error) {
     case 'auth/invalid-api-key':
     case 'auth/invalid-app-credential':
       return 'Authentication is not configured for this environment. Contact your administrator.'
+    case 'auth/web-storage-unsupported':
+      return 'Google sign-in requires browser storage. Try another browser or sign in with email.'
     case 'auth/network-request-failed':
       return 'Could not connect to authentication. Check your connection and try again.'
     case 'auth/too-many-requests':

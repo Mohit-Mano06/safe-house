@@ -34,3 +34,16 @@ test('Google click does not await persistence or iframe and still checks approve
   assert.match(form,/id="google"[^>]+!googleReady/)
   assert.match(form,/aria-describedby="google-error"/)
 })
+
+test('only popup-blocked redirects in the same tab and return rechecks approved identity', () => {
+  const src=readFileSync(new URL('../src/services/firebase.ts',import.meta.url),'utf8')
+  assert.match(src,/code !== 'auth\/popup-blocked'\) throw error/)
+  assert.match(src,/sessionStorage.setItem\(googleRedirectKey, '1'\)/)
+  assert.match(src,/return await signInWithRedirect\(auth, provider\)/)
+  assert.match(src,/const result = await getRedirectResult\(getWorkspaceAuth\(\)\)/)
+  assert.match(src,/if \(!result\) throw new Error\('google-redirect-missing'\)/)
+  assert.match(src,/return await verified\(result.user\)/)
+  const form=readFileSync(new URL('../src/features/auth/AuthForm.tsx',import.meta.url),'utf8')
+  assert.match(form,/then\(finishGoogleRedirect\).then\(user => \{/)
+  assert.match(form,/if \(active && user\) navigate\('\/projects', true\)/)
+})
