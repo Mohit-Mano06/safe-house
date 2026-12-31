@@ -28,6 +28,11 @@ services:
       DATABASE_URL: postgresql+psycopg://safehouse:safehouse_dev@db:5432/safehouse
       APP_ENV: development
       DEBUG: "true"
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      FIREBASE_SERVICE_ACCOUNT_PATH: ${FIREBASE_KEY_FILE:+/run/secrets/firebase.json}
+      SAFEHOUSE_APPROVED_EMAILS: ${SAFEHOUSE_APPROVED_EMAILS:-}
+    volumes:
+      - ${FIREBASE_KEY_FILE:-/dev/null}:/run/secrets/firebase.json:ro
     depends_on:
       db:
         condition: service_healthy

@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     )
     frontend_url: str = "http://localhost:5173"
 
+    safehouse_approved_emails: str = ""
     firebase_project_id: str = ""
     firebase_service_account_path: str = ""
 
