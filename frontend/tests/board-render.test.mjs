@@ -31,6 +31,8 @@ test('board markup has accessible lanes, role-specific actions, points and empty
     const list=(project,preferences=defaultView('Backlog'))=>renderToStaticMarkup(createElement(Backlog,{project,issues:data.issues,preferences}))
     const backlog=list(sample[0])
     assert.match(backlog,/Sprint 04/)
+    assert.match(backlog,/<small>1 issue<\/small>/)
+    assert.doesNotMatch(backlog,/<small>1 issues<\/small>/)
     assert.match(backlog,/Reorder SH-123/)
     assert.match(backlog,/Move SH-122/)
     assert.doesNotMatch(backlog,/SH-124|SH-116/)

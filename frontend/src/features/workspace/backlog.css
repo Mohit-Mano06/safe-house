@@ -28,7 +28,7 @@
 .bl-status[data-state=Done] svg{color:#72d9b5}
 .ws .bl-row .choice-trigger{background:transparent;width:auto;border:0;gap:7px;padding:6px;font-size:12px}
 .ws .bl-row .choice-trigger svg,.bl-owner i{display:none}
-.ws .bl-owner .choice-trigger{width:30px;height:30px;border-radius:50%;background:var(--bl-tint);color:#c4e3ff;border:1px solid #a4cfff24;font-size:11px;font-weight:600}
+.ws .bl-owner .choice-trigger{width:30px;height:30px;padding:0 2px;justify-content:center;border-radius:50%;background:var(--bl-tint);color:#c4e3ff;border:1px solid #a4cfff24;font-size:11px;font-weight:600}
 .bl-row .choice:has([aria-expanded=true]){z-index:5}
 .bl-priority[data-level=High]{--tone:#fa9d8a}
 .bl-priority[data-level=Medium]{--tone:#e8bf76}

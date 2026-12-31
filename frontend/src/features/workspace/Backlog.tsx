@@ -101,7 +101,7 @@ export function Backlog({project:p,issues,update,edit,create,preferences,changeV
       const done=work.filter(i=>i.status==='Done').length
       return <details key={s.id} className="bl-group" data-lane={'sprint:'+s.id}>
         <summary><ChevronRight/><strong>{s.name}</strong><span data-phase={s.state}>{s.state}</span>
-          <small>{work.length} issues</small><progress aria-label={s.name+' progress'} value={done} max={work.length||1}/><small>{done} done</small></summary>
+          <small>{work.length} {work.length===1?'issue':'issues'}</small><progress aria-label={s.name+' progress'} value={done} max={work.length||1}/><small>{done} done</small></summary>
         {work.map(row)}{!work.length&&<p className="bl-note">No issues scheduled.</p>}
       </details>
     })}
