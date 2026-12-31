@@ -9,12 +9,12 @@
   inset: 0;
   z-index: 10;
   overflow: auto;
-  background: #0e141a;
+  background: light-dark(var(--l-e9eef5, #e9eef5), #0e141a);
 }
 #backHome {
   align-self: flex-start;
   margin-top: 16px;
-  color: #b4c6dd;
+  color: light-dark(var(--l-41506c, #41506c), #b4c6dd);
   font-size: 14px;
 }
 .loading #backHome {

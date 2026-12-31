@@ -1,0 +1,436 @@
+/* Light theme. Colour tokens first; the --l-* names used in the stylesheets refer to them.
+   Dark mode uses the fallbacks written beside those names, so nothing here touches it. */
+:root.light {
+  --light-app: #f2f4f8;
+  --light-card: #fbfcfe;
+  --light-nested: #edf0f6;
+  --light-issue: #fdfdff;
+  --light-text: #161b2e;
+  --light-muted: #4a5268;
+  --light-teal: #1d6b76;
+  --light-teal-surface: #e2eff0;
+  --light-indigo: #2b57c5;
+  --light-indigo-surface: #e8eefb;
+  --light-purple: #6b47b8;
+  --light-purple-surface: #f0ebfa;
+  --light-border: #dfe3ec;
+  --l-e9eef5: var(--light-app);
+  --l-41506c: var(--light-muted);
+  --l-3a496533: color-mix(in srgb, var(--light-muted) 20%, transparent);
+  --l-f2f8ff: var(--light-issue);
+  --l-1c2a43: var(--light-text);
+  --l-4272b3: var(--light-indigo);
+  --l-589cff2e: color-mix(in srgb, var(--light-indigo) 18%, transparent);
+  --l-23c1881f: color-mix(in srgb, var(--light-teal) 12%, transparent);
+  --l-589cff1a: color-mix(in srgb, var(--light-indigo) 10%, transparent);
+  --l-3e4d6814: color-mix(in srgb, var(--light-text) 8%, transparent);
+  --l-14213917: color-mix(in srgb, var(--light-text) 9%, transparent);
+  --l-3456872e: color-mix(in srgb, var(--light-indigo) 18%, transparent);
+  --l-3e4d6817: color-mix(in srgb, var(--light-text) 9%, transparent);
+  --l-f0f5fc: var(--light-app);
+  --l-23c18824: color-mix(in srgb, var(--light-teal) 14%, transparent);
+  --l-293751: var(--light-text);
+  --l-3e4d6816: color-mix(in srgb, var(--light-text) 9%, transparent);
+  --l-589cff39: color-mix(in srgb, var(--light-indigo) 22%, transparent);
+  --l-23c18825: color-mix(in srgb, var(--light-teal) 15%, transparent);
+  --l-589cff22: color-mix(in srgb, var(--light-indigo) 13%, transparent);
+  --l-f9feff69: color-mix(in srgb, var(--light-issue) 41%, transparent);
+  --l-f0f5fcba: color-mix(in srgb, var(--light-app) 73%, transparent);
+  --l-61b89b70: color-mix(in srgb, var(--light-teal) 44%, transparent);
+  --l-3b4a65: var(--light-muted);
+  --l-e8edf4: var(--light-app);
+  --l-f9feff4d: color-mix(in srgb, var(--light-issue) 30%, transparent);
+  --l-02302714: color-mix(in srgb, var(--light-text) 8%, transparent);
+  --l-7aa8df0e: color-mix(in srgb, var(--light-indigo) 5%, transparent);
+  --l-f9feff: var(--light-issue);
+  --l-303e5921: color-mix(in srgb, var(--light-text) 13%, transparent);
+  --l-34568709: color-mix(in srgb, var(--light-indigo) 4%, transparent);
+  --l-14213d: var(--light-text);
+  --l-404f6b: var(--light-muted);
+  --l-f9feff99: color-mix(in srgb, var(--light-issue) 60%, transparent);
+  --l-60738c: var(--light-muted);
+  --l-496ebc: var(--light-indigo);
+  --l-68a3ff20: color-mix(in srgb, var(--light-indigo) 13%, transparent);
+  --l-2563eb: var(--light-indigo);
+  --l-1421390e: color-mix(in srgb, var(--light-text) 5%, transparent);
+  --l-26344d: var(--light-text);
+  --l-f9feff55: color-mix(in srgb, var(--light-issue) 33%, transparent);
+  --l-1421391a: color-mix(in srgb, var(--light-text) 10%, transparent);
+  --l-008860: var(--light-teal);
+  --l-f9feff3d: color-mix(in srgb, var(--light-issue) 24%, transparent);
+  --l-1421391f: color-mix(in srgb, var(--light-text) 12%, transparent);
+  --l-008b56: var(--light-teal);
+  --l-18263e: var(--light-text);
+  --l-296cd8: var(--light-indigo);
+  --l-008936: var(--light-teal);
+  --l-33415c52: color-mix(in srgb, var(--light-text) 32%, transparent);
+  --l-5da2ff1c: color-mix(in srgb, var(--light-indigo) 11%, transparent);
+  --l-34568738: color-mix(in srgb, var(--light-indigo) 22%, transparent);
+  --l-008961: var(--light-teal);
+  --l-23c18844: color-mix(in srgb, var(--light-teal) 27%, transparent);
+  --l-4c6ebb: var(--light-indigo);
+  --l-ecf2f99c: color-mix(in srgb, var(--light-app) 61%, transparent);
+  --l-14213914: color-mix(in srgb, var(--light-text) 8%, transparent);
+  --l-394864: var(--light-text);
+  --l-14213908: color-mix(in srgb, var(--light-text) 3%, transparent);
+  --l-14213912: color-mix(in srgb, var(--light-text) 7%, transparent);
+  --l-14213916: color-mix(in srgb, var(--light-text) 9%, transparent);
+  --l-3f70bd: var(--light-indigo);
+  --l-384762: var(--light-text);
+  --l-27524b: var(--light-text);
+  --l-3f4e6911: color-mix(in srgb, var(--light-text) 7%, transparent);
+  --l-1a2740: var(--light-text);
+  --l-5b9dff1c: color-mix(in srgb, var(--light-indigo) 11%, transparent);
+  --l-008668: var(--light-teal);
+  --l-008862: var(--light-teal);
+  --l-007bac: var(--light-teal);
+  --l-4368d5: var(--light-indigo);
+  --l-465671: var(--light-muted);
+  --l-0ebfa315: color-mix(in srgb, var(--light-teal) 8%, transparent);
+  --l-549eff1a: color-mix(in srgb, var(--light-indigo) 10%, transparent);
+  --l-7da7dd33: color-mix(in srgb, var(--light-indigo) 20%, transparent);
+  --l-77a8e424: color-mix(in srgb, var(--light-indigo) 14%, transparent);
+  --l-70a8ec26: color-mix(in srgb, var(--light-indigo) 15%, transparent);
+  --l-4b5b77: var(--light-muted);
+  --l-00c49078: color-mix(in srgb, var(--light-teal) 47%, transparent);
+  --l-225ffad9: color-mix(in srgb, var(--light-indigo) 85%, transparent);
+  --l-227d9b: var(--light-teal);
+  --l-f4f9ff: var(--light-issue);
+  --l-008c66: var(--light-teal);
+  --l-003238: var(--light-text);
+  --l-2e6dd2: var(--light-indigo);
+  --l-59acf052: color-mix(in srgb, var(--light-indigo) 32%, transparent);
+  --l-4e98ff33: color-mix(in srgb, var(--light-indigo) 20%, transparent);
+  --l-39486426: color-mix(in srgb, var(--light-text) 15%, transparent);
+  --l-14213913: color-mix(in srgb, var(--light-text) 7%, transparent);
+  --l-f1f7fefa: color-mix(in srgb, var(--light-app) 98%, transparent);
+  --l-e8edf499: color-mix(in srgb, var(--light-app) 60%, transparent);
+  --l-2e3d5729: color-mix(in srgb, var(--light-text) 16%, transparent);
+  --l-18253e: var(--light-text);
+  --l-25344d: var(--light-text);
+  --l-ebffffed: color-mix(in srgb, var(--light-issue) 93%, transparent);
+  --l-198560: var(--light-teal);
+  --l-7963a9: var(--light-muted);
+  --l-f9feffed: color-mix(in srgb, var(--light-issue) 93%, transparent);
+  --l-4072b6: var(--light-indigo);
+  --l-4772af: var(--light-indigo);
+  --l-4574a8: var(--light-indigo);
+  --l-7e5db4: var(--light-indigo);
+  --l-1d4a47: var(--light-text);
+  --l-32b7cb42: color-mix(in srgb, var(--light-teal) 26%, transparent);
+  --l-69a9ee6b: color-mix(in srgb, var(--light-indigo) 42%, transparent);
+  --l-465571: var(--light-muted);
+  --l-f3f8ffaa: color-mix(in srgb, var(--light-issue) 67%, transparent);
+  --l-3b4a6522: color-mix(in srgb, var(--light-text) 13%, transparent);
+  --l-3a496409: color-mix(in srgb, var(--light-text) 4%, transparent);
+  --l-18253e21: color-mix(in srgb, var(--light-text) 13%, transparent);
+  --l-6fa4fa4f: color-mix(in srgb, var(--light-indigo) 31%, transparent);
+  --l-27bea130: color-mix(in srgb, var(--light-teal) 19%, transparent);
+  --l-5198ff3d: color-mix(in srgb, var(--light-indigo) 24%, transparent);
+  --l-3a496522: color-mix(in srgb, var(--light-text) 13%, transparent);
+  --l-f9feff8c: color-mix(in srgb, var(--light-issue) 55%, transparent);
+  --l-f2f8ff8a: color-mix(in srgb, var(--light-issue) 54%, transparent);
+  --l-34568704: color-mix(in srgb, var(--light-indigo) 2%, transparent);
+  --l-485774: var(--light-muted);
+  --l-14213923: color-mix(in srgb, var(--light-text) 14%, transparent);
+  --l-1421391c: color-mix(in srgb, var(--light-text) 11%, transparent);
+  --l-008863: var(--light-teal);
+  --l-008682: var(--light-teal);
+  --l-2575ba: var(--light-indigo);
+  --l-2465eb: var(--light-indigo);
+  --l-225ce4: var(--light-indigo);
+  --l-386bd4: var(--light-indigo);
+  --l-4e9aff44: color-mix(in srgb, var(--light-indigo) 27%, transparent);
+  --l-14213920: color-mix(in srgb, var(--light-text) 13%, transparent);
+  --l-4d9cff70: color-mix(in srgb, var(--light-indigo) 44%, transparent);
+  --l-14213930: color-mix(in srgb, var(--light-text) 19%, transparent);
+  --l-4e9eff40: color-mix(in srgb, var(--light-indigo) 25%, transparent);
+  --l-2a395340: color-mix(in srgb, var(--light-text) 25%, transparent);
+  --l-e8edf465: color-mix(in srgb, var(--light-app) 40%, transparent);
+  --l-14213910: color-mix(in srgb, var(--light-text) 6%, transparent);
+  --l-14213906: color-mix(in srgb, var(--light-text) 2%, transparent);
+  --l-1421390b: color-mix(in srgb, var(--light-text) 4%, transparent);
+  --l-f0f5fce0: color-mix(in srgb, var(--light-app) 88%, transparent);
+  --l-40506b: var(--light-muted);
+  --l-edfffd: var(--light-issue);
+  --l-4a5976: var(--light-muted);
+  --l-14213926: color-mix(in srgb, var(--light-text) 15%, transparent);
+  --l-51617d: var(--light-muted);
+  --l-475773: var(--light-muted);
+  --l-26344e: var(--light-text);
+  --l-008575: var(--light-teal);
+  --l-e9eff6: var(--light-app);
+  --l-00c19316: color-mix(in srgb, var(--light-teal) 9%, transparent);
+  --l-559eff24: color-mix(in srgb, var(--light-indigo) 14%, transparent);
+  --l-3b4a6618: color-mix(in srgb, var(--light-text) 9%, transparent);
+  --l-008768: var(--light-teal);
+  --l-2c3b5524: color-mix(in srgb, var(--light-text) 14%, transparent);
+  --l-eff5fccd: color-mix(in srgb, var(--light-app) 80%, transparent);
+  --l-14213911: color-mix(in srgb, var(--light-text) 7%, transparent);
+  --l-4073b1: var(--light-indigo);
+  --l-7762ae: var(--light-indigo);
+  --l-14213918: color-mix(in srgb, var(--light-text) 9%, transparent);
+  --l-34568714: color-mix(in srgb, var(--light-indigo) 8%, transparent);
+  --l-e8edf491: color-mix(in srgb, var(--light-app) 57%, transparent);
+  --l-3d4c6719: color-mix(in srgb, var(--light-text) 10%, transparent);
+  --l-2d3b5525: color-mix(in srgb, var(--light-text) 15%, transparent);
+  --l-f8fdff: var(--light-issue);
+  --l-62728f: var(--light-muted);
+  --l-218467: var(--light-teal);
+  --l-7761b0: var(--light-indigo);
+  --l-f3f9ff: var(--light-issue);
+  --l-f5faff9c: color-mix(in srgb, var(--light-issue) 61%, transparent);
+  --l-2e3d5716: color-mix(in srgb, var(--light-text) 9%, transparent);
+  --l-3d4c68: var(--light-muted);
+  --l-416fbf: var(--light-indigo);
+  --l-60738c4a: color-mix(in srgb, var(--light-muted) 29%, transparent);
+  --l-1b2942: var(--light-text);
+  --l-7ca2f670: color-mix(in srgb, var(--light-indigo) 44%, transparent);
+  --l-3456870d: color-mix(in srgb, var(--light-indigo) 5%, transparent);
+  --l-313f5a: var(--light-text);
+  --l-eefffb: var(--light-issue);
+  --l-ecffff: var(--light-issue);
+  --l-00896185: color-mix(in srgb, var(--light-teal) 52%, transparent);
+  --l-4b5a7640: color-mix(in srgb, var(--light-muted) 25%, transparent);
+  --l-596a86: var(--light-muted);
+  --l-008764: var(--light-teal);
+  --l-5470ad: var(--light-indigo);
+  --l-14213933: color-mix(in srgb, var(--light-text) 20%, transparent);
+  --l-63403c: var(--light-muted);
+  --l-27524c: var(--light-text);
+  --l-3c4b66: var(--light-muted);
+  --l-634251: var(--light-muted);
+  --l-574227: var(--light-text);
+  --l-3e4d69: var(--light-muted);
+  --l-34435d: var(--light-text);
+  --l-f9feff88: color-mix(in srgb, var(--light-issue) 53%, transparent);
+  --l-ebffff39: color-mix(in srgb, var(--light-issue) 22%, transparent);
+  --l-84a5df15: color-mix(in srgb, var(--light-indigo) 8%, transparent);
+  --l-50607c: var(--light-muted);
+  --l-008769: var(--light-teal);
+  --l-33bda355: color-mix(in srgb, var(--light-teal) 33%, transparent);
+  --l-03342e: var(--light-text);
+  --l-2f3d5850: color-mix(in srgb, var(--light-text) 31%, transparent);
+  --l-148471: var(--light-teal);
+  --l-303e5927: color-mix(in srgb, var(--light-text) 15%, transparent);
+  --l-576784: var(--light-muted);
+  --l-3873b8: var(--light-indigo);
+  --l-2566e8: var(--light-indigo);
+  --l-255ee3: var(--light-indigo);
+  --l-376dcc: var(--light-indigo);
+  --l-4f9cff2b: color-mix(in srgb, var(--light-indigo) 17%, transparent);
+  --l-14213924: color-mix(in srgb, var(--light-text) 14%, transparent);
+  --l-f5faff: var(--light-issue);
+  --l-14213921: color-mix(in srgb, var(--light-text) 13%, transparent);
+  --l-e8edf494: color-mix(in srgb, var(--light-app) 58%, transparent);
+  --l-52627f: var(--light-muted);
+  --l-00856c: var(--light-teal);
+  --l-55b2d30b: color-mix(in srgb, var(--light-teal) 4%, transparent);
+  --l-f2f8ffed: color-mix(in srgb, var(--light-issue) 93%, transparent);
+  --l-eef4fbec: color-mix(in srgb, var(--light-app) 93%, transparent);
+  --l-2f3e5828: color-mix(in srgb, var(--light-text) 16%, transparent);
+  --l-e8edf433: color-mix(in srgb, var(--light-app) 20%, transparent);
+  --l-14213907: color-mix(in srgb, var(--light-text) 3%, transparent);
+  --l-1b2841: var(--light-text);
+  --l-4a5975: var(--light-muted);
+  --l-485773: var(--light-muted);
+  --l-404f6a1a: color-mix(in srgb, var(--light-text) 10%, transparent);
+  --l-394863: var(--light-text);
+  --l-566683: var(--light-muted);
+  --l-f4faff: var(--light-issue);
+  --l-32405b: var(--light-text);
+  --l-e8edf455: color-mix(in srgb, var(--light-app) 33%, transparent);
+  --l-51607d: var(--light-muted);
+  --l-eff4fb: var(--light-app);
+  --l-2937512e: color-mix(in srgb, var(--light-text) 18%, transparent);
+  --l-3456871e: color-mix(in srgb, var(--light-indigo) 12%, transparent);
+  --l-1c2942: var(--light-text);
+  --l-e8edf4af: color-mix(in srgb, var(--light-app) 69%, transparent);
+  --l-14213909: color-mix(in srgb, var(--light-text) 4%, transparent);
+  --l-eaeff6: var(--light-app);
+  --l-14213928: color-mix(in srgb, var(--light-text) 16%, transparent);
+  --l-25344d18: color-mix(in srgb, var(--light-text) 9%, transparent);
+  --l-27354f26: color-mix(in srgb, var(--light-text) 15%, transparent);
+  --l-edf2f9f5: color-mix(in srgb, var(--light-app) 96%, transparent);
+  --l-f0f6fdf2: color-mix(in srgb, var(--light-app) 95%, transparent);
+  --l-e8edf478: color-mix(in srgb, var(--light-app) 47%, transparent);
+  --l-14213905: color-mix(in srgb, var(--light-text) 2%, transparent);
+  --l-e8edf438: color-mix(in srgb, var(--light-app) 22%, transparent);
+  --l-202e4808: color-mix(in srgb, var(--light-text) 3%, transparent);
+  --l-88a3e103: color-mix(in srgb, var(--light-indigo) 1%, transparent);
+  --l-60708e: var(--light-muted);
+  --l-e8edf450: color-mix(in srgb, var(--light-app) 31%, transparent);
+  --l-212f49: var(--light-text);
+  --l-5d6e8b: var(--light-muted);
+  --l-23314b: var(--light-text);
+  --l-e9eef54d: color-mix(in srgb, var(--light-app) 30%, transparent);
+  --l-212e481c: color-mix(in srgb, var(--light-text) 11%, transparent);
+  --l-2d3b5506: color-mix(in srgb, var(--light-text) 2%, transparent);
+  --l-3f4e6a: var(--light-muted);
+  --l-44546f: var(--light-muted);
+  --l-556582: var(--light-muted);
+  --l-7e5cb5: var(--light-indigo);
+  --l-4671b4: var(--light-indigo);
+  --l-e8edf480: color-mix(in srgb, var(--light-app) 50%, transparent);
+  --l-1421390a: color-mix(in srgb, var(--light-text) 4%, transparent);
+  --l-e8eef577: color-mix(in srgb, var(--light-app) 47%, transparent);
+  --l-495975: var(--light-muted);
+  --l-33415c06: color-mix(in srgb, var(--light-text) 2%, transparent);
+  --l-4f5f7b: var(--light-muted);
+  --l-202d47: var(--light-text);
+  --l-546481: var(--light-muted);
+  --l-f1f7fe: var(--light-app);
+  --l-3f4e6912: color-mix(in srgb, var(--light-text) 7%, transparent);
+  --l-3275b5: var(--light-indigo);
+  --l-7da6e422: color-mix(in srgb, var(--light-indigo) 13%, transparent);
+  --l-ecffff35: color-mix(in srgb, var(--light-issue) 21%, transparent);
+  --l-14213915: color-mix(in srgb, var(--light-text) 8%, transparent);
+  --l-eef3fa: var(--light-app);
+  --l-f3f8ff: var(--light-issue);
+  --l-008662: var(--light-teal);
+  --l-01c28513: color-mix(in srgb, var(--light-teal) 7%, transparent);
+  --l-008a66: var(--light-teal);
+  --l-0773cb: var(--light-indigo);
+  --l-008963: var(--light-teal);
+  --l-2e68e0: var(--light-indigo);
+  --l-2665df: var(--light-indigo);
+  --l-559dff29: color-mix(in srgb, var(--light-indigo) 16%, transparent);
+  --l-5d6d8a: var(--light-muted);
+  --l-3f4f6a: var(--light-muted);
+  --l-edf3fa: var(--light-app);
+  --l-34568711: color-mix(in srgb, var(--light-indigo) 7%, transparent);
+  --l-e8edf485: color-mix(in srgb, var(--light-app) 52%, transparent);
+  --l-33425d: var(--light-text);
+  --l-14213922: color-mix(in srgb, var(--light-text) 13%, transparent);
+  --l-e8edf4a8: color-mix(in srgb, var(--light-app) 66%, transparent);
+  --l-1836658c: color-mix(in srgb, var(--light-indigo) 55%, transparent);
+  --l-ecffff42: color-mix(in srgb, var(--light-issue) 26%, transparent);
+  --l-a798e238: color-mix(in srgb, var(--light-indigo) 22%, transparent);
+  --l-2f3d581c: color-mix(in srgb, var(--light-text) 11%, transparent);
+  --l-f8fdfff5: color-mix(in srgb, var(--light-issue) 96%, transparent);
+  --l-edf3faf5: color-mix(in srgb, var(--light-app) 96%, transparent);
+  --l-edf3faf2: color-mix(in srgb, var(--light-app) 95%, transparent);
+  --l-e8edf426: color-mix(in srgb, var(--light-app) 15%, transparent);
+  --l-14213904: color-mix(in srgb, var(--light-text) 2%, transparent);
+  --l-24334c14: color-mix(in srgb, var(--light-text) 8%, transparent);
+  --l-4c6ebd: var(--light-indigo);
+  --l-5f6f8c: var(--light-muted);
+  --l-3a4964: var(--light-muted);
+  --l-5a6a87: var(--light-muted);
+  --l-19273f: var(--light-text);
+  --l-6ea1ff1a: color-mix(in srgb, var(--light-indigo) 10%, transparent);
+  --l-3c4b67: var(--light-muted);
+  --l-303f591a: color-mix(in srgb, var(--light-text) 10%, transparent);
+  --l-3565e6: var(--light-indigo);
+  --l-2e66e6: var(--light-indigo);
+  --l-14213936: color-mix(in srgb, var(--light-text) 21%, transparent);
+  --l-569aff3d: color-mix(in srgb, var(--light-indigo) 24%, transparent);
+  --l-36445f: var(--light-text);
+  --l-2c3a5521: color-mix(in srgb, var(--light-text) 13%, transparent);
+  --l-28365014: color-mix(in srgb, var(--light-text) 8%, transparent);
+  --l-3f4e6903: color-mix(in srgb, var(--light-text) 1%, transparent);
+  --l-f7fcff88: color-mix(in srgb, var(--light-issue) 53%, transparent);
+  --l-e8edf444: color-mix(in srgb, var(--light-app) 27%, transparent);
+  --l-4e70b0: var(--light-indigo);
+  --l-7d5fae: var(--light-indigo);
+  --l-008676: var(--light-teal);
+  --l-4e5e7b: var(--light-muted);
+  --l-4d5d79: var(--light-muted);
+  --l-576783: var(--light-muted);
+  --l-eef4fb: var(--light-app);
+  --l-e8edf4b5: color-mix(in srgb, var(--light-app) 71%, transparent);
+  --l-f7fcff: var(--light-issue);
+}
+
+/* Surface hierarchy: page, then card, then nested container, then near-white issue. */
+:root.light {
+  #marketing .demo,
+  #authShell :is(.spotlight-card, .project-card) {
+    background: var(--light-card);
+    border-color: var(--light-border);
+    box-shadow: 0 8px 24px -18px color-mix(in srgb, var(--light-text) 35%, transparent);
+  }
+  #marketing .demo {
+    border-top-color: var(--strip);
+  }
+  #marketing .demo:is(:hover, :focus-within),
+  #authShell .project-card:is(:hover, :focus-visible) {
+    border-color: color-mix(in srgb, var(--light-indigo) 50%, transparent);
+    border-top-color: var(--strip, var(--light-indigo));
+  }
+  #marketing .example,
+  #authShell input {
+    background-color: var(--light-nested);
+  }
+  #marketing .lane {
+    background: var(--light-app);
+  }
+  #marketing :is(.task, .issue, .moving) {
+    background: var(--light-issue);
+  }
+  #marketing .demo:is(.organize, .deliver) {
+    --accent: var(--light-indigo);
+    --r: 81, 71, 165;
+  }
+  #marketing .demo.plan button {
+    background: var(--light-teal-surface);
+  }
+  #marketing .demo:is(.organize, .deliver) button {
+    background: var(--light-indigo-surface);
+  }
+  #marketing .demo button:hover {
+    filter: brightness(0.96);
+  }
+}
+
+:root.light {
+  /* decoration steps back so the content reads first */
+  #marketing .aura,
+  #authShell .bg-ambient-aura {
+    opacity: 0.3;
+  }
+  #marketing .grid {
+    opacity: 0.45;
+  }
+  #marketing h1 span {
+    background: linear-gradient(103deg, var(--light-teal) 4%, var(--light-indigo) 80%);
+    background-clip: text;
+  }
+  #marketing .demo.deliver {
+    --accent: var(--light-purple);
+    --r: 107, 71, 184;
+  }
+  #marketing .demo.deliver button {
+    background: var(--light-purple-surface);
+  }
+
+  /* the card's cursor spotlight reads as a smudge on a pale surface */
+  #authShell .spotlight-glow {
+    display: none;
+  }
+  /* Google button: a flat hover in place of the blurred colour glow */
+  #authShell #google::before {
+    display: none;
+  }
+  #authShell #google span {
+    text-shadow: none;
+  }
+  #authShell #google:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--light-indigo-surface);
+    border-color: color-mix(in srgb, var(--light-indigo) 45%, transparent);
+    box-shadow: none;
+  }
+}
+
+/* The large logos further down the home page, in the same purples as logo-light.svg. */
+:root.light #marketing .mark {
+  --l-18253e: #3c339a;
+  --l-25344d: #4a44a8;
+  --l-008b56: #5fb7cf;
+  --l-2563eb: #5a79c8;
+  --l-f9feff: #eeeeee;
+}
+/* the dotted logo is painted by script in mint and blue; shift those towards the purple */
+:root.light #marketing #dots {
+  filter: hue-rotate(55deg) brightness(0.55) saturate(1.3);
+}

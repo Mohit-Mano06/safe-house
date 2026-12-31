@@ -47,7 +47,7 @@ export function mountMotion(root) {
     function measure() {
       W = scene.clientWidth
       H = scene.clientHeight
-      D = Math.min(1.75, devicePixelRatio)
+      D = Math.min(1.25, devicePixelRatio)
       canvas.width = W * D
       canvas.height = H * D
       ctx.setTransform(D, 0, 0, D, 0, 0)

@@ -12,7 +12,7 @@
   transform: none;
   font-size: 14px;
   padding: 10px 14px;
-  color: #c5d0df;
+  color: light-dark(var(--l-384762, #384762), #c5d0df);
   font-weight: 500;
   margin: 0;
   transition:
@@ -22,23 +22,23 @@
 }
 :where(#marketing) nav .sections a:hover,
 :where(#marketing) .base a:hover {
-  color: #8bdecf;
+  color: light-dark(var(--l-27524b, #27524b), #8bdecf);
 }
 :where(#marketing) nav .sections a[aria-current] {
-  background: #a8c8fc11;
-  color: #f3f7ff;
+  background: light-dark(var(--l-3f4e6911, #3f4e6911), #a8c8fc11);
+  color: light-dark(var(--l-1a2740, #1a2740), #f3f7ff);
 }
 :where(#marketing) #menu {
   display: none;
 }
 :where(#marketing) #closing {
-  background: #0a1119;
+  background: light-dark(var(--l-e8edf4, #e8edf4), #0a1119);
   overflow: clip;
 }
 :where(#marketing) #about {
   position: relative;
   padding: clamp(124px, 16svh, 185px) 0 clamp(70px, 11svh, 135px);
-  background: radial-gradient(ellipse 45% 58% at 75% 52%, #225de01c, transparent 80%);
+  background: radial-gradient(ellipse 45% 58% at 75% 52%, light-dark(var(--l-5b9dff1c, #5b9dff1c), #225de01c), transparent 80%);
 }
 :where(#marketing) .story,
 :where(#marketing) .base {
@@ -65,7 +65,7 @@
     monospace;
   text-transform: uppercase;
   letter-spacing: 0.13em;
-  color: #74e3c0;
+  color: light-dark(var(--l-008668, #008668), #74e3c0);
   margin-bottom: 22px;
 }
 :where(#marketing) .kicker i {
@@ -86,7 +86,7 @@
 :where(#marketing) #storyTitle span:last-child {
   width: fit-content;
   padding-right: 0.09em;
-  background: linear-gradient(105deg, #74edc1, #68caff 65%, #648eff);
+  background: linear-gradient(105deg, light-dark(var(--l-008862, #008862), #74edc1), light-dark(var(--l-007bac, #007bac), #68caff) 65%, light-dark(var(--l-4368d5, #4368d5), #648eff));
   background-clip: text;
   color: transparent;
 }
@@ -95,7 +95,7 @@
   font-size: clamp(16px, 1.28vw, 19px);
   letter-spacing: -0.019em;
   line-height: 1.65;
-  color: #b1bfd2;
+  color: light-dark(var(--l-465671, #465671), #b1bfd2);
   text-wrap: pretty;
 }
 :where(#marketing) .copy p {
@@ -113,14 +113,14 @@
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 39% 35%, #54e7ca15, transparent 50%),
-    radial-gradient(circle at 65% 65%, #347cff1a, transparent 54%);
+    radial-gradient(circle at 39% 35%, light-dark(var(--l-0ebfa315, #0ebfa315), #54e7ca15), transparent 50%),
+    radial-gradient(circle at 65% 65%, light-dark(var(--l-549eff1a, #549eff1a), #347cff1a), transparent 54%);
 }
 :where(#marketing) .blueprint:before {
   content: '';
   position: absolute;
   inset: -12%;
-  background: radial-gradient(#91bcf333 0.8px, transparent 1px) center/18px 18px;
+  background: radial-gradient(light-dark(var(--l-7da7dd33, #7da7dd33), #91bcf333) 0.8px, transparent 1px) center/18px 18px;
   mask-image: radial-gradient(ellipse, black 34%, transparent 73%);
 }
 :where(#marketing) .blueprint img,
@@ -132,27 +132,27 @@
 :where(#marketing) .guides {
   position: absolute;
   inset: 12% 12% 16%;
-  border: 1px solid #8fc1ff24;
+  border: 1px solid light-dark(var(--l-77a8e424, #77a8e424), #8fc1ff24);
 }
 :where(#marketing) .guides:before,
 :where(#marketing) .guides:after {
   content: '';
   position: absolute;
   inset: -13% 50%;
-  border-left: 1px dashed #81baff26;
+  border-left: 1px dashed light-dark(var(--l-70a8ec26, #70a8ec26), #81baff26);
 }
 :where(#marketing) .guides:after {
   inset: 50% -13%;
   border: 0;
-  border-top: 1px dashed #81baff26;
+  border-top: 1px dashed light-dark(var(--l-70a8ec26, #70a8ec26), #81baff26);
 }
 :where(#marketing) .guides i {
   position: absolute;
   width: 14px;
   height: 14px;
   background:
-    linear-gradient(#83bfeb, #83bfeb) center/100% 1px no-repeat,
-    linear-gradient(#83bfeb, #83bfeb) center/1px 100% no-repeat;
+    linear-gradient(light-dark(var(--l-4b5b77, #4b5b77), #83bfeb), light-dark(var(--l-4b5b77, #4b5b77), #83bfeb)) center/100% 1px no-repeat,
+    linear-gradient(light-dark(var(--l-4b5b77, #4b5b77), #83bfeb), light-dark(var(--l-4b5b77, #4b5b77), #83bfeb)) center/1px 100% no-repeat;
 }
 :where(#marketing) .guides i:nth-child(odd) {
   left: -7px;
@@ -186,9 +186,9 @@
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(ellipse 36% 28% at 37% 73%, #1ae2ac78, transparent),
-    radial-gradient(ellipse 42% 37% at 64% 72%, #225ffad9, transparent),
-    radial-gradient(ellipse 24% 19% at 50% 74%, #8adeff, transparent);
+    radial-gradient(ellipse 36% 28% at 37% 73%, light-dark(var(--l-00c49078, #00c49078), #1ae2ac78), transparent),
+    radial-gradient(ellipse 42% 37% at 64% 72%, light-dark(var(--l-225ffad9, #225ffad9), #225ffad9), transparent),
+    radial-gradient(ellipse 24% 19% at 50% 74%, light-dark(var(--l-227d9b, #227d9b), #8adeff), transparent);
   animation: glow 9s ease-in-out infinite alternate;
 }
 @keyframes glow {
@@ -206,12 +206,12 @@
   height: 105%;
   border-radius: 50%;
   background:
-    linear-gradient(180deg, #102138, #0a1119 16%) padding-box,
-    linear-gradient(90deg, transparent 15%, #3aeabe, #d4faff, #5596ff, transparent 85%) border-box;
+    linear-gradient(180deg, light-dark(var(--l-f4f9ff, #f4f9ff), #102138), light-dark(var(--l-e8edf4, #e8edf4), #0a1119) 16%) padding-box,
+    linear-gradient(90deg, transparent 15%, light-dark(var(--l-008c66, #008c66), #3aeabe), light-dark(var(--l-003238, #003238), #d4faff), light-dark(var(--l-2e6dd2, #2e6dd2), #5596ff), transparent 85%) border-box;
   border-top: 2px solid transparent;
   box-shadow:
-    0 -4px 26px #67baff52,
-    0 -40px 100px #155af733;
+    0 -4px 26px light-dark(var(--l-59acf052, #59acf052), #67baff52),
+    0 -40px 100px light-dark(var(--l-4e98ff33, #4e98ff33), #155af733);
 }
 :where(#marketing) .invitation {
   position: relative;
@@ -226,7 +226,7 @@
 }
 :where(#marketing) .base {
   padding: 25px 0 36px;
-  border-top: 1px solid #afcfff26;
+  border-top: 1px solid light-dark(var(--l-39486426, #39486426), #afcfff26);
   position: relative;
   gap: 24px;
 }
@@ -243,7 +243,7 @@
   left: 50%;
   transform: translateX(-50%);
   font-size: 14px;
-  color: #b1bfd2;
+  color: light-dark(var(--l-465671, #465671), #b1bfd2);
 }
 :where(#marketing) .base #topAgain {
   margin: 0;
@@ -314,7 +314,7 @@
     border-radius: 10px;
   }
   :where(#marketing) #menu[aria-expanded='true'] {
-    background: #ffffff13;
+    background: light-dark(var(--l-14213913, #14213913), #ffffff13);
   }
   :where(#marketing) nav .sections {
     position: absolute;
@@ -322,9 +322,9 @@
     left: auto;
     right: 0;
     transform: none;
-    background: #101e30fa;
-    box-shadow: 0 12px 36px #02091399;
-    border: 1px solid #c5ddff29;
+    background: light-dark(var(--l-f1f7fefa, #f1f7fefa), #101e30fa);
+    box-shadow: 0 12px 36px light-dark(var(--l-e8edf499, #e8edf499), #02091399);
+    border: 1px solid light-dark(var(--l-2e3d5729, #2e3d5729), #c5ddff29);
     border-radius: 14px;
     padding: 7px;
     min-width: 156px;

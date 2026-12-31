@@ -5,7 +5,7 @@ export function passwordStrength(value) {
     rules,
     valid: grade === 4,
     percent: grade * 25,
-    tone: ['#bdc4d3', '#fb8989', '#efbb68', '#78adff', '#4edea3'][grade],
+    tone: ['light-dark(var(--l-41506c, #41506c), #bdc4d3)', 'light-dark(#b44a4d, #fb8989)', 'light-dark(#976700, #efbb68)', 'light-dark(var(--l-3f70bd, #3f70bd), #78adff)', 'light-dark(var(--l-008b56, #008b56), #4edea3)'][grade],
     label: ['—', 'Weak', 'Fair', 'Good', 'Strong'][grade],
   }
 }

@@ -7,6 +7,7 @@ import { animate } from './lib/animation'
 import { watchWorkspaceAuth } from './services/firebase'
 import { shouldRedirectProjectRoute } from './services/authPolicy.mjs'
 import './base.css'
+import { ThemeToggle } from './components/ThemeToggle'
 
 export default function App() {
   const path = useRoute()
@@ -51,6 +52,7 @@ export default function App() {
   }, [visible, shown])
   return (
     <>
+      <ThemeToggle />
       <Landing covered={visible || shown} />
       {shown && (
         <div id="loginView" ref={overlay} inert={!visible}>
