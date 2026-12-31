@@ -11,6 +11,9 @@ import {stages} from './model.mjs'
 import './issuePanel.css'
 
 type Props={
+  pinned?:boolean
+  pinAction?:()=>void
+  inspectorNavigation?:ReactNode
   navigationGuard?:{current:((run:()=>void)=>void)|null}
   previous?:Issue
   visit:(next:Issue)=>void
@@ -48,7 +51,7 @@ function IssueTitle({value,readOnly,invalid,change}:{value:string;readOnly:boole
     onChange={e=>change(e.target.value.replace(/[\r\n]+/g,' '))}/></label>
 }
 
-export function IssuePanel({navigationGuard:navigationGuardRef,previous,visit:navigate,issues=[],draft,project,isNew,problem,change,close,save}:Props){
+export function IssuePanel({pinned=false,pinAction,inspectorNavigation,navigationGuard:navigationGuardRef,previous,visit:navigate,issues=[],draft,project,isNew,problem,change,close,save}:Props){
   const closedSprint=project.completedSprints?.find(s=>s.id===draft.sprintId&&s.status==="completed")
   const readOnly=!canWrite(project.role)||!!closedSprint
   const [editing,setEditing]=useState(isNew)
@@ -87,9 +90,11 @@ export function IssuePanel({navigationGuard:navigationGuardRef,previous,visit:na
     if(pending||warning)prompt.current?.focus()
   },[pending,warning])
   useLayoutEffect(()=>{
-    if(!dirty)return
+    if(!dirty&&!pending&&!warning)return
     function unload(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true}
     const route=(run:()=>void)=>{
+      if(pending||warning)return
+      if(!dirty){run();return}
       lastFocus.current=document.activeElement as HTMLElement
       queue({run})
     }
@@ -99,7 +104,7 @@ export function IssuePanel({navigationGuard:navigationGuardRef,previous,visit:na
       window.removeEventListener('beforeunload',unload)
       if(navigationGuardRef?.current===route)navigationGuardRef.current=null
     }
-  },[dirty,navigationGuardRef])
+  },[dirty,pending,warning,navigationGuardRef])
   const parents=parentsFor(project,issues,draft.type)
   const quest=draft.type==='Quest'
   const needsParent=isNew&&quest&&!parents.length
@@ -138,7 +143,7 @@ export function IssuePanel({navigationGuard:navigationGuardRef,previous,visit:na
       <Choice label={label} value={draft[key]} options={options} disabled={readOnly||locked}
         change={value=>{clearValidation();setEditing(true);if(key==='type')chooseType(value);else change({...draft,[key]:value})}}/>
     </Property>
-  return <Drawer editor beforeDismiss={guard} title={(isNew?'New issue':draft.id)+' / '+project.name} close={close}>{dismiss=>
+  return <Drawer editor pinned={pinned} pinAction={pinAction} inspectorNavigation={inspectorNavigation} beforeDismiss={guard} title={(isNew?'New issue':draft.id)+' / '+project.name} close={close}>{dismiss=>
     <form noValidate onKeyDown={e=>{
       if(issueSubmitKey(e.nativeEvent,'form')){
         e.preventDefault()
@@ -167,7 +172,7 @@ export function IssuePanel({navigationGuard:navigationGuardRef,previous,visit:na
         return
       }
       submitting.current=true
-      if(save({...issue,title:issue.title.trim(),notes:isNew?describe(issue,answers):issue.notes},pair?.parent))close()
+      if(save({...issue,title:issue.title.trim(),notes:isNew?describe(issue,answers):issue.notes},pair?.parent)){if(!pinned)close()}
       else submitting.current=false
     }}>
       <div className="drawer-body ip-scroll" inert={!!warning||!!pending}>
@@ -237,11 +242,11 @@ export function IssuePanel({navigationGuard:navigationGuardRef,previous,visit:na
       </div>
       {pending?<div className="ip-warning" role="alert">
         Discard unsaved changes? Your edits to this {isNew?'draft':draft.id} will be lost.
-        <div><button type="button" ref={prompt} onClick={resume}>Keep editing</button>
+        <div><button type="button" ref={prompt} data-return-focus onClick={resume}>Keep editing</button>
           <button type="button" onClick={()=>{queue(null);pending.run()}}>Discard changes</button></div>
       </div>:warning?<div className="ip-warning"  role="alert">
         Switch to {warning}? Incompatible fields and type-specific answers will be cleared.
-        <div><button type="button" ref={prompt} onClick={resumeType}>Keep {draft.type}</button>
+        <div><button type="button" ref={prompt} data-return-focus onClick={resumeType}>Keep {draft.type}</button>
           <button type="button" onClick={()=>applyType(warning)}>Switch type</button></div>
       </div>:(invalid||problem)&&<p id="issue-error" className="ip-error" role="alert">{invalid||problem} {draft.status==='Done'&&open.length>0&&<button type="button" onClick={()=>visit(open[0])}>Open {open[0].id}</button>}</p>}
       <div className="drawer-actions" inert={!!pending||!!warning}>
@@ -249,7 +254,7 @@ export function IssuePanel({navigationGuard:navigationGuardRef,previous,visit:na
         {editing&&!hint&&<span className="ip-shortcut">Ctrl / ⌘ + Enter</span>}
         {readOnly&&<span>{closedSprint?'View only · Closed sprint':'View only · Editing requires Member or Admin access'}</span>}
         <button type="button" onClick={dismiss}>{editing?'Cancel':'Close issue'}</button>
-        {closedSprint&&canWrite(project.role)&&draft.type!=="Quest"&&draft.status==="Done"&&<button type="button" className="ws-primary" onClick={()=>{if(submitting.current)return;submitting.current=true;if(save({...draft,status:"To Do"}))close();else submitting.current=false}}>Reopen to backlog</button>}
+        {closedSprint&&canWrite(project.role)&&draft.type!=="Quest"&&draft.status==="Done"&&<button type="button" className="ws-primary" onClick={()=>{if(submitting.current)return;submitting.current=true;if(save({...draft,status:"To Do"})){if(!pinned)close()}else submitting.current=false}}>Reopen to backlog</button>}
         {!editing&&!readOnly&&<button type="button" className="ws-primary" onClick={()=>begin()}>Edit issue</button>}
         {editing&&!readOnly&&<button type="submit" disabled={!!warning||!!pending||(needsParent&&!createPair)}
           aria-describedby={invalid||problem?'issue-error':hint?'issue-hint':undefined} className="ws-primary">{isNew?<Plus/>:<Check/>}{createPair?'Create both':isNew?'Create issue':'Save changes'}</button>}

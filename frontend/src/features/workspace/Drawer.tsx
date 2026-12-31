@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronsUpDown, CircleUserRound, Maximize2, Minimize2, Search, X, SquarePen } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronsUpDown, CircleUserRound, Maximize2, Minimize2, Pin, PinOff, Search, X, SquarePen } from 'lucide-react'
 import {IssueGlyph, IssuePriority} from './IssueGlyph'
 import {issueTypes, priorities} from './issueValidation'
 import './drawer.css'
@@ -10,6 +10,9 @@ type DrawerProps = {
   title: string
   close: () => void
   editor?: boolean
+  pinned?: boolean
+  pinAction?: () => void
+  inspectorNavigation?: ReactNode
   beforeDismiss?: (finish:()=>void)=>void
   children: (dismiss: () => void) => ReactNode
 }
@@ -18,11 +21,13 @@ function DrawerContent({children, onDismiss}: {children:DrawerProps['children'];
   return <>{children(onDismiss)}</>
 }
 
-export function Drawer({ title, close, editor, children, beforeDismiss }: DrawerProps) {
+export function Drawer({ title, close, editor, pinned=false, pinAction, inspectorNavigation, children, beforeDismiss }: DrawerProps) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const inspector=useRef<HTMLElement>(null)
   const [wide, expand] = useState(false)
   const Icon = editor ? SquarePen : (title === 'Account' || title === 'Member details') ? CircleUserRound : title === 'Switch project' ? ChevronsUpDown : title === 'Sprint details' ? CalendarDays : Search
   useEffect(() => {
+    if(pinned){(inspector.current?.querySelector<HTMLElement>('[data-return-focus]')??inspector.current?.querySelector<HTMLElement>('[data-inspector-heading]'))?.focus({preventScroll:true});return}
     const el = dialog.current!
     const opener=document.activeElement
     el.showModal()
@@ -32,9 +37,10 @@ export function Drawer({ title, close, editor, children, beforeDismiss }: Drawer
       el.close()
       restoreWorkspaceFocus(opener)
     }
-  }, [])
+  }, [pinned])
   function dismiss(){if(dialog.current?.hasAttribute('data-leaving'))return;if(beforeDismiss)beforeDismiss(finishClose);else finishClose()}
   function finishClose() {
+    if(pinned)return close()
     const el = dialog.current!
     if (el.hasAttribute('data-leaving')) return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('still') || typeof el.animate!=='function') return close()
@@ -43,20 +49,23 @@ export function Drawer({ title, close, editor, children, beforeDismiss }: Drawer
     el.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(20px)',opacity:0}],
       {duration:155,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'}).onfinish = close
   }
-  return <dialog ref={dialog} aria-label={title} className={'drawer'+(editor?' editor':'')+(wide?' wide':'')}
-    onCancel={e=>{e.preventDefault();dismiss()}}
-    onClick={e=>{if(e.target===dialog.current)dismiss()}}>
-    <div className="drawer-frame">
+  const frame=<div className="drawer-frame">
       <div className="drawer-heading">
-        <Icon/><strong>{title}</strong>
-        {editor&&<button type="button" className="expand" aria-pressed={wide} onMouseDown={e=>e.preventDefault()} aria-label={wide?'Restore panel':'Expand panel'} onClick={()=>expand(!wide)}>
+        <Icon/><strong tabIndex={pinned?-1:undefined} data-inspector-heading={pinned?true:undefined}>{title}</strong>
+        {pinAction&&<button type="button" className="inspector-pin" aria-label={pinned?'Unpin inspector':'Pin inspector'} title={pinned?'Return to floating issue panel':'Keep the issue list visible'} aria-pressed={pinned} onClick={pinAction}>{pinned?<PinOff/>:<Pin/>}<span>{pinned?'Unpin':'Pin'}</span></button>}
+        {editor&&!pinned&&<button type="button" className="expand" aria-pressed={wide} onMouseDown={e=>e.preventDefault()} aria-label={wide?'Restore panel':'Expand panel'} onClick={()=>expand(!wide)}>
           {wide?<Minimize2/>:<Maximize2/>}
         </button>}
         <button type="button" aria-label="Close" onClick={dismiss}><X/></button>
       </div>
+      {pinned&&inspectorNavigation}
       <DrawerContent onDismiss={dismiss}>{children}</DrawerContent>
     </div>
-  </dialog>
+  if(pinned)return <section ref={inspector} id="pinned-issue-inspector" aria-label={'Issue inspector: '+title} className="drawer editor pinned-inspector"
+    onKeyDown={e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();e.stopPropagation();dismiss()}}}>{frame}</section>
+  return <dialog ref={dialog} aria-label={title} className={'drawer'+(editor?' editor':'')+(wide?' wide':'')}
+    onCancel={e=>{e.preventDefault();dismiss()}}
+    onClick={e=>{if(e.target===dialog.current)dismiss()}}>{frame}</dialog>
 }
 
 type ChoiceProps = {compact?:boolean; compactText?:string; label:string; value:string; options:string[]; change:(value:string)=>void; disabled?:boolean;display?:(value:string)=>string}

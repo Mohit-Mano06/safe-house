@@ -1,0 +1,37 @@
+/* 6F.4 — optional triage layout. Persistent work uses the grouped material,
+   not the strongest (modal) blur. The existing editor content is shared. */
+.ws .pinned-inspector{
+  --pad:20px;--line:var(--sh-edge);
+  display:flex;flex-direction:column;flex:0 0 clamp(370px,34vw,440px);
+  min-width:0;min-height:0;margin:8px 8px 8px 0;
+  border:1px solid var(--sh-edge-strong);border-radius:var(--sh-radius-panel);
+  background:linear-gradient(155deg,#ffffff08,transparent 45%),var(--sh-panel);
+  box-shadow:inset 0 1px #ffffff0c;overflow:hidden;color:var(--sh-text);
+}
+.ws .pinned-inspector .drawer-frame{width:100%;min-width:0}
+.ws .pinned-inspector .drawer-heading{gap:8px;padding-inline:16px}
+.ws .pinned-inspector .drawer-heading strong{font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:normal}
+.ws .pinned-inspector .drawer-heading strong:focus-visible{outline-offset:1px}
+.ws .inspector-pin{gap:6px;font-size:12px;white-space:nowrap}
+.ws .inspector-pin[aria-pressed=true]{color:var(--sh-focus);border-color:var(--sh-edge-strong)}
+.ws .inspector-context{display:flex;align-items:center;gap:6px;flex:none;padding:8px 16px;border-bottom:1px solid var(--sh-edge);font-size:12px;color:var(--sh-secondary);flex-wrap:wrap}
+.ws .inspector-position{flex:1 1 auto;min-width:0}
+.ws .inspector-context button{border:1px solid var(--sh-edge);padding:5px;min-width:32px;min-height:32px;justify-content:center}
+.ws .inspector-saved{display:flex;gap:4px;align-items:center;color:var(--sh-done)}
+.ws .inspector-saved svg{width:14px}
+.ws .pinned-inspector .drawer-body{padding:16px var(--pad);overflow:auto}
+.ws .pinned-inspector .drawer-actions{padding:12px 16px;flex-wrap:wrap}
+.ws .pinned-inspector .ip-title textarea{width:100%}
+.ws.ws-inspecting .ws-view{min-width:0}
+.ws.ws-inspecting .ws-list button.ws-card{grid-template-columns:minmax(0,1fr);gap:8px}
+.ws.ws-inspecting.ws-dense .ws-list button.ws-card{gap:4px}
+.ws.ws-inspecting .ws-list .ws-card .ws-row{justify-content:space-between}
+.ws.ws-inspecting .ws-list button.ws-card[aria-current=true]{
+  background:#26374b;border-color:var(--sh-focus);box-shadow:inset 3px 0 var(--sh-focus);
+}
+.ws.ws-inspecting .ws-body{padding-inline:clamp(16px,2vw,32px)}
+.ws.ws-inspecting .ws-top kbd{display:none}
+.ws.ws-inspecting .ws-top .ws-find span{display:none}
+@media(prefers-reduced-transparency:reduce){.ws .pinned-inspector{background:var(--sh-panel);box-shadow:none}}
+@media(forced-colors:active){.ws .pinned-inspector{border:1px solid CanvasText}.ws.ws-inspecting .ws-list button.ws-card[aria-current=true]{outline:2px solid Highlight;outline-offset:-2px}}
+@media(pointer:coarse){.ws .inspector-context button,.ws .inspector-pin{min-height:44px;min-width:44px}}
