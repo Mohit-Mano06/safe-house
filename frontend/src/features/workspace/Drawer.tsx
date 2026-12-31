@@ -59,8 +59,8 @@ export function Drawer({ title, close, editor, children, beforeDismiss }: Drawer
   </dialog>
 }
 
-type ChoiceProps = {compact?:boolean; label:string; value:string; options:string[]; change:(value:string)=>void; disabled?:boolean;display?:(value:string)=>string}
-export function Choice({compact,label,value,options,change,disabled,display}:ChoiceProps) {
+type ChoiceProps = {compact?:boolean; compactText?:string; label:string; value:string; options:string[]; change:(value:string)=>void; disabled?:boolean;display?:(value:string)=>string}
+export function Choice({compact,compactText,label,value,options,change,disabled,display}:ChoiceProps) {
   const [open,show] = useState(false)
   const [above,flip] = useState(false)
   const [right,alignRight]=useState(false)
@@ -107,7 +107,7 @@ export function Choice({compact,label,value,options,change,disabled,display}:Cho
       if(navigationKeys.includes(e.key)){e.preventDefault();items[nextOptionIndex(index,items.length,e.key)]?.focus()}
     }}>
     <button type="button" disabled={disabled||!options.length} ref={trigger} className="choice-trigger" aria-haspopup="menu" aria-expanded={open}
-      aria-label={label+', '+valueText(value)} onClick={()=>{if(open)finish();else openMenu()}}> {compact?<span title={label}>&bull;&bull;&bull;</span>:<>{badge(value)}<span className="choice-value">{valueText(value)}</span>{!disabled&&<ChevronDown/>}</>}</button>
+      aria-label={label+', '+valueText(value)} onClick={()=>{if(open)finish();else openMenu()}}> {compact?<span title={label}>{compactText??'•••'}</span>:<>{badge(value)}<span className="choice-value">{valueText(value)}</span>{!disabled&&<ChevronDown/>}</>}</button>
     {open&&<div role="menu" aria-label={label} style={{maxHeight:limits.maxHeight,maxWidth:limits.maxWidth,minWidth:Math.min(166,limits.maxWidth)}} className={'choice-list'+(above?' above':'')+(right?' align-right':'')}>
       {options.map(option=><button key={option} type="button" role="menuitemradio" aria-checked={option===value} tabIndex={-1}
         onClick={()=>{change(option);finish()}}>{badge(option,true)}{!(label==='Issue type'&&issueTypes.includes(option))&&<span className="choice-value">{valueText(option)}</span>}{option===value&&<Check/>}</button>)}

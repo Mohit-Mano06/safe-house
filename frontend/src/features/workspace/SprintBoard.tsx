@@ -13,9 +13,9 @@ import './board.css'
 const statusIcons=[CircleDashed,CircleDot,CheckCircle2]
 type Props={
   project:Project; issues:Issue[]; shown:Issue[]; total:number
-  update:(items:Issue[])=>void; edit:(i:Issue)=>void; create:()=>void
+  update:(items:Issue[])=>void; edit:(i:Issue)=>void; create:()=>void; clearFilters?:()=>void
 }
-export function SprintBoard({project,issues,shown,total,update,edit,create}:Props){
+export function SprintBoard({project,issues,shown,total,update,edit,create,clearFilters}:Props){
   const write=canWrite(project.role)
   const [tab,select]=useState(stages[0])
   const gesture=useRef<ReturnType<typeof startBoardDrag>|null>(null)
@@ -44,7 +44,7 @@ export function SprintBoard({project,issues,shown,total,update,edit,create}:Prop
     <div className="sb-live" role="status">{!notice.error&&notice.text}</div>
     {notice.error&&<div className="sb-alert" role="alert">{notice.text}<button onClick={()=>announce({id:'',text:'',error:false})}>Dismiss</button></div>}
     {!total?<div className="sb-empty"><strong>Your sprint is empty</strong><a href={destination(project,'Backlog')}>Open backlog &rarr;</a></div>
-      :!shown.length?<p role="status">No issues match these filters.</p>:null}
+      :!shown.length?<div className="sb-empty"><p role="status">No issues match these filters.</p>{clearFilters&&<button type="button" onClick={clearFilters}>Clear filters</button>}</div>:null}
     <div className="sb-tabs" role="group" aria-label="Visible column">{stages.map((s,n)=>
       <button key={s} aria-pressed={tab===s} onClick={()=>select(s)}>{s} <span>{lanes[n].length}</span></button>)}</div>
     <div className="sb-grid">{stages.map((s,n)=>{
@@ -80,7 +80,7 @@ export function SprintBoard({project,issues,shown,total,update,edit,create}:Prop
                   {i.owner==='Unassigned'?<UserRound aria-label="Unassigned"/>:i.owner}</span>
               </span>
             </button>
-            {write&&<Choice label={'Move '+i.id+' to'} compact value={s} options={stages} change={value=>move(i,value)}/>}
+            {write&&<Choice label={'Move '+i.id+' to'} compact compactText="Move" value={s} options={stages} change={value=>move(i,value)}/>}
           </article>
         })}
       </section>

@@ -21,8 +21,8 @@
 .ov-progress-line strong { color:#8de7cb; font-size:38px; font-weight:650; line-height:1; letter-spacing:-.055em; font-variant-numeric:tabular-nums; }
 .ws .ov-progress { width:100%; height:8px; display:block; border-radius:10px; }
 .ov-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:22px; }
-.ov-counts > div { background:#0b152680; border:1px solid #c3daff13; border-radius:12px; padding:12px; min-width:0; display:grid; gap:10px; }
-.ov-counts > div > span { display:flex;align-items:center;gap:5px;color:#b5c5d9;font-size:12px; }
+.ov-counts > a { background:#0b152680; border:1px solid #c3daff13; border-radius:12px; padding:12px; min-width:0; display:grid; gap:10px; }
+.ov-counts > a > span { display:flex;align-items:center;gap:5px;color:#b5c5d9;font-size:12px; }
 .ov-counts strong { font-size:24px; font-variant-numeric:tabular-nums; line-height:1; font-weight:600; }
 .ov-counts [data-status="To Do"] svg,.ov-issue-marker[data-status="To Do"] {color:#a7b8cf}
 .ov-counts [data-status="In Progress"] svg,.ov-issue-marker[data-status="In Progress"] {color:#77baff}
@@ -50,5 +50,15 @@
 .ov-navigation a > span { flex:1; }
 .ov-navigation a > svg:last-child {color:#8da8c6;}
 @media(max-width:1120px) { .ov-grid { grid-template-columns:1fr; } .ov-side { grid-template-columns:minmax(0,1fr) minmax(0,.75fr); } }
-@media(max-width:720px) { .ov-side { grid-template-columns:1fr; } .ov-panel {padding:15px;} .ov-counts > div {padding:10px 7px;} .ov-counts > div > span {font-size:11px;flex-wrap:wrap;} .ws .ws-overview-banner {flex-wrap:wrap;} }
+@media(max-width:720px) { .ov-side { grid-template-columns:1fr; } .ov-panel {padding:15px;} .ov-counts > a {padding:10px 7px;} .ov-counts > a > span {font-size:11px;flex-wrap:wrap;} .ws .ws-overview-banner {flex-wrap:wrap;} }
 @media(prefers-reduced-transparency:reduce){.ov-panel {background:#192537;}}
+
+/* 6F.2: one progress measure; linked status counts are actionable, not decorative tiles. */
+.ov-sprint-title{margin-bottom:8px}
+.ov-goal{font-size:14px;color:#ccd9e8;line-height:1.5;margin:0 0 24px;overflow-wrap:anywhere}
+.ov-progress-line strong small{font-size:21px;letter-spacing:-.02em;color:#acbed3;font-weight:550}
+.ws .ov-counts>a{position:relative;display:grid;gap:8px;align-items:start;padding:12px;background:#0b15264a;border:1px solid #c3daff20;border-radius:10px;text-align:left;color:#e9eff9}
+.ws .ov-counts>a:hover{background:#a8caff10;border-color:rgb(var(--rgb)/.4)}
+.ov-count-arrow{position:absolute;right:8px;bottom:10px;color:#9eb5ce}
+.ov-counts strong{padding-right:22px}
+@media(max-width:720px){.ws .ov-counts>a{padding:10px 8px}.ov-count-arrow{right:5px;bottom:8px}}

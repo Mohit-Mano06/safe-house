@@ -17,7 +17,7 @@
 .bl-group progress{width:84px;height:5px;accent-color:#76d6b0;margin-left:auto}
 .bl-heading{position:sticky;top:0;z-index:3;background:#172537f5;border-radius:15px 15px 0 0}
 .ws .bl-heading button{margin-left:auto;font-size:12px}
-.bl-row{display:grid;grid-template-columns:28px minmax(0,1fr) 112px 104px 38px 48px 38px;align-items:center;padding:5px 10px;min-height:52px;border-top:1px solid var(--bl-edge)}
+.bl-row{display:grid;grid-template-columns:28px minmax(0,1fr) 112px 104px 38px 48px 66px;align-items:center;padding:5px 10px;min-height:52px;border-top:1px solid var(--bl-edge)}
 .ws .bl-row button{justify-content:center;min-width:0}
 .ws .bl-row button.bl-title{justify-content:flex-start;gap:9px;text-align:left;background:none}
 .bl-title span,.bl-title small{flex:none;font-size:12px;font-variant-numeric:tabular-nums;color:#a6b9d0}
@@ -51,11 +51,11 @@
   .bl-heading{background:#172537ce;backdrop-filter:blur(15px)}
 }
 @container (max-width:820px){
-  .bl-row{grid-template-columns:26px minmax(0,1fr) 30px 84px 30px 42px 34px}
+  .bl-row{grid-template-columns:26px minmax(0,1fr) 30px 84px 30px 42px 58px}
   .bl-status span,.bl-title small{display:none}
 }
 @container (max-width:570px){
-  .bl-row{grid-template-columns:22px minmax(0,1fr) 28px 36px 32px;padding-inline:5px}
+  .bl-row{grid-template-columns:22px minmax(0,1fr) 28px 36px 54px;padding-inline:5px}
   .bl-row .bl-priority,.bl-pts,.bl-group progress,.bl-group summary small:last-child{display:none}
   .ws .bl-row button.bl-title{display:grid;grid-template-columns:18px 1fr;gap:4px;padding:7px}
   .bl-title strong{grid-column:1/-1;white-space:normal;overflow-wrap:anywhere}
@@ -64,3 +64,10 @@
   .ws .bl-tools .choice-list{min-width:130px}
   .bl-tools .choice:nth-child(even) .choice-list{left:auto;right:0}
 }
+
+.ws .bl-row .bl-move{font-size:11px;padding:5px 2px;gap:4px;color:#b5c9df}
+.ws .bl-row .bl-move svg{width:14px;height:14px}
+.bl-rank-hint{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0;border-block-start:1px solid var(--bl-edge);font-size:12px}
+.ws .bl-rank-hint button{color:var(--accent);padding:4px 8px}
+@container(max-width:570px){.ws .bl-row .bl-move svg{display:none}}
+@media(pointer:coarse){.ws .bl-row .bl-move{min-height:44px}}

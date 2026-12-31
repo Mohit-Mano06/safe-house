@@ -32,9 +32,9 @@ export function ProjectMembers({project,issues,open}:MembersProps) {
     <section className="pa-surface pa-directory" aria-labelledby="pa-directory-title">
       <div className="pa-section-head"><div><h2 id="pa-directory-title"><UsersRound/> Team directory</h2><p>{directory===null?'Member data is unavailable.': 'Demo assignment directory; individual member roles are not provided.'}</p></div><div className="pa-current"><small>Your project role</small><RoleBadge role={project.role}/></div></div>
       {directory!==null&&<><div className="pa-toolbar"><label className="pa-search"><Search/><input aria-label="Search members" placeholder="Search members" value={query} onChange={e=>setQuery(e.target.value)} maxLength={150}/>{query&&<button type="button" aria-label="Clear member search" onClick={()=>setQuery('')}><X/></button>}</label><span role="status">{shown.length} of {directory.length} demo entries</span></div>
-        {!!shown.length&&<div className="pa-table-head" aria-hidden="true"><span>Member label</span><span>Role</span><span>Open issues</span><span/></div>}
-        <div className="pa-member-list">{shown.map(entry=><button className="pa-member-row" type="button" key={entry.label} data-member-label={entry.label} onClick={()=>open(entry.label)} aria-label={'Inspect demo member '+entry.label+', role not provided, '+entry.open.length+' open issues'}>
-          <span className="pa-person"><MemberAvatar label={entry.label}/><strong>{entry.label}</strong></span><RoleBadge role={null}/><span className="pa-open-count">{entry.open.length}<small> open</small></span><ChevronRight/>
+        {!!shown.length&&<div className="pa-table-head" aria-hidden="true"><span>Member label</span><span>Open issues</span><span/></div>}
+        <div className="pa-member-list">{shown.map(entry=><button className="pa-member-row" type="button" key={entry.label} data-member-label={entry.label} onClick={()=>open(entry.label)} aria-label={'Inspect demo member '+entry.label+', '+entry.open.length+' open issues'}>
+          <span className="pa-person"><MemberAvatar label={entry.label}/><strong>{entry.label}</strong></span><span className="pa-open-count">{entry.open.length}<small> open</small></span><ChevronRight/>
         </button>)}</div>
         {!shown.length&&<div className="pa-empty"><Users/><strong>{directory.length?'No matching members':'No demo members'}</strong><p>{directory.length?'Try a different member label.':'This demo project has no member entries.'}</p></div>}
       </>}

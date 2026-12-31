@@ -21,9 +21,9 @@
 .sm-progress-heading small{font-size:14px;font-weight:500;color:#aebed3;letter-spacing:0}
 .sm-track{display:flex;gap:3px;height:9px;background:#0b1421;border-radius:20px;overflow:hidden;margin:10px 0}
 .sm-track span{min-width:1px;border-radius:5px}
-.sm [data-status="To Do"],.sm-detail [data-status="To Do"]{background:#8194ad}
-.sm [data-status="In Progress"],.sm-detail [data-status="In Progress"]{background:#79b5f5}
-.sm [data-status="Done"],.sm-detail [data-status="Done"]{background:#75dfbd}
+.sm-track [data-status="To Do"],.sm-legend [data-status="To Do"]{background:#8194ad}
+.sm-track [data-status="In Progress"],.sm-legend [data-status="In Progress"]{background:#79b5f5}
+.sm-track [data-status="Done"],.sm-legend [data-status="Done"]{background:#75dfbd}
 .sm-legend{flex-wrap:wrap;gap:15px;color:#adbed2;font-size:12px}
 .sm-legend span{display:flex;align-items:center;gap:6px}.sm-legend b{color:#e1ebf8;font-weight:550}
 .sm-actions{margin-top:25px;flex-wrap:wrap}.sm-actions>.sm-muted{margin-left:auto}

@@ -3,7 +3,7 @@ import {ArrowDownUp,CheckCircle2,ChevronRight,CircleDashed,CircleDot,GripVertica
 import {IssueGlyph} from './IssueGlyph'
 import {canWrite,type Issue,type Project} from '@/services/workspace/types'
 import {IssueFilterBar} from './IssueFilterBar'
-import {changedFilters} from './filterRules'
+import {changedFilters,defaultFilters} from './filterRules'
 import {Choice,Drawer} from './Drawer'
 import {filterRows,orderKey,reorder,scheduleKey,scopeChange,sprintOptions} from './backlogRules'
 import {ViewControls} from './ViewControls'
@@ -84,7 +84,7 @@ export function Backlog({project:p,issues,update,edit,create,preferences,changeV
       <div className="bl-priority" data-level={i.priority}><Choice label={i.id+' priority'} value={i.priority} options={['High','Medium','Low']} disabled={!write} change={priority=>change(i,{priority})}/></div>
       <span className="bl-pts" title={i.carriedDone&&i.status==="Done"?"Previously completed; not counted as new effort":"Story points"}>{i.storyPoints??'–'}</span>
       <div className="bl-owner"><Choice label={i.id+' assignee'} value={i.owner==='Unassigned'?'—':i.owner} options={['—',...p.team]} disabled={!write} change={owner=>change(i,{owner:owner==='—'?'Unassigned':owner})}/></div>
-      {write?<button title="Move issue" aria-label={'Move '+i.id} onClick={()=>show(actionForRow())}><ArrowDownUp/></button>:<span/>}
+      {write?<button className="bl-move" title="Move issue" aria-label={'Move '+i.id} onClick={()=>show(actionForRow())}><ArrowDownUp/><span>Move</span></button>:<span/>}
     </article>
   }
   const moving=action?.issue
@@ -110,8 +110,9 @@ export function Backlog({project:p,issues,update,edit,create,preferences,changeV
         {f.type==='All types'&&<button aria-pressed={f.chapters} onClick={()=>changeView({...preferences,filters:{...preferences.filters,chapters:!f.chapters}})}>{f.chapters?'Hide':'Show'} chapters</button>}
         {!write&&<small>View only</small>}
       </div>
+      {write&&!manual&&<p className="bl-note bl-rank-hint">Switch to Manual to reorder <button type="button" onClick={()=>changeView({...preferences,sort:'Manual'})}>Use manual order</button></p>}
       {shown.map(row)}
-      {!shown.length&&<div className="bl-blank">{!pool.length?'No unscheduled issues yet.':active?'No issues match these filters.':'No open work. Check Done or show chapters.'}</div>}
+      {!shown.length&&<div className="bl-blank">{!pool.length?'No unscheduled issues yet.':active?'No issues match these filters.':'No open work. Check Done or show chapters.'}{active&&<button type="button" onClick={()=>changeView({...preferences,filters:defaultFilters('Backlog')})}>Clear filters</button>}</div>}
       {write&&<div className="bl-tail" data-lane="before:"><button onClick={create}><Plus/>Create issue</button></div>}
     </section>
     {moving&&action&&<Drawer title={'Move '+moving.id} close={()=>show(null)}>{()=> <div className="drawer-body bl-actions">
@@ -121,7 +122,7 @@ export function Backlog({project:p,issues,update,edit,create,preferences,changeV
         :moving.type==='Chapter'?<p>Chapters stay in the backlog.</p>
         :moving.status==='Done'?<p>Only open work can be scheduled.</p>
         :<>
-          {!!family.length&&<p>Moves together with {family.map(i=>i.id+' ('+i.status+')').join(', ')}.</p>}
+          {!!family.length&&<p>{family.length} {family.length===1?'Quest follows':'Quests follow'} this Challenge: {family.map(i=>i.id+' ('+i.status+')').join(', ')}.</p>}
           {action.target!==undefined?<button className="ws-primary" onClick={()=>transfer(action,action.target!)}>Confirm move to {sprints.find(s=>s.id===action.target)?.name??'Backlog'}</button>
           :<>
             <div className="drawer-caption">Schedule</div>

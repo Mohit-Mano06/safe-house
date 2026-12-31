@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tan
 import { demoQuery } from '@/services/workspace/queries'
 import { workspaceMessage, WorkspaceError } from '@/services/workspace/types'
 import './load.css'
-import { useEffect, useMemo } from 'react'
+import { useEffect } from 'react'
 import { rememberSearch, type SearchRef } from '../workspace/searchRules'
 import { Workspace } from '../workspace/Workspace'
 import { destination, readLocation } from '../workspace/model.mjs'
@@ -85,7 +85,8 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
       recents.current=rememberSearch(recents.current,{kind:'project',project:opened})
     }
   }, [ready, opened, user.uid])
-  const history = useMemo(() => opened ? [] : recentKeys(user.uid), [user.uid, opened])
+  // Freeze picker order during this session so returning preserves its scroll and focus.
+  const [history,setHistory] = useState(()=>recentKeys(user.uid))
   const items: Project[] = listProjects(projects, term, sort, history)
   const account = user.displayName?.trim() || user.email || 'SafeHouse user'
   const initials = user.displayName?.trim()
@@ -94,12 +95,25 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
   const picker = useRef<HTMLDivElement>(null),
     header = useRef<HTMLDivElement>(null),
     query = useRef<HTMLInputElement>(null)
+  const pickerVisited=useRef(false)
+  const pickerReturn=useRef<{key:string;scroll:number}|null>(null)
   useLayoutEffect(() => {
     animate(header.current, [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], 850)
   }, [])
   useLayoutEffect(() => {
     if (!ready || readLocation(projects, hash)) return
     const root = picker.current!
+    if (pickerVisited.current) {
+      const last=pickerReturn.current
+      if(last){
+        root.scrollTop=last.scroll
+        const card=Array.from(root.querySelectorAll<HTMLElement>('[data-project-key]')).find(el=>el.dataset.projectKey===last.key)
+        ;(card??root.querySelector<HTMLElement>('h1'))?.focus({preventScroll:true})
+        pickerReturn.current=null
+      }
+      return
+    }
+    pickerVisited.current=true
     root.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
     animate(root, [{ opacity: 0 }, { opacity: 1 }], 420)
     root.querySelectorAll('.project-top,.project-card').forEach((el, i) =>
@@ -137,7 +151,9 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
     setProjects([p, ...projects])
     setTerm('')
     setSort('recent')
+    setHistory(previous=>[p.key,...previous.filter(key=>key!==p.key)])
     setSelected(null)
+    pickerReturn.current={key:p.key,scroll:0}
     location.hash = destination(p, 'Overview')
   }
   if (ready && route) return (
@@ -195,6 +211,7 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
                       aria-pressed={sort === key}
                       onClick={() => {
                         setSort(key)
+                        if(key==='recent')setHistory(recentKeys(user.uid))
                         setMenu('')
                         document.getElementById('sortProjects')?.focus()
                       }}
@@ -214,7 +231,10 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
           </div>
           <div id="projectGrid" aria-labelledby="projectTitle">
             {items.map((p) => (
-              <ProjectCard key={p.key} project={p} open={() => { location.hash = destination(p, 'Overview') }} />
+              <ProjectCard key={p.key} project={p} open={() => {
+                pickerReturn.current={key:p.key,scroll:picker.current?.scrollTop??0}
+                location.hash = destination(p, 'Overview')
+              }} />
             ))}
           </div>
           {!items.length && (

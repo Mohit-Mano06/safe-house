@@ -4,10 +4,23 @@ export const pages = ['My work','Overview','Board','Backlog','Issues','Sprints',
 export function destination(project, page = project.sprint ? 'Board' : 'Backlog') {
   return '#/' + project.key + '/' + page.toLowerCase().replace(' ','-')
 }
+const sprintScopes = ['sprint-todo','sprint-in-progress','sprint-done']
+export function scopedDestination(project, scope) {
+  return destination(project, scope === 'project-open' ? 'My work' : 'Issues') + '?scope=' + scope
+}
+export function scopeStatus(scope) {
+  return stages[sprintScopes.indexOf(scope)] ?? null
+}
 export function readLocation(projects, hash) {
-  const project = projects.find(p => hasProjectAccess(p) && hash.startsWith('#/' + p.key + '/'))
-  const page = project && pages.find(name => destination(project,name) === hash)
-  return page ? { project, page } : null
+  const [path, query, ...extra] = hash.split('?')
+  const project = projects.find(p => hasProjectAccess(p) && path.startsWith('#/' + p.key + '/'))
+  const page = project && pages.find(name => destination(project,name) === path)
+  if (!page || extra.length) return null
+  if (query === undefined) return { project, page }
+  const scope = query.startsWith('scope=') ? query.slice(6) : ''
+  if (page === 'My work' && scope === 'project-open') return { project, page, scope }
+  if (page === 'Issues' && sprintScopes.includes(scope) && activeId(project)) return { project, page, scope }
+  return null
 }
 const titles = {
   SH: ['Design issue detail panel','Add filters to backlog','Define project roles','Build workspace sidebar','Connect project list API','Map sprint transitions','Enable Google sign-in','Create project picker','Polish landing page','Explore keyboard shortcuts','Plan the next release'],

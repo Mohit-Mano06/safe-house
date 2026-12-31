@@ -21,7 +21,7 @@ export function SprintStart({preview,close,start}:{preview:StartPreview;close:()
         <div className="sl-statuses">{stages.map((stage,i)=><div key={stage}><span><i data-status={stage}/>{stage}</span><strong>{s.counts?.[i]??'—'}</strong></div>)}</div>
       </section>
       {!s.issues.length&&<p className="sl-note">This sprint is empty. You can schedule work from the backlog after starting.</p>}
-      <p className="sl-note">Starting now makes this the active sprint and opens its work on the Board. Planned dates and assignments stay unchanged.</p>
+      <p className="sl-note">{s.issues.length} scheduled {s.issues.length===1?'issue':'issues'} → Active Board. Planned dates and assignments stay unchanged.</p>
       {problem&&<p role="alert" className="se-error">{problem}</p>}
     </div>
     <div className="drawer-actions"><button type="button" data-return-focus onClick={dismiss}>Cancel</button><button type="button" className="ws-primary" disabled={!!problem} onClick={()=>{

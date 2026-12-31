@@ -23,6 +23,7 @@ export function SprintComplete({preview,close,complete}:{preview:CompletionPrevi
           <input type="radio" name="carryover" checked={target===d.id} onChange={()=>setTarget(d.id)}/><Layers/><span>{d.name}<small>{d.id===null?'Append to the backlog':'Keep scheduled in this planned sprint'}</small></span>
         </label>)}
       </section>:<p className="sl-note">No unfinished issues need to move.</p>}
+      {target!==undefined&&unfinished>0&&<p className="sl-note sl-consequence">{unfinished} unfinished {unfinished===1?'issue':'issues'} → {target===null?'Backlog':destinations.find(d=>d.id===target)?.name??'Selected sprint'}{carriedDone>0?' · '+carriedDone+' completed '+(carriedDone===1?'Quest travels':'Quests travel')+' with the parent':''}.</p>}
       <p className="sl-note">Closing captures an immutable sprint history and clears the active Board. You can then start another planned sprint.</p>
       {problem&&<p className="se-error" role="alert">{problem}</p>}
     </div>

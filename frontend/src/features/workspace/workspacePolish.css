@@ -100,3 +100,25 @@
   .ws :is(.ws-card,.sb-ticket,.pa-surface,.sm-active,.sm-planned,.sm-history,.bl-group){border:1px solid CanvasText}
   .ws [aria-current=page],.ws [aria-pressed=true],.ws [aria-selected=true]{outline:2px solid Highlight;outline-offset:-2px}
 }
+
+/* 6F.2: utility headers and dense list rows stay quieter than the project overview. */
+.ws .ws-compact-banner{padding:20px 0 16px;margin-bottom:16px}
+.ws .ws-compact-banner h1{font-size:clamp(22px,1.9vw,28px);font-weight:600;margin-bottom:4px}
+.ws .ws-compact-banner .sb-goal{margin-top:6px}
+.ws .ws-compact-banner .ws-sub{gap:8px}
+.ws .ws-find kbd{margin-left:8px}
+.ws .ws-project-key{font-size:11px;padding:2px 6px;border-radius:5px;background:#c7dfff0c;color:#b7cbe4;white-space:nowrap}
+.ws .ws-list button.ws-card{grid-template-columns:minmax(0,188px) minmax(0,1fr) minmax(0,200px);transition:background-color .15s,border-color .15s;box-shadow:inset 0 1px #ffffff0b}
+.ws .ws-list button.ws-card:is(:hover,:focus-visible){transform:none;border-color:rgb(var(--rgb)/.42);box-shadow:inset 2px 0 var(--accent)}
+.ws .ws-list button.ws-card::before{display:none}
+.ws .ws-list .ws-card strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ws .ws-list .ws-card .ws-row{gap:8px;justify-content:flex-end}
+.ws .ws-linked-view{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:12px;border:1px solid #c7dfff25;border-radius:8px;background:#9cc9ff09;color:#b9cbe0;font-size:12px}
+.ws .ws-linked-view a{color:var(--accent);padding:4px 6px}
+.ws .result[aria-current=true]{border-color:rgb(var(--rgb)/.40);background:rgb(var(--rgb)/.08)}
+.ws .sl-consequence{color:#d4e9fa;border-left:2px solid var(--accent);padding:8px 12px;margin-block:8px}
+@container(max-width:640px){.ws .ws-list button.ws-card{grid-template-columns:minmax(0,1fr)}.ws .ws-list .ws-card .ws-row{justify-content:space-between}}
+@media(max-width:850px){.ws .ws-find span{display:none}}
+@media(max-width:460px){.ws .ws-compact-banner{padding:16px 0 12px}}
+
+.ws .sb-key{margin-right:54px}

@@ -93,7 +93,7 @@ test('board markup has accessible lanes, role-specific actions, points and empty
     const boardFilters=filters('Board',{...defaultFilters('Board'),priority:'High',search:'query'})
     assert.match(boardFilters,/Remove Priority filter/)
     assert.match(boardFilters,/Remove Search filter/)
-    assert.match(boardFilters,/Clear all/)
+    assert.match(boardFilters,/Clear filters/)
     assert.match(boardFilters,/Assigned to me/)
     assert.doesNotMatch(boardFilters,/aria-label="Status,/)
     assert.match(filters('My work'),/aria-label="Project, All projects"/)

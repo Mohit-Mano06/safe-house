@@ -1,6 +1,6 @@
 import {canWrite,hasProjectAccess} from '@/services/workspace/types'
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
-import {ArrowLeft,CalendarDays,Check,LogOut,Menu,PanelLeft,Plus,Search,X,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
+import {ArrowLeft,CalendarDays,Check,LogOut,Menu,PanelLeft,Plus,Search,X,ChevronsUpDown} from 'lucide-react'
 import {IssueGlyph, IssuePriority} from './IssueGlyph'
 import type {Issue,Project,WorkspaceData} from '@/services/workspace/types'
 import logo from '@/assets/logo.svg?inline'
@@ -10,7 +10,7 @@ import {boardIssues,destination,pages} from './model.mjs'
 import './workspace.css'
 import {IssueFilterBar} from './IssueFilterBar'
 import {issueScope,issueMatcher,type FilterView} from './filterRules'
-import {browserStorage,defaultView,loadView,normalizeView,preferenceKey,resetView,saveView,sortIssues,type ViewPreferences} from './viewPreferences'
+import {browserStorage,defaultView,loadView,normalizeView,preferenceKey,resetView,saveView,scopedView,sortIssues,type ViewPreferences} from './viewPreferences'
 import {ViewControls} from './ViewControls'
 import {SearchPalette} from './SearchPalette'
 import {refKey,type SearchRef} from './searchRules'
@@ -28,18 +28,11 @@ type Props = {
   rememberSearch:(ref:SearchRef)=>void; readSearchHistory:()=>SearchRef[];
   backlogFocusRef?: {current:{project:string;sprint:string}|null};
   navigationGuard: {current:((run:()=>void)=>void)|null};
-  project:Project; projects:Project[]; page:string; issues:Issue[]; update:(items:Issue[])=>void; updateProjects?:(projects:Project[])=>void;updateWorkspace?:(data:WorkspaceData)=>void
+  project:Project; projects:Project[]; page:string; scope?:string; issues:Issue[]; update:(items:Issue[])=>void; updateProjects?:(projects:Project[])=>void;updateWorkspace?:(data:WorkspaceData)=>void
   uid:string; account:string; initials:string; signOut:()=>void; signingOut:boolean; error:string
 }
 import {NavGlyph} from './NavGlyph'
 
-function trackLight(event: React.PointerEvent<HTMLButtonElement>) {
-  if (event.pointerType !== 'mouse' || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return
-  const card = event.currentTarget
-  const bounds = card.getBoundingClientRect()
-  card.style.setProperty('--light-x', (event.clientX - bounds.left) + 'px')
-  card.style.setProperty('--light-y', (event.clientY - bounds.top) + 'px')
-}
 import {Backlog} from './Backlog'
 import {SprintBoard} from './SprintBoard'
 import {newIssue} from './creation'
@@ -53,7 +46,7 @@ import {ProjectMembers,MemberDetails,ProjectSettings} from './ProjectAccess'
 import {memberDirectory,isDemoProject,readSidebarPreference,saveSidebarPreference,roleLabel} from './memberRules'
 import {isEditableTarget,wrappedFocusIndex} from './interactionRules'
 import './workspacePolish.css'
-export function Workspace({rememberSearch,readSearchHistory,navigationGuard,backlogFocusRef,project:p,projects,page,issues,update,updateProjects,updateWorkspace,uid,account,initials,signOut,signingOut,error}:Props){
+export function Workspace({rememberSearch,readSearchHistory,navigationGuard,backlogFocusRef,project:p,projects,page,scope:linkedScope,issues,update,updateProjects,updateWorkspace,uid,account,initials,signOut,signingOut,error}:Props){
   const [small,collapse]=useState(()=>readSidebarPreference(browserStorage('localStorage')))
   const [memberLabel,setMemberLabel]=useState<string|null>(null)
   const [memberReturnIssue,setMemberReturnIssue]=useState<string|null>(null)
@@ -94,17 +87,20 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
   const scope=useMemo(()=>list?issueScope(view,p,projects,issues,initials):[],[list,view,p,projects,issues,initials])
   const ctx={view,project:p,projects,issues:scope,assignee:initials}
   const key=preferenceKey(uid,p.id,view)
-  const [savedView,setSavedView]=useState(()=>list?loadView(key,ctx,browserStorage('localStorage'),browserStorage('sessionStorage')):defaultView(view))
+  const [savedView,setSavedView]=useState(()=>{
+    const saved=list?loadView(key,ctx,browserStorage('localStorage'),browserStorage('sessionStorage')):defaultView(view)
+    return linkedScope?scopedView(saved,ctx,linkedScope):saved
+  })
   const preferences=useMemo(()=>normalizeView(savedView,{view,project:p,projects,issues:scope,assignee:initials}),[savedView,view,p,projects,scope,initials])
   const {filters,compact}=preferences
   function changeView(next:ViewPreferences){
     const value=normalizeView(next,ctx)
     setSavedView(value)
-    saveView(key,value,browserStorage('localStorage'),browserStorage('sessionStorage'))
+    if(!linkedScope)saveView(key,value,browserStorage('localStorage'),browserStorage('sessionStorage'))
   }
   function restoreView(){
     setSavedView(defaultView(view))
-    resetView(key,browserStorage('localStorage'),browserStorage('sessionStorage'))
+    if(!linkedScope)resetView(key,browserStorage('localStorage'),browserStorage('sessionStorage'))
   }
   const [problem,report]=useState('')
   const heading=useRef<HTMLHeadingElement>(null)
@@ -172,11 +168,10 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
   function create(){edit(newIssue(p,issues,page))}
   function card(i:Issue){
     return <button className="ws-card" key={refKey({kind:'issue',project:i.project,id:i.id})} onClick={()=>edit(i)}
-      onPointerMove={trackLight} data-priority={i.priority}>
-      <span className="ws-meta"><span className={'ws-kind ws-'+i.type}><IssueGlyph type={i.type}/>{i.type}</span><span className="ws-key">{i.id}</span>
-      <IssuePriority value={i.priority}/></span>
+      data-priority={i.priority}>
+      <span className="ws-meta"><span className={'ws-kind ws-'+i.type}><IssueGlyph type={i.type}/>{i.type}</span><span className="ws-key">{i.id}</span>{mine&&<span className="ws-project-key" title={projects.find(pr=>pr.key===i.project)?.name}>{i.project}</span>}</span>
       <strong>{i.title}</strong>
-      <span className="ws-row"><span className="ws-priority">{board?i.priority+' priority':i.status}</span><ArrowUpRight className="ws-open-card"/><Avatar name={i.owner}/></span>
+      <span className="ws-row"><IssuePriority value={i.priority}/><span className="ws-priority">{i.status}</span><Avatar name={i.owner}/></span>
     </button>
   }
   return <div className={'ws'+(small?' ws-small':'')+(mobile?' ws-open':'')+(compact?' ws-dense':'')} style={tint(p.i)}>
@@ -199,29 +194,30 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
       <div className="ws-top">
         <button className="ws-menu" ref={menuRef} aria-label="Open navigation" aria-expanded={mobile} aria-controls="workspace-navigation" onClick={toggle}><Menu/></button>
         <button className="ws-name" onClick={()=>setPanel('Switch project')}>{p.name}</button><span aria-hidden="true">/</span><span className="ws-crumb">{page}</span>
-        <button className="ws-find" aria-label="Global search" onClick={()=>openSearch()}><Search/><span>Search</span><kbd>Ctrl K</kbd></button>
+        <button className="ws-find" aria-label="Search all projects" onClick={()=>openSearch()}><Search/><span>Search all projects</span><kbd>Ctrl K</kbd></button>
         <button aria-label="Account menu" onClick={()=>setPanel('Account')}><Avatar name={initials}/></button>
       </div>
       <div className="ws-body">
-        <div className={'ws-banner'+(page==='Overview'?' ws-overview-banner':'')}>
-          <Weave i={p.i}/>
+        <div className={'ws-banner'+(page==='Overview'?' ws-overview-banner':' ws-compact-banner')}>
+          {page==='Overview'&&<Weave i={p.i}/>}
           <div><h1 tabIndex={-1} ref={heading}>{page==='Overview'?p.name:board&&p.sprint?p.sprint:page}
             {board&&p.sprint&&<em>Active</em>}</h1>
-            <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {activeSprint?sprintDate(activeSprint):'Dates not set'}<progress aria-label="Sprint progress" value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+roleLabel(p.role)}</div>
+            <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {activeSprint?sprintDate(activeSprint):'Dates not set'}<progress aria-label="Sprint progress" value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?(filters.project==='All projects'?'Across accessible projects':'Assigned to you in '+(projects.find(pr=>pr.key===filters.project)?.name??filters.project)):roleLabel(p.role)}</div>
             {board&&p.sprintGoal&&<p className="sb-goal">{p.sprintGoal}</p>}
             {!mine&&!write&&<span className="sb-goal">View only · Editing requires Member or Admin access</span>}
             {page==='Overview'&&p.description&&<p className="ws-overview-description">{p.description}</p>}
           </div>
           {(list||page==='Overview')&&(!board||p.sprint)&&write&&!mine&&<button className="ws-primary" onClick={create}><Plus/>Create issue</button>}
         </div>
+        {linkedScope&&<div className="ws-linked-view"><span>Temporary view · Changes here won't replace your saved view.</span><a href={destination(p,page)}>Return to saved view <ArrowLeft/></a></div>}
         {page==='Backlog'&&<Backlog focusTargetRef={backlogFocusRef} project={p} issues={issues} update={update} edit={edit} create={create} preferences={preferences} changeView={changeView} resetView={restoreView}/>}
         {list&&page!=='Backlog'&&(!board||p.sprint)&&<>
           <IssueFilterBar view={page as FilterView} project={p} projects={projects} issues={scope} assignee={initials}
             value={filters} change={next=>changeView({...preferences,filters:next})} matched={shown.length} total={scope.length}
             extras={<ViewControls view={view} value={preferences} change={changeView} reset={restoreView}/>}/>
-          {!board&&<div className="ws-list">{shown.map(card)}{!shown.length&&<p className="if-empty">{scope.length?'No issues match these filters.':'No issues to show.'}</p>}</div>}
+          {!board&&<div className="ws-list">{shown.map(card)}{!shown.length&&<div className="if-empty"><p role="status">{scope.length?'No issues match these filters.':'No issues to show.'}</p>{scope.length>0&&<button type="button" onClick={()=>changeView({...preferences,filters:defaultView(view).filters})}>Clear filters</button>}</div>}</div>}
         </>}
-        {board&&<SprintBoard project={p} issues={issues} shown={shown} total={sprint.length} update={update} edit={edit} create={create}/>}
+        {board&&<SprintBoard project={p} issues={issues} shown={shown} total={sprint.length} update={update} edit={edit} create={create} clearFilters={()=>changeView({...preferences,filters:defaultView(view).filters})}/>}
         {page==='Overview'&&<Overview project={p} issues={issues} assignee={initials} openIssue={edit}/>}
         {page==='Sprints'&&<SprintManagement project={p} issues={issues} open={id=>{setReturnAction("edit");setSprintNotice("");setReturnIssue(null);setSprintDetail(id)}} create={updateProjects?()=>{if(canManageSprints(p)){setSprintNotice("");setSprintEdit({kind:"create",id:crypto.randomUUID()})}}:undefined}/>}
         {page==='Members'&&<ProjectMembers project={p} issues={issues} open={label=>{setMemberReturnIssue(null);setMemberLabel(label)}}/>}
@@ -251,10 +247,10 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
         {error&&<span role="alert">{error}</span>}
       </div>:<>
         <div className="drawer-body">
-          <div className="drawer-search"><Search/><input autoFocus placeholder='Find a project' aria-label="Find" value={global} onChange={e=>searchGlobal(e.target.value)}/></div>
+          <div className="drawer-search"><Search/><input autoFocus placeholder='Find a project' aria-label="Find a project" value={global} onChange={e=>searchGlobal(e.target.value)}/></div>
           {matches.length>0&&<div className="drawer-caption">Projects</div>}
-          {matches.map(pr=><a className="result" key={pr.key} href={destination(pr,'Overview')} style={tint(pr.i)} onClick={()=>{showNav(false);closePanel()}}>
-            <b>{pr.key}</b><span>{pr.name}<small>{pr.sprint||'No active sprint'} · {pr.role}</small></span>{p.key===pr.key?<Check/>:<ResultArrow/>}
+          {matches.map(pr=><a className="result" key={pr.key} href={destination(pr,'Overview')} aria-current={p.key===pr.key?'true':undefined} style={tint(pr.i)} onClick={()=>{showNav(false);closePanel()}}>
+            <b>{pr.key}</b><span>{pr.name}<small>{p.key===pr.key?'Current project · ':''}{pr.sprint||'No active sprint'} · {pr.role}</small></span>{p.key===pr.key?<Check/>:<ResultArrow/>}
           </a>)}
           {!matches.length&&<p role="status">No matches. Try a different name or key.</p>}
         </div>

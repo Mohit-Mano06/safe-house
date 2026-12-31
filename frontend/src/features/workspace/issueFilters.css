@@ -31,3 +31,23 @@
 .ws .if-controls .choice-trigger:focus-visible,.ws .if-reset:focus-visible,.ws .if-clear:focus-visible,.ws .if-chip:focus-visible,.ws .ws-density:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ws .if-search:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 @media(pointer:coarse){.ws-dense .bl-row{min-height:48px}}
+
+/* Native disclosures keep the toolbar small, with keyboard-accessible nested choices. */
+.ws .if-disclosure{position:relative;min-width:0}
+.ws .if-disclosure>summary{display:flex;align-items:center;gap:8px;min-height:34px;padding:6px 10px;border:1px solid #c3daff1a;border-radius:8px;background:#b6d6ff08;cursor:pointer;list-style:none;white-space:nowrap;color:#c6d5e6;font-size:13px}
+.ws .if-disclosure>summary::-webkit-details-marker{display:none}
+.ws .if-disclosure[open]>summary,.ws .if-disclosure>summary:hover{background:#b6d6ff16;color:#fff}
+.ws .if-disclosure>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ws .if-disclosure>summary>svg:last-child{width:14px;height:14px}
+.ws .if-disclosure[open]>summary>svg:last-child{transform:rotate(180deg)}
+.if-badge{border-radius:6px;padding:0 5px;background:rgb(var(--rgb)/.2);color:#e5f1ff;font-variant-numeric:tabular-nums}
+.ws .if-popover{position:absolute;top:calc(100% + 6px);left:0;z-index:12;display:grid;gap:8px;padding:12px;width:min(224px,calc(100vw - 44px));border:1px solid #c7dfff2b;border-radius:12px;background:#182637;box-shadow:0 12px 32px #050a125c}
+.ws .if-view .if-popover{left:auto;right:0}
+.ws .if-popover .choice-trigger,.ws .if-popover .ws-density,.ws .if-popover .if-reset{width:100%;justify-content:space-between}
+.if-menu-label{font-size:11px;color:#aebed3}
+.ws .if-popover .choice{width:100%}
+.ws .if-empty,.ws .sb-empty,.ws .bl-blank{text-align:center}
+.ws .if-empty button,.ws .sb-empty button,.ws .bl-blank button{margin:8px auto 0;color:var(--accent);border:1px solid #c7dfff20}
+@media(max-width:700px){.ws .if-popover{left:auto;right:0}}
+@media(max-width:460px){.ws .if-disclosure{position:static}.ws .if-controls{position:relative}.ws .if-popover{left:0;right:0;top:100%;width:auto}}
+@media(pointer:coarse){.ws .if-disclosure>summary{min-height:44px}}

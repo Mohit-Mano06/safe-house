@@ -7,6 +7,7 @@ export function ProjectCard({ project: p, open }: { project: Project; open: () =
     <button
       type="button"
       className="project-card"
+      data-project-key={p.key}
       style={tint(p.i)}
       onClick={open}
       title={p.name}

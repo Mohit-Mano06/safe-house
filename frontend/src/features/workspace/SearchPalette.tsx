@@ -44,13 +44,13 @@ export function SearchPalette({projects,issues,current,history,close,select}:Pro
       <ChevronRight className="sp-arrow" aria-hidden="true"/>
     </div>
   }
-  return <dialog ref={dialog} className="sp-palette" aria-label="Find anything"
+  return <dialog ref={dialog} className="sp-palette" aria-label="Search all projects"
     onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===dialog.current)close()}}>
     <div className="sp-inner">
       <div className="sp-input"><Search aria-hidden="true"/><input ref={input} role="combobox"
         aria-label="Search projects and issues" aria-autocomplete="list" aria-expanded={true} aria-controls={id}
         aria-activedescendant={index>=0?id+'-'+index:undefined}
-        placeholder="Find a project or issue..." maxLength={300} value={query} onChange={e=>update(e.target.value)}
+        placeholder="Search all projects" maxLength={300} value={query} onChange={e=>update(e.target.value)}
         onKeyDown={e=>{
           if(e.nativeEvent.isComposing)return
           if(searchNavigationKey(e.key)){
