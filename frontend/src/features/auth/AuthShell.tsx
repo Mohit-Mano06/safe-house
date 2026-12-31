@@ -168,7 +168,7 @@ export function AuthShell({ path, user, initializing, configurationError }: { pa
         aria-live="polite"
       >
         <svg id="ring" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="27" stroke="#ffffff16" />
+          <circle cx="32" cy="32" r="27" style={{ stroke: 'light-dark(var(--l-14213916, #14213916), #ffffff16)' }} />
           <circle className="arc" cx="32" cy="32" r="27" pathLength="100" />
           <path className="tick" d="M20 32l8 8 16-17" pathLength="100" />
         </svg>

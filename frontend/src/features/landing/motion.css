@@ -60,14 +60,14 @@ html.lenis.lenis-smooth {
 }
 @media (hover: hover) {
   :where(#marketing) #storyTitle span:not(:last-child):hover {
-    color: #93e7df;
-    text-shadow: 0 0 26px #4dcce042;
+    color: light-dark(var(--l-1d4a47, #1d4a47), #93e7df);
+    text-shadow: 0 0 26px light-dark(var(--l-32b7cb42, #32b7cb42), #4dcce042);
   }
   :where(#marketing) #storyTitle span:last-child:hover {
-    text-shadow: 0 0 32px #6cacf16b;
+    text-shadow: 0 0 32px light-dark(var(--l-69a9ee6b, #69a9ee6b), #6cacf16b);
   }
   :where(#marketing) .copy p:hover {
-    color: #ebf5ff;
+    color: light-dark(var(--l-1c2a43, #1c2a43), #ebf5ff);
   }
 }
 :where(#marketing) .copy p {
@@ -81,20 +81,20 @@ html.lenis.lenis-smooth {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #abc1d8;
+  color: light-dark(var(--l-465571, #465571), #abc1d8);
   font-size: 13px;
   padding: 10px 14px;
   white-space: nowrap;
   border-radius: 20px;
-  background: #142032aa;
-  border: 1px solid #b3cef022;
+  background: light-dark(var(--l-f3f8ffaa, #f3f8ffaa), #142032aa);
+  border: 1px solid light-dark(var(--l-3b4a6522, #3b4a6522), #b3cef022);
   transition:
     background 0.25s,
     color 0.25s;
 }
 :where(#marketing) #revealAgain:hover {
-  background: #1d354b;
-  color: white;
+  background: light-dark(var(--l-f9feff, #f9feff), #1d354b);
+  color: light-dark(var(--l-14213d, #14213d), white);
 }
 :where(#marketing) #revealAgain svg {
   width: 15px;
@@ -126,11 +126,11 @@ html.lenis.lenis-smooth {
   width: var(--pill-w);
   height: var(--pill-h);
   transform: translate(var(--pill-x), var(--pill-y));
-  background: linear-gradient(125deg, #dcfff514, #97c6ff0e), #b4ccff09;
+  background: linear-gradient(125deg, light-dark(var(--l-02302714, #02302714), #dcfff514), light-dark(var(--l-7aa8df0e, #7aa8df0e), #97c6ff0e)), light-dark(var(--l-3a496409, #3a496409), #b4ccff09);
   box-shadow:
-    inset 0 0 0 1px #bbdeff21,
-    inset 0 1px #ffffff17,
-    0 3px 9px #0002;
+    inset 0 0 0 1px light-dark(var(--l-303e5921, #303e5921), #bbdeff21),
+    inset 0 1px light-dark(var(--l-14213917, #14213917), #ffffff17),
+    0 3px 9px light-dark(var(--l-34568709, #34568709), #0002);
   transition:
     transform 0.38s cubic-bezier(0.22, 0.8, 0.22, 1),
     width 0.38s cubic-bezier(0.22, 0.8, 0.22, 1),
@@ -146,7 +146,7 @@ html.lenis.lenis-smooth {
     inset: 0;
     background: radial-gradient(
       ellipse 58% 110% at var(--cx, 50%) var(--cy, 50%),
-      #e7fffe21,
+      light-dark(var(--l-18253e21, #18253e21), #e7fffe21),
       transparent
     );
     opacity: var(--shine, 0);

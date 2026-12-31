@@ -3,6 +3,7 @@ import { animate, fade, reduced } from '@/lib/animation'
 import { navigate } from '@/routes/navigation'
 import { passwordStrength } from './password.mjs'
 import { GoogleIcon } from './GoogleIcon'
+import './hold.css'
 import { createAccount, signedInMember, resetWorkspacePassword, signInWithEmail, signInWithGoogle } from '@/services/firebase'
 import { authErrorMessage } from '@/services/authErrors.mjs'
 
@@ -61,6 +62,9 @@ function useSpotlight() {
   }
 }
 
+// keep in step with the fill duration in hold.css
+const HOLD_MS = 1000
+
 type Props = { signup: boolean; busy: boolean; initializing: boolean; configurationError: string; onSuccess: (method: 'Google' | 'Email') => void }
 export function AuthForm({ signup, busy, initializing, configurationError, onSuccess }: Props) {
   const [email, setEmail] = useState(''),
@@ -69,6 +73,7 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
   const [visible, setVisible] = useState(false),
     [error, setError] = useState('')
   const [remember, setRemember] = useState(false)
+  const heldSince = useRef(0)
   const [pending, setPending] = useState<'Email' | 'Google' | 'Reset' | null>(null)
   const password = step === 'password',
     reset = step !== 'email' && !password
@@ -393,9 +398,33 @@ export function AuthForm({ signup, busy, initializing, configurationError, onSuc
                   <span>or</span>
                   <div />
                 </div>
-                <button id="google" type="button" disabled={disabled || !!configurationError} onClick={() => void authenticate('Google')}>
+                <button
+                  id="google"
+                  type="button"
+                  disabled={disabled || !!configurationError}
+                  // Pointer users hold until the fill is full; keyboard and screen reader clicks (detail 0) act at once.
+                  onPointerDown={(e) => { if (e.button === 0) heldSince.current = e.timeStamp }}
+                  onPointerLeave={() => { heldSince.current = 0 }}
+                  onPointerCancel={() => { heldSince.current = 0 }}
+                  onPointerUp={(e) => {
+                    const full = heldSince.current > 0 && e.timeStamp - heldSince.current >= HOLD_MS
+                    heldSince.current = 0
+                    if (full) void authenticate('Google')
+                  }}
+                  onClick={(e) => { if (e.detail === 0) void authenticate('Google') }}
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  <svg className="hold-beam" aria-hidden="true">
+                    <linearGradient id="google-beam" x1="0" x2="1">
+                      <stop offset="0.1" stopColor="#4285f4" />
+                      <stop offset="0.37" stopColor="#ea4335" />
+                      <stop offset="0.63" stopColor="#fbbc05" />
+                      <stop offset="0.9" stopColor="#34a853" />
+                    </linearGradient>
+                    <rect width="100%" height="100%" rx="11" pathLength="1" />
+                  </svg>
                   <GoogleIcon />
-                  <span>{pending === 'Google' ? 'Connecting to Google…' : signup ? 'Continue with Google' : 'Sign in with Google'}</span>
+                  <span>{pending === 'Google' ? 'Connecting to Google…' : signup ? 'Hold to continue with Google' : 'Hold to sign in with Google'}</span>
                 </button>
               </div>
             </form>

@@ -1,0 +1,39 @@
+.theme-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid light-dark(var(--l-3a496533, #3a496533), #b3cdf933);
+  border-radius: 50%;
+  background: light-dark(var(--l-f2f8ff, #f2f8ff), #151f2f);
+  color: light-dark(var(--l-1c2a43, #1c2a43), #eef4ff);
+  cursor: pointer;
+}
+.theme-toggle:focus-visible {
+  outline: 3px solid light-dark(var(--l-4272b3, #4272b3), #85b9ff);
+  outline-offset: 3px;
+}
+
+:root {
+  color-scheme: dark;
+}
+:root.light {
+  color-scheme: light;
+}
+
+/* The script in ThemeToggle.tsx draws the liquid edge; this only turns off the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The emblem is drawn for dark backgrounds, so light mode swaps in the palette-purple copy. */
+:root.light img[src^='data:image/svg+xml'] {
+  content: url('/logo-light.svg');
+}

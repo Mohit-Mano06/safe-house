@@ -1,0 +1,67 @@
+/* Outline only: the cards keep their own fill, shadows and glows. */
+#marketing .task,
+#marketing .demo,
+#authShell .spotlight-card,
+#authShell .project-card {
+  border: 1px solid light-dark(#0f172a1a, #ffffff17);
+}
+#marketing .task:hover,
+#marketing .demo:is(:hover, :focus-within),
+#authShell .project-card:is(:hover, :focus-visible) {
+  border-color: light-dark(#3b5bdb80, #6ea8ff80);
+}
+
+/* Status strip: the home cards use their status colour, the workflow cards their step accent. */
+#marketing .task,
+#marketing .demo {
+  border-top: 3px solid var(--strip);
+}
+#marketing .task { --strip: var(--status); }
+#marketing .demo { --strip: var(--accent); }
+/* keeps the strip its own colour while hover recolours the other edges */
+#marketing .task:hover,
+#marketing .demo:is(:hover, :focus-within) {
+  border-top-color: var(--strip);
+}
+
+/* One colour per stage, in both themes: To Do blue, In Progress purple, Done green. */
+#marketing .task:nth-child(1 of .task) { --stage: light-dark(#2b57c5, #81b6ff); }
+#marketing .task:nth-child(2 of .task) { --stage: light-dark(#6b47b8, #c1acff); }
+#marketing .task:nth-child(3 of .task) { --stage: light-dark(#1f7a52, #70e6b0); }
+/* !important beats the per-card colours set inline in Hero.tsx */
+#marketing .task {
+  --strip: var(--stage);
+  --status: var(--stage) !important;
+  --icon: var(--stage) !important;
+}
+:root #marketing .task:nth-child(n) {
+  background: color-mix(in srgb, var(--stage) 13%, light-dark(#ffffff, #121a28));
+}
+
+/* The workflow cards follow the same order: Plan blue, Organize purple, Deliver green.
+   --next tints the wire to the following card; --r is the accent as RGB for the button and glow. */
+#marketing .demo.plan {
+  --accent: light-dark(#2b57c5, #81b6ff);
+  --next: light-dark(#6b47b8, #c1acff);
+  --r: 129, 182, 255;
+}
+#marketing .demo.organize {
+  --accent: light-dark(#6b47b8, #c1acff);
+  --next: light-dark(#1f7a52, #70e6b0);
+  --r: 193, 172, 255;
+}
+#marketing .demo.deliver {
+  --accent: light-dark(#1f7a52, #70e6b0);
+  --r: 112, 230, 176;
+}
+:root.light #marketing .demo.plan { --r: 43, 87, 197; }
+:root.light #marketing .demo.organize { --r: 107, 71, 184; }
+:root.light #marketing .demo.deliver { --r: 31, 122, 82; }
+
+/* The small board in Deliver: In Progress purple, Done green, like the cards above. */
+#marketing .lane:nth-child(1) span { color: light-dark(#6b47b8, #c1acff); }
+#marketing .lane:nth-child(2) span { color: light-dark(#1f7a52, #70e6b0); }
+#marketing .lane i { border-color: currentColor; }
+#marketing .lane:nth-child(1) i { background: linear-gradient(90deg, #0000 50%, currentColor 50%); }
+#marketing .lane:nth-child(2) i { background: currentColor; }
+#marketing .demo:not(.active) .moving { border-color: light-dark(#6b47b870, #c1acff70); }

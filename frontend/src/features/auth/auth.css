@@ -1,11 +1,11 @@
 /* Atmospheric ambient gradient canvas + subtle architectural grid */
 :where(#authShell) .bg-ambient-aura {
-  background-color: #0e141a;
+  background-color: light-dark(var(--l-e9eef5, #e9eef5), #0e141a);
   background-image:
-    radial-gradient(ellipse 65% 55% at 50% 18%, rgba(37, 99, 235, 0.18), transparent 70%),
-    radial-gradient(ellipse 50% 45% at 22% 78%, rgba(78, 222, 163, 0.12), transparent 65%),
-    radial-gradient(ellipse 45% 40% at 80% 72%, rgba(37, 99, 235, 0.1), transparent 65%),
-    radial-gradient(rgba(180, 197, 255, 0.08) 1px, transparent 1px);
+    radial-gradient(ellipse 65% 55% at 50% 18%, light-dark(var(--l-589cff2e, #589cff2e), rgba(37, 99, 235, 0.18)), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 22% 78%, light-dark(var(--l-23c1881f, #23c1881f), rgba(78, 222, 163, 0.12)), transparent 65%),
+    radial-gradient(ellipse 45% 40% at 80% 72%, light-dark(var(--l-589cff1a, #589cff1a), rgba(37, 99, 235, 0.1)), transparent 65%),
+    radial-gradient(light-dark(var(--l-3e4d6814, #3e4d6814), rgba(180, 197, 255, 0.08)) 1px, transparent 1px);
   background-size:
     100% 100%,
     100% 100%,
@@ -18,16 +18,16 @@
   backdrop-filter: blur(28px) saturate(165%);
   -webkit-backdrop-filter: blur(28px) saturate(165%);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-    0 28px 70px -16px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(180, 197, 255, 0.09);
+    inset 0 1px 0 0 light-dark(var(--l-14213917, #14213917), rgba(255, 255, 255, 0.09)),
+    0 28px 70px -16px light-dark(var(--l-3456872e, #3456872e), rgba(0, 0, 0, 0.72)),
+    0 0 0 1px light-dark(var(--l-3e4d6817, #3e4d6817), rgba(180, 197, 255, 0.09));
 }
 
 @media (prefers-reduced-transparency: reduce) {
   :where(#authShell) .frosted-glass-card {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    background-color: #161c22 !important;
+    background-color: light-dark(var(--l-f0f5fc, #f0f5fc), #161c22) !important;
   }
 }
 
@@ -44,7 +44,7 @@
   transition: opacity 280ms cubic-bezier(0.2, 0, 0, 1);
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 30%),
-    rgba(78, 222, 163, 0.14),
+    light-dark(var(--l-23c18824, #23c18824), rgba(78, 222, 163, 0.14)),
     transparent 65%
   );
 }
@@ -60,13 +60,12 @@
 #authShell {
   --heading: Manrope, Arial;
   --body: Inter, 'Segoe UI';
-  --ink: #dde3ec;
-  --muted: #bdc4d3;
+  --ink: light-dark(var(--l-293751, #293751), #dde3ec);
+  --muted: light-dark(var(--l-41506c, #41506c), #bdc4d3);
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
-  color-scheme: dark;
 }
 #authShell {
-  background: #0e141a;
+  background: light-dark(var(--l-e9eef5, #e9eef5), #0e141a);
   color: var(--ink);
   font:
     16px/1.5 var(--body),
@@ -83,23 +82,23 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background-image: radial-gradient(#b4c5ff16 1px, transparent 1px);
+  background-image: radial-gradient(light-dark(var(--l-3e4d6816, #3e4d6816), #b4c5ff16) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 :where(#authShell) .bg-ambient-aura i {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 65% 55% at 50% 18%, #2563eb39, transparent 70%);
+  background: radial-gradient(ellipse 65% 55% at 50% 18%, light-dark(var(--l-589cff39, #589cff39), #2563eb39), transparent 70%);
   animation: authDrift 30s ease-in-out infinite;
   transform-origin: 50% 20%;
 }
 :where(#authShell) .bg-ambient-aura i:nth-child(2) {
-  background: radial-gradient(ellipse 50% 45% at 22% 78%, #4edea325, transparent 65%);
+  background: radial-gradient(ellipse 50% 45% at 22% 78%, light-dark(var(--l-23c18825, #23c18825), #4edea325), transparent 65%);
   animation: float 40s ease-in-out infinite;
   transform-origin: 20% 75%;
 }
 :where(#authShell) .bg-ambient-aura i:nth-child(3) {
-  background: radial-gradient(ellipse 45% 40% at 80% 72%, #2563eb22, transparent 65%);
+  background: radial-gradient(ellipse 45% 40% at 80% 72%, light-dark(var(--l-589cff22, #589cff22), #2563eb22), transparent 65%);
   animation: breathe 35s ease-in-out infinite;
   transform-origin: 80% 72%;
 }
@@ -160,9 +159,9 @@
 }
 :where(#authShell) .spotlight-card {
   padding: 46px 48px;
-  border: 1px solid #42485469;
+  border: 1px solid light-dark(var(--l-f9feff69, #f9feff69), #42485469);
   border-radius: 24px;
-  background: #161c22ba;
+  background: light-dark(var(--l-f0f5fcba, #f0f5fcba), #161c22ba);
   animation: panelEnter 0.5s var(--ease);
 }
 :where(#authShell) .spotlight-card:before {
@@ -172,7 +171,7 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: radial-gradient(210px at var(--mx) var(--my), #a7ffdf70, transparent);
+  background: radial-gradient(210px at var(--mx) var(--my), light-dark(var(--l-61b89b70, #61b89b70), #a7ffdf70), transparent);
   mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -209,14 +208,14 @@
 }
 :where(#authShell) button:focus-visible,
 :where(#authShell) select:focus-visible {
-  outline: 2px solid #b3cbff;
+  outline: 2px solid light-dark(var(--l-3b4a65, #3b4a65), #b3cbff);
   outline-offset: 3px;
 }
 :where(#authShell) [role='tablist'] {
   display: inline-flex;
   position: relative;
-  background: #090f15;
-  border: 1px solid #4248544d;
+  background: light-dark(var(--l-e8edf4, #e8edf4), #090f15);
+  border: 1px solid light-dark(var(--l-f9feff4d, #f9feff4d), #4248544d);
   border-radius: 12px;
   padding: 4px;
   isolation: isolate;
@@ -227,11 +226,11 @@
   bottom: 4px;
   left: 0;
   border-radius: 8px;
-  background: linear-gradient(125deg, #dcfff514, #97c6ff0e), #202b36;
+  background: linear-gradient(125deg, light-dark(var(--l-02302714, #02302714), #dcfff514), light-dark(var(--l-7aa8df0e, #7aa8df0e), #97c6ff0e)), light-dark(var(--l-f9feff, #f9feff), #202b36);
   box-shadow:
-    inset 0 0 0 1px #bbdeff21,
-    inset 0 1px #ffffff17,
-    0 3px 9px #0002;
+    inset 0 0 0 1px light-dark(var(--l-303e5921, #303e5921), #bbdeff21),
+    inset 0 1px light-dark(var(--l-14213917, #14213917), #ffffff17),
+    0 3px 9px light-dark(var(--l-34568709, #34568709), #0002);
   z-index: -1;
   transition:
     transform 0.38s cubic-bezier(0.22, 0.8, 0.22, 1),
@@ -247,7 +246,7 @@
 }
 :where(#authShell) .auth-mode-tab[aria-selected='true'],
 :where(#authShell) button:hover {
-  color: white;
+  color: light-dark(var(--l-14213d, #14213d), white);
 }
 :where(#authShell) form,
 :where(#authShell) #alternative,
@@ -283,7 +282,7 @@
 }
 :where(#authShell) p button,
 :where(#authShell) #forgot-password-btn {
-  color: #a9c5ff;
+  color: light-dark(var(--l-404f6b, #404f6b), #a9c5ff);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -364,8 +363,8 @@
 :where(#authShell) #track input {
   font-size: 16px;
   font-weight: 400;
-  background: #090f15;
-  border: 1px solid #42485499;
+  background: light-dark(var(--l-e8edf4, #e8edf4), #090f15);
+  border: 1px solid light-dark(var(--l-f9feff99, #f9feff99), #42485499);
   padding: 0 46px 0 16px;
   border-radius: 12px;
   width: 100%;
@@ -380,19 +379,19 @@
   padding-left: 44px;
 }
 :where(#authShell) input::placeholder {
-  color: #9198a7;
+  color: light-dark(var(--l-60738c, #60738c), #9198a7);
 }
 :where(#authShell) #track input:focus {
-  border-color: #83acff;
-  box-shadow: 0 0 0 3px #619bff20;
+  border-color: light-dark(var(--l-496ebc, #496ebc), #83acff);
+  box-shadow: 0 0 0 3px light-dark(var(--l-68a3ff20, #68a3ff20), #619bff20);
 }
 :where(#authShell) #track input[aria-invalid='true'] {
-  border-color: #ff9797;
+  border-color: light-dark(#af4f52, #ff9797);
 }
 :where(#authShell) [role='alert'] {
   display: block;
   margin-top: 7px;
-  color: #ffb1ac;
+  color: light-dark(#a15b58, #ffb1ac);
   font-size: 13px;
   font-weight: 400;
 }
@@ -406,13 +405,13 @@
   height: 49px;
   font-size: 14px;
   border-radius: 12px;
-  background: #2563eb;
+  background: light-dark(var(--l-2563eb, #2563eb), #2563eb);
   color: white;
 }
 :where(#authShell) #google {
-  background: #252b31;
-  border: 1px solid #ffffff0e;
-  color: #e2e7ee;
+  background: light-dark(var(--l-f9feff, #f9feff), #252b31);
+  border: 1px solid light-dark(var(--l-1421390e, #1421390e), #ffffff0e);
+  color: light-dark(var(--l-26344d, #26344d), #e2e7ee);
 }
 :where(#authShell) :is(#step-1-submit, #google, #return):hover {
   filter: brightness(1.12);
@@ -438,7 +437,7 @@
 :where(#authShell) #alternative > div div {
   flex: 1;
   height: 1px;
-  background: #42485455;
+  background: light-dark(var(--l-f9feff55, #f9feff55), #42485455);
 }
 :where(#authShell) #remember {
   display: flex;
@@ -451,7 +450,7 @@
 }
 :where(#authShell) #remember input {
   margin: 0;
-  accent-color: #2563eb;
+  accent-color: light-dark(var(--l-2563eb, #2563eb), #2563eb);
   width: 16px;
   height: 16px;
 }
@@ -470,7 +469,7 @@
   transition: color 0.4s;
 }
 :where(#authShell) .rail {
-  background: #ffffff1a;
+  background: light-dark(var(--l-1421391a, #1421391a), #ffffff1a);
   height: 4px;
   border-radius: 12px;
 }
@@ -498,7 +497,7 @@
   width: 14px;
 }
 :where(#authShell) #rules .met {
-  color: #64dfb2;
+  color: light-dark(var(--l-008860, #008860), #64dfb2);
 }
 :where(#authShell) #rules .met:before {
   content: '✓';
@@ -511,7 +510,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  border-top: 1px solid #4248543d;
+  border-top: 1px solid light-dark(var(--l-f9feff3d, #f9feff3d), #4248543d);
   padding: 15px 0 22px;
   color: var(--muted);
   font-size: 12px;
@@ -522,8 +521,8 @@
 }
 :where(#authShell) select {
   margin-left: 6px;
-  background: #161c22;
-  border: 1px solid #ffffff1f;
+  background: light-dark(var(--l-f0f5fc, #f0f5fc), #161c22);
+  border: 1px solid light-dark(var(--l-1421391f, #1421391f), #ffffff1f);
   border-radius: 8px;
   padding: 6px;
   cursor: pointer;
@@ -536,7 +535,7 @@
   margin: auto;
   width: 54px;
   height: 54px;
-  color: #4edea3;
+  color: light-dark(var(--l-008b56, #008b56), #4edea3);
 }
 :where(#authShell) #result path {
   stroke-dasharray: 32;
@@ -602,7 +601,7 @@
     border-color 0.4s,
     box-shadow 0.4s,
     transform 0.18s;
-  color: #f6f9ff;
+  color: light-dark(var(--l-18263e, #18263e), #f6f9ff);
 }
 :where(#authShell) #google::before {
   content: '';
@@ -616,22 +615,22 @@
     opacity 0.45s,
     transform 0.85s var(--ease);
   background:
-    radial-gradient(ellipse 24% 80% at 14% 72%, #4285f4, transparent),
-    radial-gradient(ellipse 23% 80% at 37% 0%, #ea4335, transparent),
-    radial-gradient(ellipse 23% 75% at 62% 92%, #fbbc05, transparent),
-    radial-gradient(ellipse 28% 85% at 87% 22%, #34a853, transparent);
+    radial-gradient(ellipse 24% 80% at 14% 72%, light-dark(var(--l-296cd8, #296cd8), #4285f4), transparent),
+    radial-gradient(ellipse 23% 80% at 37% 0%, light-dark(#cf231a, #ea4335), transparent),
+    radial-gradient(ellipse 23% 75% at 62% 92%, light-dark(#9f6400, #fbbc05), transparent),
+    radial-gradient(ellipse 28% 85% at 87% 22%, light-dark(var(--l-008936, #008936), #34a853), transparent);
 }
 :where(#authShell) #google:is(:hover, :focus-visible) {
   filter: none;
-  border-color: #bed7ff52;
-  box-shadow: 0 5px 22px #4285f41c;
+  border-color: light-dark(var(--l-33415c52, #33415c52), #bed7ff52);
+  box-shadow: 0 5px 22px light-dark(var(--l-5da2ff1c, #5da2ff1c), #4285f41c);
 }
 :where(#authShell) #google:is(:hover, :focus-visible)::before {
   opacity: 0.62;
   transform: translateX(0) scale(1.05);
 }
 :where(#authShell) #google span {
-  text-shadow: 0 1px 4px #10151de0;
+  text-shadow: 0 1px 4px light-dark(var(--l-34568738, #34568738), #10151de0);
 }
 :where(#authShell) footer {
   gap: 8px;
@@ -676,11 +675,11 @@
   width: 66px;
   height: 66px;
   stroke-width: 3;
-  stroke: #5be1b3;
-  filter: drop-shadow(0 0 14px #4edea344);
+  stroke: light-dark(var(--l-008961, #008961), #5be1b3);
+  filter: drop-shadow(0 0 14px light-dark(var(--l-23c18844, #23c18844), #4edea344));
 }
 :where(#authShell) .arc {
-  stroke: #87adff;
+  stroke: light-dark(var(--l-4c6ebb, #4c6ebb), #87adff);
   stroke-dasharray: 28 100;
   transform-origin: center;
   animation: spin 0.8s linear infinite;
@@ -694,7 +693,7 @@
   transition: stroke-dashoffset 0.32s 0.15s var(--ease);
 }
 :where(#authShell) .checked .arc {
-  stroke: #5be1b3;
+  stroke: light-dark(var(--l-008961, #008961), #5be1b3);
   stroke-dasharray: 100 100;
 }
 :where(#authShell) .checked .tick {
@@ -717,21 +716,21 @@
   justify-content: flex-end;
   align-items: center;
   padding: 0 clamp(16px, 4vw, 64px);
-  background: #1018219c;
+  background: light-dark(var(--l-ecf2f99c, #ecf2f99c), #1018219c);
   backdrop-filter: blur(18px);
-  border-bottom: 1px solid #ffffff14;
+  border-bottom: 1px solid light-dark(var(--l-14213914, #14213914), #ffffff14);
 }
 :where(#authShell) #replay {
   font-size: 13px;
-  color: #c1cee3;
+  color: light-dark(var(--l-394864, #394864), #c1cee3);
   border-radius: 9px;
   padding: 9px 12px;
-  background: #ffffff08;
-  border: 1px solid #ffffff1f;
+  background: light-dark(var(--l-14213908, #14213908), #ffffff08);
+  border: 1px solid light-dark(var(--l-1421391f, #1421391f), #ffffff1f);
 }
 :where(#authShell) #replay:hover {
-  color: white;
-  background: #ffffff12;
+  color: light-dark(var(--l-14213d, #14213d), white);
+  background: light-dark(var(--l-14213912, #14213912), #ffffff12);
 }
 @media (prefers-reduced-motion: reduce) {
   :where(#authShell) .arc {

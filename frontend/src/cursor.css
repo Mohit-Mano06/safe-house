@@ -1,0 +1,11 @@
+/* Figma-style white cursor. The numbers are the hotspot at the arrow tip. */
+*,
+*::before,
+*::after {
+  cursor: url('/cursor.svg') 3 3, auto !important;
+}
+
+input:not([type='checkbox'], [type='radio']),
+textarea {
+  cursor: text !important;
+}

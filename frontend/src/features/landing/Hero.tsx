@@ -5,12 +5,12 @@ function AssembledLogo() {
     <svg className="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
       <defs>
         <linearGradient id="sh-accent" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#4EDEA3" />
-          <stop offset="100%" stopColor="#2563EB" />
+          <stop offset="0%" style={{ stopColor: 'light-dark(var(--l-008b56, #008b56), #4EDEA3)' }} />
+          <stop offset="100%" style={{ stopColor: 'light-dark(var(--l-2563eb, #2563eb), #2563EB)' }} />
         </linearGradient>
         <linearGradient id="sh-ice" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#F8FAFC" />
-          <stop offset="100%" stopColor="#DCE8F8" />
+          <stop offset="0%" style={{ stopColor: 'light-dark(var(--l-18253e, #18253e), #F8FAFC)' }} />
+          <stop offset="100%" style={{ stopColor: 'light-dark(var(--l-25344d, #25344d), #DCE8F8)' }} />
         </linearGradient>
         <clipPath id="roofCut">
           <rect id="cut" x="0" y="0" width="512" height="0" />
@@ -27,21 +27,21 @@ function AssembledLogo() {
       <g className="row">
         <rect x="138" y="226" width="222" height="48" rx="8" fill="url(#sh-ice)" />
         <rect x="150" y="238" width="24" height="24" rx="5" fill="url(#sh-accent)" />
-        <rect x="186" y="242" width="110" height="6" rx="3" fill="#1E293B" opacity="0.75" />
-        <rect x="186" y="254" width="68" height="6" rx="3" fill="#1E293B" opacity="0.55" />
+        <rect x="186" y="242" width="110" height="6" rx="3" style={{ fill: 'light-dark(var(--l-f9feff, #f9feff), #1E293B)' }} opacity="0.75" />
+        <rect x="186" y="254" width="68" height="6" rx="3" style={{ fill: 'light-dark(var(--l-f9feff, #f9feff), #1E293B)' }} opacity="0.55" />
       </g>
       <g className="row">
         <rect x="110" y="286" width="222" height="48" rx="8" fill="url(#sh-ice)" />
         <rect x="122" y="298" width="24" height="24" rx="5" fill="url(#sh-accent)" />
-        <rect x="158" y="302" width="110" height="6" rx="3" fill="#1E293B" opacity="0.75" />
-        <rect x="158" y="314" width="68" height="6" rx="3" fill="#1E293B" opacity="0.55" />
+        <rect x="158" y="302" width="110" height="6" rx="3" style={{ fill: 'light-dark(var(--l-f9feff, #f9feff), #1E293B)' }} opacity="0.75" />
+        <rect x="158" y="314" width="68" height="6" rx="3" style={{ fill: 'light-dark(var(--l-f9feff, #f9feff), #1E293B)' }} opacity="0.55" />
         <rect x="344" y="286" width="48" height="48" rx="8" fill="url(#sh-accent)" />
       </g>
       <g className="row">
         <rect x="138" y="346" width="166" height="48" rx="8" fill="url(#sh-ice)" />
         <rect x="150" y="358" width="24" height="24" rx="5" fill="url(#sh-accent)" />
-        <rect x="186" y="362" width="82" height="6" rx="3" fill="#1E293B" opacity="0.75" />
-        <rect x="186" y="374" width="54" height="6" rx="3" fill="#1E293B" opacity="0.55" />
+        <rect x="186" y="362" width="82" height="6" rx="3" style={{ fill: 'light-dark(var(--l-f9feff, #f9feff), #1E293B)' }} opacity="0.75" />
+        <rect x="186" y="374" width="54" height="6" rx="3" style={{ fill: 'light-dark(var(--l-f9feff, #f9feff), #1E293B)' }} opacity="0.55" />
         <rect x="316" y="346" width="48" height="48" rx="8" fill="url(#sh-accent)" />
       </g>
     </svg>
@@ -117,10 +117,10 @@ export function Hero() {
             className="task"
             style={
               {
-                '--tint': '#193638ed',
-                '--icon': '#84e4ba',
-                '--status': '#b8c6da',
-                '--avatar': '#c8b2ff',
+                '--tint': 'light-dark(var(--l-ebffffed, #ebffffed), #193638ed)',
+                '--icon': 'light-dark(var(--l-198560, #198560), #84e4ba)',
+                '--status': 'light-dark(var(--l-404f6b, #404f6b), #b8c6da)',
+                '--avatar': 'light-dark(var(--l-7963a9, #7963a9), #c8b2ff)',
               } as CSSProperties
             }
           >
@@ -151,10 +151,10 @@ export function Hero() {
             className="task"
             style={
               {
-                '--tint': '#243454ed',
-                '--icon': '#81b6ff',
-                '--status': '#8ebdff',
-                '--avatar': '#94c6ff',
+                '--tint': 'light-dark(var(--l-f9feffed, #f9feffed), #243454ed)',
+                '--icon': 'light-dark(var(--l-4072b6, #4072b6), #81b6ff)',
+                '--status': 'light-dark(var(--l-4772af, #4772af), #8ebdff)',
+                '--avatar': 'light-dark(var(--l-4574a8, #4574a8), #94c6ff)',
               } as CSSProperties
             }
           >
@@ -185,10 +185,10 @@ export function Hero() {
             className="task"
             style={
               {
-                '--tint': '#1d3050ed',
-                '--icon': '#c2a1ff',
-                '--status': '#68e6b9',
-                '--avatar': '#81ebc8',
+                '--tint': 'light-dark(var(--l-f9feffed, #f9feffed), #1d3050ed)',
+                '--icon': 'light-dark(var(--l-7e5db4, #7e5db4), #c2a1ff)',
+                '--status': 'light-dark(var(--l-008961, #008961), #68e6b9)',
+                '--avatar': 'light-dark(var(--l-008668, #008668), #81ebc8)',
               } as CSSProperties
             }
           >

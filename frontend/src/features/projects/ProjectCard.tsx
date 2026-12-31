@@ -43,7 +43,7 @@ export function ProjectCard({ project: p, open }: { project: Project; open: () =
             </span>
           ))}
           {p.team.length > 3 && (
-            <span className="person" style={{ '--tone': '#ccd4e6' } as React.CSSProperties}>
+            <span className="person" style={{ '--tone': 'light-dark(var(--l-34435d, #34435d), #ccd4e6)' } as React.CSSProperties}>
               +{p.team.length - 3}
             </span>
           )}

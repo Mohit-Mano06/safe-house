@@ -3,19 +3,19 @@
 }
 :where(#marketing) nav .jump {
   font-size: 14px;
-  color: #dce7fc;
+  color: light-dark(var(--l-26344e, #26344e), #dce7fc);
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   padding: 12px;
 }
 :where(#marketing) nav .jump:hover {
-  color: #76e4d1;
+  color: light-dark(var(--l-008575, #008575), #76e4d1);
 }
 :where(#marketing) #workflow {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(#0a1119, #0c1420 50%, #0a1119);
+  background: linear-gradient(light-dark(var(--l-e8edf4, #e8edf4), #0a1119), light-dark(var(--l-e9eff6, #e9eff6), #0c1420) 50%, light-dark(var(--l-e8edf4, #e8edf4), #0a1119));
   padding: clamp(120px, 16svh, 190px) 0 40px;
   min-height: 100svh;
   display: flex;
@@ -31,11 +31,11 @@
 }
 :where(#marketing) #workflow:before {
   background:
-    radial-gradient(ellipse 46% 56% at 14% 55%, #18ca9b16, transparent),
-    radial-gradient(ellipse 48% 66% at 78% 45%, #2469ed24, transparent);
+    radial-gradient(ellipse 46% 56% at 14% 55%, light-dark(var(--l-00c19316, #00c19316), #18ca9b16), transparent),
+    radial-gradient(ellipse 48% 66% at 78% 45%, light-dark(var(--l-559eff24, #559eff24), #2469ed24), transparent);
 }
 :where(#marketing) #workflow:after {
-  background: radial-gradient(#aacdff18 0.9px, transparent 1px) center/26px 26px;
+  background: radial-gradient(light-dark(var(--l-3b4a6618, #3b4a6618), #aacdff18) 0.9px, transparent 1px) center/26px 26px;
   mask-image: linear-gradient(transparent, black 33%, black 75%, transparent);
 }
 :where(#marketing) .wrap {
@@ -52,12 +52,12 @@
 }
 :where(#marketing) .flowTitle h2 span {
   color: transparent;
-  background: linear-gradient(110deg, #75ebc1, #69b6ff 70%, #648eff);
+  background: linear-gradient(110deg, light-dark(var(--l-008863, #008863), #75ebc1), light-dark(var(--l-2575ba, #2575ba), #69b6ff) 70%, light-dark(var(--l-4368d5, #4368d5), #648eff));
   background-clip: text;
 }
 :where(#marketing) .flowTitle p,
 :where(#marketing) .demo p {
-  color: #b1bfd2;
+  color: light-dark(var(--l-465671, #465671), #b1bfd2);
   line-height: 1.55;
   letter-spacing: -0.018em;
 }
@@ -71,15 +71,15 @@
   gap: clamp(14px, 1.6vw, 24px);
 }
 :where(#marketing) .demo {
-  --accent: #70e6c2;
+  --accent: light-dark(var(--l-008768, #008768), #70e6c2);
   --r: 84, 226, 190;
   --ease: cubic-bezier(0.22, 0.78, 0.25, 1);
   padding: clamp(19px, 2vw, 32px);
-  border: 1px solid #c7e1fb24;
-  background: linear-gradient(140deg, rgba(var(--r), 0.085), transparent 62%), #111c29cd;
+  border: 1px solid light-dark(var(--l-2c3b5524, #2c3b5524), #c7e1fb24);
+  background: linear-gradient(140deg, rgba(var(--r), 0.085), transparent 62%), light-dark(var(--l-eff5fccd, #eff5fccd), #111c29cd);
   box-shadow:
-    inset 0 1px #fff1,
-    0 14px 35px #03080e24;
+    inset 0 1px light-dark(var(--l-14213911, #14213911), #fff1),
+    0 14px 35px light-dark(var(--l-34568709, #34568709), #03080e24);
   border-radius: 24px;
   display: flex;
   flex-direction: column;
@@ -89,19 +89,19 @@
   min-width: 0;
 }
 :where(#marketing) .organize {
-  --accent: #86bcff;
+  --accent: light-dark(var(--l-4073b1, #4073b1), #86bcff);
   --r: 94, 159, 255;
 }
 :where(#marketing) .deliver {
-  --accent: #c1acff;
+  --accent: light-dark(var(--l-7762ae, #7762ae), #c1acff);
   --r: 170, 145, 255;
 }
 :where(#marketing) .demo:hover,
 :where(#marketing) .demo:focus-within {
   border-color: rgba(var(--r), 0.44);
   box-shadow:
-    inset 0 1px #ffffff18,
-    0 18px 54px #03080e50,
+    inset 0 1px light-dark(var(--l-14213918, #14213918), #ffffff18),
+    0 18px 54px light-dark(var(--l-34568714, #34568714), #03080e50),
     0 0 32px rgba(var(--r), 0.06);
 }
 :where(#marketing) .demoHead,
@@ -150,9 +150,9 @@
   min-height: 218px;
   background:
     radial-gradient(rgba(var(--r), 0.14) 0.8px, transparent 0.9px) center/16px 16px,
-    #070f1a91;
+    light-dark(var(--l-e8edf491, #e8edf491), #070f1a91);
   border-radius: 16px;
-  border: 1px solid #accaff19;
+  border: 1px solid light-dark(var(--l-3d4c6719, #3d4c6719), #accaff19);
   overflow: hidden;
   container-type: inline-size;
 }
@@ -164,10 +164,10 @@
   font-size: clamp(11px, 4.2cqw, 14px);
 }
 :where(#marketing) .issue {
-  border: 1px solid #cadfff25;
+  border: 1px solid light-dark(var(--l-2d3b5525, #2d3b5525), #cadfff25);
   border-radius: 10px;
-  background: #1a2738;
-  box-shadow: 0 5px 14px #0002;
+  background: light-dark(var(--l-f8fdff, #f8fdff), #1a2738);
+  box-shadow: 0 5px 14px light-dark(var(--l-34568709, #34568709), #0002);
   gap: 0.65em;
   height: 45px;
   padding: 0 0.86em;
@@ -178,7 +178,7 @@
 :where(#marketing) .handle {
   width: 8px;
   height: 14px;
-  background: radial-gradient(#899cb7 1px, transparent 1.2px) center/4px 5px;
+  background: radial-gradient(light-dark(var(--l-62728f, #62728f), #899cb7) 1px, transparent 1.2px) center/4px 5px;
 }
 :where(#marketing) .bullet {
   width: 0.75em;
@@ -189,13 +189,13 @@
   flex-shrink: 0;
 }
 :where(#marketing) .mint {
-  border-color: #74cfaf;
+  border-color: light-dark(var(--l-218467, #218467), #74cfaf);
 }
 :where(#marketing) .lilac {
-  border-color: #b8a3f8;
+  border-color: light-dark(var(--l-7761b0, #7761b0), #b8a3f8);
 }
 :where(#marketing) .highlight {
-  background: linear-gradient(110deg, rgba(var(--r), 0.16), rgba(var(--r), 0.04)), #132133;
+  background: linear-gradient(110deg, rgba(var(--r), 0.16), rgba(var(--r), 0.04)), light-dark(var(--l-f3f9ff, #f3f9ff), #132133);
   border-color: rgba(var(--r), 0.55);
 }
 :where(#marketing) .queue,
@@ -262,7 +262,7 @@
   left: -5%;
   top: -9px;
   height: 85px;
-  border-left: 1px solid #6784ad;
+  border-left: 1px solid light-dark(var(--l-60738c, #60738c), #6784ad);
   transform-origin: top;
   transform: scaleY(0);
 }
@@ -277,7 +277,7 @@
   right: 100%;
   width: 5%;
   height: 1px;
-  background: #6784ad;
+  background: light-dark(var(--l-60738c, #60738c), #6784ad);
 }
 :where(#marketing) .active .tree,
 :where(#marketing) .active .children .issue,
@@ -301,9 +301,9 @@
   height: 151px;
 }
 :where(#marketing) .lane {
-  background: #1722359c;
+  background: light-dark(var(--l-f5faff9c, #f5faff9c), #1722359c);
   border-radius: 10px;
-  border: 1px solid #c5ddff16;
+  border: 1px solid light-dark(var(--l-2e3d5716, #2e3d5716), #c5ddff16);
   position: relative;
 }
 :where(#marketing) .lane span {
@@ -313,17 +313,17 @@
   top: 13px;
   left: 8%;
   white-space: nowrap;
-  color: #a8caff;
+  color: light-dark(var(--l-3d4c68, #3d4c68), #a8caff);
 }
 :where(#marketing) .lane i {
   width: 0.8em;
   height: 0.8em;
   border-radius: 50%;
-  background: linear-gradient(90deg, #78aaff 50%, transparent 50%);
+  background: linear-gradient(90deg, light-dark(var(--l-416fbf, #416fbf), #78aaff) 50%, transparent 50%);
   border: 1px solid;
 }
 :where(#marketing) .lane:nth-child(2) span {
-  color: #70e6c2;
+  color: light-dark(var(--l-008768, #008768), #70e6c2);
 }
 :where(#marketing) .lane:nth-child(2) i {
   background: currentColor;
@@ -332,7 +332,7 @@
   position: absolute;
   inset: 40px 5% 13px;
   border-radius: 8px;
-  border: 1px dashed #7a95b64a;
+  border: 1px dashed light-dark(var(--l-60738c4a, #60738c4a), #7a95b64a);
 }
 :where(#marketing) .moving {
   position: absolute;
@@ -341,15 +341,15 @@
   width: 43.2%;
   height: 98px;
   padding: 0.7em;
-  background: #203551;
-  color: #eff5ff;
-  border: 1px solid #799ff370;
+  background: light-dark(var(--l-f9feff, #f9feff), #203551);
+  color: light-dark(var(--l-1b2942, #1b2942), #eff5ff);
+  border: 1px solid light-dark(var(--l-7ca2f670, #7ca2f670), #799ff370);
   border-radius: 9px;
   line-height: 1.42;
   letter-spacing: -0.02em;
   font-size: 0.97em;
   font-weight: 500;
-  box-shadow: 0 7px 14px #0003;
+  box-shadow: 0 7px 14px light-dark(var(--l-3456870d, #3456870d), #0003);
   transition-duration: 0.68s;
 }
 :where(#marketing) .moving div {
@@ -358,13 +358,13 @@
     monospace;
   justify-content: space-between;
   margin-bottom: 8px;
-  color: #c7daf4;
+  color: light-dark(var(--l-313f5a, #313f5a), #c7daf4);
 }
 :where(#marketing) .moving svg {
   width: 16px;
   height: 16px;
-  background: #68e6b9;
-  color: #12382c;
+  background: light-dark(var(--l-008961, #008961), #68e6b9);
+  color: light-dark(var(--l-eefffb, #eefffb), #12382c);
   border-radius: 50%;
   stroke-width: 3;
   opacity: 0;
@@ -372,8 +372,8 @@
 }
 :where(#marketing) .active .moving {
   transform: translateX(120.37%);
-  background-color: #153934;
-  border-color: #68e6b985;
+  background-color: light-dark(var(--l-ecffff, #ecffff), #153934);
+  border-color: light-dark(var(--l-00896185, #00896185), #68e6b985);
 }
 :where(#marketing) .active .moving svg {
   opacity: 1;
@@ -405,11 +405,11 @@
   margin-top: 20px;
 }
 :where(#marketing) #topAgain {
-  color: #afbed0;
+  color: light-dark(var(--l-475773, #475773), #afbed0);
   padding: 0 14px;
 }
 :where(#marketing) #topAgain:hover {
-  color: white;
+  color: light-dark(var(--l-14213d, #14213d), white);
 }
 :where(#marketing) .sr {
   position: absolute;
@@ -555,7 +555,7 @@
   top: 50%;
   width: var(--space);
   height: 1px;
-  background: #98bce440;
+  background: light-dark(var(--l-4b5a7640, #4b5a7640), #98bce440);
   pointer-events: none;
   display: grid;
   align-items: center;
@@ -570,10 +570,10 @@
   transition: opacity 0.4s;
 }
 :where(#marketing) .plan {
-  --next: #86bcff;
+  --next: light-dark(var(--l-4073b1, #4073b1), #86bcff);
 }
 :where(#marketing) .organize {
-  --next: #c1acff;
+  --next: light-dark(var(--l-7762ae, #7762ae), #c1acff);
 }
 :where(#marketing) .saved .linkWire:before {
   opacity: 0.68;
@@ -582,8 +582,8 @@
   position: absolute;
   width: 6px;
   height: 6px;
-  border-top: 1px solid #8fabc6;
-  border-right: 1px solid #8fabc6;
+  border-top: 1px solid light-dark(var(--l-596a86, #596a86), #8fabc6);
+  border-right: 1px solid light-dark(var(--l-596a86, #596a86), #8fabc6);
   transform: rotate(45deg);
 }
 :where(#marketing) .saved .linkWire b {
@@ -631,7 +631,7 @@
   transition: color 0.5s;
 }
 :where(#marketing) .complete .flowTitle h2 span {
-  color: #79e7bf;
+  color: light-dark(var(--l-008764, #008764), #79e7bf);
 }
 .still .demoHead span svg {
   transition: none;
