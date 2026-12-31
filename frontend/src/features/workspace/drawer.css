@@ -38,8 +38,12 @@
 .ws .ws-tools .choice-trigger{width:auto;min-width:117px;height:34px;background:#ccdeff06;color:#b6c8dd}
 .ws .choice-trigger:disabled{opacity:1;cursor:default;border-color:transparent}
 .ws .choice-trigger:is(:hover,[aria-expanded=true]):enabled{background:#ffffff0e;border-color:rgb(var(--rgb)/.39)}
-.ws .choice button svg{width:14px;margin-left:auto;color:#abc3da}
-.ws .choice i{width:9px;height:9px;border-radius:50%;background:var(--tone,#9caec6);box-shadow:0 0 0 3px color-mix(in srgb,var(--tone,#9caec6) 13%,transparent)}
+.ws .choice button svg:not(.issue-glyph){width:14px;margin-left:auto;color:#abc3da}
+.ws .choice .issue-glyph{margin:0;width:16px;height:16px}
+.ws .choice-value small{display:block;color:#adbed5;font-size:12px;font-weight:400;line-height:1.35}
+.ws .issue-priority{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:0}
+.ws .issue-priority .ws-level{margin:0}
+.ws .choice button>i{width:9px;height:9px;border-radius:50%;background:var(--tone,#9caec6);box-shadow:0 0 0 3px color-mix(in srgb,var(--tone,#9caec6) 13%,transparent)}
 .ws [data-tone="In Progress"],.ws [data-tone=Medium],.ws [data-tone=Spike]{--tone:#f6c467}
 .ws [data-tone=Done],.ws [data-tone=Quest]{--tone:#67e0b3}
 .ws [data-tone=High],.ws [data-tone=Chapter]{--tone:#ff9396}
@@ -76,7 +80,7 @@
   .ws dialog.drawer[open]{animation:drawer-in .25s cubic-bezier(.2,.78,.2,1);transition:width .22s ease}
   .ws .choice-list{animation:choice-in .14s ease-out}
   .ws .choice-trigger svg{transition:transform .16s}
-  .ws .choice-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+  .ws .choice-trigger[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
   @keyframes drawer-in{from{opacity:0;transform:translateX(60px)}}
   @keyframes choice-in{from{opacity:0;transform:translateY(-3px)}}
 }

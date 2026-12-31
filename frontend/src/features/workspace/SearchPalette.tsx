@@ -1,11 +1,11 @@
 import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react'
-import {ArrowUpRight,Check,ChevronRight,Diamond,GitBranch,Layers,Library,Search,SquareCheck,X} from 'lucide-react'
+import {ArrowUpRight,Check,ChevronRight,Search,X} from 'lucide-react'
+import {IssueGlyph} from './IssueGlyph'
 import type {Issue,Project} from '@/services/workspace/types'
 import {nextSearchIndex,refKey,searchWorkspace,type SearchHit,type SearchRef} from './searchRules'
 import {searchNavigationKey,restoreWorkspaceFocus} from './interactionRules'
 import './searchPalette.css'
 
-const icons={Chapter:Library,Mission:Layers,Challenge:SquareCheck,Quest:GitBranch,Spike:Diamond}
 type Props={projects:Project[];issues:Issue[];current:string;history:SearchRef[];close:()=>void;select:(hit:SearchHit)=>void}
 export function SearchPalette({projects,issues,current,history,close,select}:Props){
   const [query,setQuery]=useState('')
@@ -33,11 +33,10 @@ export function SearchPalette({projects,issues,current,history,close,select}:Pro
   function update(value:string){setQuery(value);setActive(0)}
   function row(hit:SearchHit,n:number){
     const issue=hit.issue
-    const Icon=issue?(icons[issue.type as keyof typeof icons]??SquareCheck):Layers
     return <div key={refKey(hit.ref)} id={id+'-'+n} role="option" aria-selected={n===index}
       className="sp-result" onPointerMove={e=>{if(e.pointerType==='mouse'&&n!==index)setActive(n)}}
       onMouseDown={e=>e.preventDefault()} onClick={()=>select(hit)}>
-      <span className="sp-glyph" data-kind={issue?.type??'Project'}>{issue?<Icon/>:hit.project.key}</span>
+      <span className="sp-glyph" data-kind={issue?.type??'Project'}>{issue?<IssueGlyph type={issue.type}/>:hit.project.key}</span>
       <span className="sp-result-name"><strong>{issue?.title??hit.project.name}</strong>
         <small>{issue?issue.id+' · '+hit.project.name+' · '+issue.type:hit.project.key+' · '+hit.project.role}</small>
       </span>

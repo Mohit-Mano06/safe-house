@@ -6,10 +6,43 @@
 .ws .ip-title{grid-area:title}
 .ws .ip-layout textarea{display:block;width:100%;box-sizing:border-box;color:#edf4ff}
 .ws .ip-title textarea{
-  padding:0;border:0;border-radius:0;background:transparent;resize:none;overflow:hidden;
-  font:650 24px/1.35 Manrope,Inter,system-ui;letter-spacing:-.035em;
+  padding:12px 14px;border:1px solid #a9c8ea55;border-radius:13px;resize:none;overflow:hidden;
+  background:linear-gradient(115deg,rgb(var(--rgb)/.065),transparent),#091421a8;
+  box-shadow:inset 0 1px 4px #040b1633;
+  font:600 20px/1.4 Manrope,Inter,system-ui;letter-spacing:-.035em;
 }
-.ws .ip-title textarea:focus-visible{outline:none;box-shadow:0 2px var(--accent)}
+.ws .editor label.ip-title,.ws .editor label.ip-new-parent{
+  display:grid;gap:8px;text-transform:none;font:550 13px/1.4 Inter,system-ui;color:#e2ebfa
+}
+.ws .ip-title textarea::placeholder{color:#a4b5cc;font-weight:500}
+.ws .ip-title textarea:focus,.ws .ip-new-parent input:focus{
+  outline:2px solid var(--accent);outline-offset:2px;border-color:transparent
+}
+.ws .editor .ip-title small,.ws .ip-description label small{
+  display:inline-block;margin-left:4px;font:500 12px Inter,system-ui;color:var(--accent)
+}
+.ws .ip-guidance,.ws .ip-new-parent small{
+  color:#bfcee2;font:400 13px/1.45 Inter,system-ui;margin:0 0 8px
+}
+.ws .editor label.ip-new-parent{padding:12px 0;border-top:1px solid var(--line)}
+.ws .ip-new-parent small{margin:0}
+.ws .ip-new-parent input{
+  width:100%;min-width:0;padding:10px;border-radius:10px;border:1px solid #a9c8ea55;background:#08132480
+}
+.ws .drawer-actions .ip-submit-hint{flex:1 1 145px;font-size:13px;color:#d3e6fb}
+.ws .editor .ip-layout [aria-invalid=true]{border-color:#ffaaa7;outline-color:#ffaaa7}
+.ws .editor .ip-warning div{flex-wrap:wrap}
+.ws .editor .ip-property>span{min-width:0;overflow-wrap:normal}
+@container (max-width:340px){
+  .ws .ip-property:has(select[required]){flex-wrap:wrap;padding-block:10px}
+  .ws .editor .ip-property select[required]{width:100%}
+}
+@media (prefers-reduced-transparency:reduce){
+  .ws .ip-title textarea,.ws .ip-new-parent input{background:#101b2c}
+}
+@media (forced-colors:active){
+  .ws .ip-title textarea,.ws .ip-new-parent input{border:1px solid FieldText}
+}
 .ws .ip-properties{
   grid-area:props;padding:4px 12px;border-radius:16px;border:1px solid var(--line);
   background:linear-gradient(140deg,rgb(var(--rgb)/.075),#ffffff03);
@@ -34,7 +67,7 @@
     grid-template-areas:"title props" "notes props";grid-template-rows:auto 1fr;
     grid-template-columns:minmax(0,1fr) 280px;column-gap:24px;
   }
-  .ws .ip-description textarea{min-height:300px}
+  .ws .ip-description label:first-child textarea{min-height:300px}
 }
 @container (max-width:278px){
   .ws .ip-property{flex-wrap:wrap}

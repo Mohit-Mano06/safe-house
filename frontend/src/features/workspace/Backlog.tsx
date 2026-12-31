@@ -1,5 +1,6 @@
 import {useLayoutEffect,useRef,useState} from 'react'
-import {ArrowDownUp,Bookmark,CheckCircle2,ChevronRight,CircleDashed,CircleDot,FlaskConical,GitBranch,GripVertical,Layers,Plus,SquareCheck,X} from 'lucide-react'
+import {ArrowDownUp,CheckCircle2,ChevronRight,CircleDashed,CircleDot,GripVertical,Layers,Plus,X} from 'lucide-react'
+import {IssueGlyph} from './IssueGlyph'
 import {canWrite,type Issue,type Project} from '@/services/workspace/types'
 import {IssueFilterBar} from './IssueFilterBar'
 import {changedFilters} from './filterRules'
@@ -13,7 +14,6 @@ import {saveIssue} from './boardRules'
 import './backlog.css'
 
 type Props={focusTargetRef?:{current:{project:string;sprint:string}|null};project:Project;issues:Issue[];update:(items:Issue[])=>void;edit:(i:Issue)=>void;create:()=>void;preferences:ViewPreferences;changeView:(value:ViewPreferences)=>void;resetView:()=>void}
-const icons={Mission:Bookmark,Chapter:Layers,Challenge:SquareCheck,Quest:GitBranch,Spike:FlaskConical}
 type Action={issue:Issue;version:string;familyVersion:string;target?:string|null}
 export function Backlog({project:p,issues,update,edit,create,preferences,changeView,resetView,focusTargetRef}:Props){
   const f={...preferences.filters,sort:preferences.sort}
@@ -60,7 +60,6 @@ export function Backlog({project:p,issues,update,edit,create,preferences,changeV
     },a.issue.id+' moved to '+(sprints.find(s=>s.id===target)?.name??'Backlog')+'.')
   }
   function row(i:Issue){
-    const Icon=icons[i.type as keyof typeof icons]??SquareCheck
     const Status=[CircleDashed,CircleDot,CheckCircle2][stages.indexOf(i.status)]??CircleDashed
     const free=i.sprintId==null
     // Capture only when opening a move/drag, not on every row render.
@@ -78,7 +77,7 @@ export function Backlog({project:p,issues,update,edit,create,preferences,changeV
           },i.id+'  '+i.title)
         }}><GripVertical/></button>:<span/>}
       <button className="bl-title" onClick={()=>edit(i)}>
-        <Icon className={'sb-'+i.type} aria-label={i.type}/><span>{i.id}</span>
+        <IssueGlyph type={i.type} labeled/><span>{i.id}</span>
         <strong title={i.title}>{i.title}</strong>{i.parentId&&<small>{i.parentId}</small>}
       </button>
       <span className="bl-status" data-state={i.status} title={i.status}><Status aria-label={i.status}/><span>{i.status}</span></span>

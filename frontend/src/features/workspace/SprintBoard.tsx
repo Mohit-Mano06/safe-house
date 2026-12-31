@@ -1,5 +1,6 @@
 import {useLayoutEffect,useRef,useState} from 'react'
-import {Bookmark,CheckCircle2,CircleDashed,CircleDot,FlaskConical,GitBranch,Plus,SquareCheck,UserRound} from 'lucide-react'
+import {CheckCircle2,CircleDashed,CircleDot,Plus,UserRound} from 'lucide-react'
+import {IssueGlyph, IssuePriority} from './IssueGlyph'
 import {canWrite,type Project,type Issue} from '@/services/workspace/types'
 import {people} from '../projects/artworkTheme'
 import {Choice} from './Drawer'
@@ -9,7 +10,6 @@ import {canManageSprints} from './sprintEditorRules'
 import {startBoardDrag} from './boardDrag'
 import './board.css'
 
-const icons={Mission:Bookmark,Challenge:SquareCheck,Quest:GitBranch,Spike:FlaskConical}
 const statusIcons=[CircleDashed,CircleDot,CheckCircle2]
 type Props={
   project:Project; issues:Issue[]; shown:Issue[]; total:number
@@ -54,7 +54,6 @@ export function SprintBoard({project,issues,shown,total,update,edit,create}:Prop
           {write&&s==='To Do'&&<button aria-label={'Create issue in '+s} onClick={create}><Plus/></button>}</div>
         {!lanes[n].length&&<div className="sb-slot">{total>shown.length?'No matches':'No issues'}</div>}
         {lanes[n].map(i=>{
-          const Icon=icons[i.type as keyof typeof icons]??SquareCheck
           return <article className="sb-ticket" key={i.id} data-priority={i.priority}
             data-moved={!notice.error&&notice.id===i.id}>
             <button className="sb-open" data-ticket={i.id} draggable={false}
@@ -70,12 +69,11 @@ export function SprintBoard({project,issues,shown,total,update,edit,create}:Prop
               onClick={e=>{
                 if(!e.detail||!gesture.current?.dragged())edit(i)
               }}>
-              <span className="sb-key"><Icon className={'sb-'+i.type} aria-label={i.type}/>{i.id}
+              <span className="sb-key"><IssueGlyph type={i.type} labeled/>{i.id}
                 {i.parentId&&<span>in {i.parentId}</span>}</span>
               <strong title={i.title}>{i.title}</strong>
               <span className="sb-info">
-                <span className="ws-level">{[1,2,3].map(k=><i key={k} style={{height:3*k+2,opacity:k>['Low','Medium','High'].indexOf(i.priority)+1?.22:1}}/>)}</span>
-                {i.priority}
+                <IssuePriority value={i.priority}/>
                 <span className="sb-spacer"/>
                 {i.storyPoints!=null&&<span className="sb-points" title={i.carriedDone&&i.status==="Done"?"Previously completed; not counted as new effort":"Story points"} aria-label={i.storyPoints+' story points'+(i.carriedDone&&i.status==="Done"?", previously completed":"")}>{i.storyPoints}</span>}
                 <span className="ws-avatar" title={i.owner} style={{color:people[i.owner.charCodeAt(0)%5]}}>

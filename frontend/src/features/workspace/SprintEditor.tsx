@@ -55,7 +55,7 @@ export function SprintEditor({project,intent,close,save,navigationGuardRef}:Prop
       <div className="drawer-body se-body" inert={!!pending||!writable}>
         <span className="sm-phase" data-phase="planned">Planned</span>
         <h2>{isNew?'Plan your next sprint':'Update sprint details'}</h2>
-        <label className="se-field"><span>Sprint name</span>
+        <label className="se-field"><span>Sprint name <small>Required · 2–150 characters</small></span>
           <input name="name" aria-label="Sprint name" required maxLength={150} placeholder="e.g. Sprint 05" value={fields.name}
             aria-invalid={problem?.field==='name'||undefined} aria-describedby={problem?.field==='name'?'se-error':undefined} onChange={e=>change('name',e.target.value)}/>
         </label>
@@ -76,8 +76,8 @@ export function SprintEditor({project,intent,close,save,navigationGuardRef}:Prop
         <div><button type="button" ref={prompt} onClick={resume}>Keep editing</button><button type="button" onClick={()=>{setPending(null);pending.run()}}>Discard changes</button></div>
       </div>}
       <div className="drawer-actions se-actions" inert={!!pending}>
-        <span className="se-shortcut">Ctrl / ⌘ + Enter</span><button type="button" onClick={dismiss}>Cancel</button>
-        <button type="submit" className="ws-primary" disabled={!writable||(!isNew&&!dirty)||!!pending}>{isNew?<Plus/>:<Check/>}{isNew?'Create sprint':'Save changes'}</button>
+        {!isNew&&!dirty?<span id="sprint-edit-hint">Make a change to save.</span>:<span className="se-shortcut">Ctrl / ⌘ + Enter</span>}<button type="button" onClick={dismiss}>Cancel</button>
+        <button type="submit" aria-describedby={!isNew&&!dirty?"sprint-edit-hint":undefined} className="ws-primary" disabled={!writable||(!isNew&&!dirty)||!!pending}>{isNew?<Plus/>:<Check/>}{isNew?'Create sprint':'Save changes'}</button>
       </div>
     </form>}
   </Drawer>

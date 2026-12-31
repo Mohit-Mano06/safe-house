@@ -26,7 +26,9 @@ export function SprintComplete({preview,close,complete}:{preview:CompletionPrevi
       <p className="sl-note">Closing captures an immutable sprint history and clears the active Board. You can then start another planned sprint.</p>
       {problem&&<p className="se-error" role="alert">{problem}</p>}
     </div>
-    <div className="drawer-actions"><button type="button" data-return-focus onClick={dismiss}>Cancel</button><button type="button" className="ws-primary" disabled={target===undefined||!!problem} onClick={()=>{
+    <div className="drawer-actions">
+      {target===undefined&&!problem&&<span id="destination-hint" role="status">Choose where unfinished issues go.</span>}
+      <button type="button" data-return-focus onClick={dismiss}>Cancel</button><button type="button" className="ws-primary" aria-describedby={target===undefined&&!problem?'destination-hint':undefined} disabled={target===undefined||!!problem} onClick={()=>{
       if(target===undefined||submitting.current||problem)return
       submitting.current=true
       const error=complete(target)

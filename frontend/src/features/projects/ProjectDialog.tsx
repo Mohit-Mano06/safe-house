@@ -71,7 +71,7 @@ export function ProjectDialog({ projects, close, add, initials }: Props) {
               }}
             >
               <label>
-                Project name
+                Project name (required)
                 <input
                   name="projectName"
                   placeholder="Project name"
@@ -84,7 +84,7 @@ export function ProjectDialog({ projects, close, add, initials }: Props) {
                 />
               </label>
               <label>
-                Project key
+                Project key (required)
                 <input
                   name="projectKey"
                   placeholder="ABC"
@@ -96,7 +96,7 @@ export function ProjectDialog({ projects, close, add, initials }: Props) {
                   title="Use 2–10 letters or numbers, starting with a letter"
                 />
               </label>
-              <small>Use 2–10 letters or numbers. The key is permanent.</small>
+              <small>Start with a letter and use 2–10 letters or numbers. The key is permanent.</small>
               <label>
                 Description (optional)
                 <textarea name="description" rows={4} maxLength={20000} placeholder="What is this project about?" />

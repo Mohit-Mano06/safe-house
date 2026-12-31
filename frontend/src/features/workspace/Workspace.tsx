@@ -1,6 +1,7 @@
 import {canWrite,hasProjectAccess} from '@/services/workspace/types'
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
-import {ArrowLeft,CalendarDays,Diamond,Layers,Library,Check,LogOut,Menu,PanelLeft,Plus,Search,SquareCheck,X,GitBranch,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
+import {ArrowLeft,CalendarDays,Check,LogOut,Menu,PanelLeft,Plus,Search,X,ChevronsUpDown,ArrowUpRight} from 'lucide-react'
+import {IssueGlyph, IssuePriority} from './IssueGlyph'
 import type {Issue,Project,WorkspaceData} from '@/services/workspace/types'
 import logo from '@/assets/logo.svg?inline'
 import {Weave} from '../projects/Artwork'
@@ -39,7 +40,6 @@ function trackLight(event: React.PointerEvent<HTMLButtonElement>) {
   card.style.setProperty('--light-x', (event.clientX - bounds.left) + 'px')
   card.style.setProperty('--light-y', (event.clientY - bounds.top) + 'px')
 }
-const types={Chapter:Library,Mission:Layers,Challenge:SquareCheck,Quest:GitBranch,Spike:Diamond}
 import {Backlog} from './Backlog'
 import {SprintBoard} from './SprintBoard'
 import {newIssue} from './creation'
@@ -171,11 +171,10 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
   function closePanel(){setPanel('');searchGlobal('')}
   function create(){edit(newIssue(p,issues,page))}
   function card(i:Issue){
-    const Icon=types[i.type as keyof typeof types]??SquareCheck
     return <button className="ws-card" key={refKey({kind:'issue',project:i.project,id:i.id})} onClick={()=>edit(i)}
       onPointerMove={trackLight} data-priority={i.priority}>
-      <span className="ws-meta"><span className={'ws-kind ws-'+i.type}><Icon/>{i.type}</span><span className="ws-key">{i.id}</span>
-      <span className="ws-level" title={i.priority+' priority'} aria-label={i.priority+' priority'}>{[1,2,3].map(n=><i key={n} style={{height:3*n+2,opacity:n>['Low','Medium','High'].indexOf(i.priority)+1?.22:1}}/>)}</span></span>
+      <span className="ws-meta"><span className={'ws-kind ws-'+i.type}><IssueGlyph type={i.type}/>{i.type}</span><span className="ws-key">{i.id}</span>
+      <IssuePriority value={i.priority}/></span>
       <strong>{i.title}</strong>
       <span className="ws-row"><span className="ws-priority">{board?i.priority+' priority':i.status}</span><ArrowUpRight className="ws-open-card"/><Avatar name={i.owner}/></span>
     </button>
@@ -210,7 +209,7 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
             {board&&p.sprint&&<em>Active</em>}</h1>
             <div className="ws-sub">{page==='Overview'?<><span>{p.key}</span><span>·</span><span>{p.role}</span></>:board&&p.sprint?<><CalendarDays/> {activeSprint?sprintDate(activeSprint):'Dates not set'}<progress aria-label="Sprint progress" value={done} max={sprint.length||1}/>{done} of {sprint.length} done</>:mine?'Across all projects':p.name+' · '+roleLabel(p.role)}</div>
             {board&&p.sprintGoal&&<p className="sb-goal">{p.sprintGoal}</p>}
-            {board&&!write&&<span className="sb-goal">View only</span>}
+            {!mine&&!write&&<span className="sb-goal">View only · Editing requires Member or Admin access</span>}
             {page==='Overview'&&p.description&&<p className="ws-overview-description">{p.description}</p>}
           </div>
           {(list||page==='Overview')&&(!board||p.sprint)&&write&&!mine&&<button className="ws-primary" onClick={create}><Plus/>Create issue</button>}
@@ -281,8 +280,11 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
       if(result.error!==null)return result.error
       updateProjects(result.projects);setSprintDetail(result.id);setReturnIssue(null);setSprintNotice(sprintEdit.kind==="create"?"Sprint created.":"Sprint updated.");setSprintEdit(null);return null
     }}/>}
-    {draft&&source&&<IssuePanel navigationGuard={navigationGuard} previous={issues.find(i=>i.id===trail.at(-1)&&i.project===draft.project)} visit={visit} key={refKey({kind:'issue',project:draft.project,id:draft.id})} issues={issues} draft={draft} project={source} isNew={isNew} problem={problem} change={changeDraft} close={()=>{track([]);edit(null)}} save={saved=>{
-      const result=saveIssue(source,issues,saved,false,baseline?{kind:'edit',original:baseline}:{kind:'create'})
+    {draft&&source&&<IssuePanel navigationGuard={navigationGuard} previous={issues.find(i=>i.id===trail.at(-1)&&i.project===draft.project)} visit={visit} key={refKey({kind:'issue',project:draft.project,id:draft.id})} issues={issues} draft={draft} project={source} isNew={isNew} problem={problem} change={changeDraft} close={()=>{track([]);edit(null)}} save={(saved,newParent)=>{
+      // Commit both rows to the demo state only after both writes validate.
+      const parentResult=newParent?saveIssue(source,issues,newParent,false,{kind:'create'}):null
+      if(parentResult?.error){report(parentResult.error);return false}
+      const result=saveIssue(source,parentResult?.items??issues,saved,false,baseline?{kind:'edit',original:baseline}:{kind:'create'})
       if(result.error){report(result.error);return false}
       update(result.items)
       rememberSearch({kind:'issue',project:saved.project,id:saved.id})

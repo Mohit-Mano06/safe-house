@@ -172,7 +172,8 @@
 .ws .ws-meta {gap:10px}
 .ws .ws-key {white-space:nowrap;color:#9aadc5;font:11px ui-monospace,Consolas,monospace;letter-spacing:.035em}
 .ws .ws-kind {display:inline-flex;align-items:center;gap:5px;color:#94baff;font-size:11px;font-weight:550;letter-spacing:0}
-.ws .ws-kind svg {width:14px;height:14px;stroke-width:2;color:inherit}
+.ws .ws-kind svg.issue-glyph {width:14px;height:14px;stroke-width:2;color:inherit}
+.ws .ws-Challenge {color:#94baff}
 .ws .ws-Mission {color:#c8a9ff}
 .ws .ws-Quest {color:#66dfcc}
 .ws .ws-Spike {color:#ffca83}
@@ -233,3 +234,6 @@
   }
 }
 @media(prefers-reduced-motion:reduce){.ws *{animation:none!important;transition:none!important}}
+
+.ws .ws-list .ws-meta{column-gap:8px;row-gap:4px}
+.ws .ws-list .ws-meta .issue-priority{color:#bdcbe0}

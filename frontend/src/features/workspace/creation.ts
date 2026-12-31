@@ -43,3 +43,10 @@ export function creationError(p:Project,items:Issue[],d:Issue,answers:Record<str
   for(const label of prompts[d.type]??[])if(!answers[label]?.trim())return 'Add '+label.toLowerCase()+'.'
   return ''
 }
+
+// Draft both records together so canceling a Quest never leaves a stray Challenge.
+export function questWithParent(project:Project, items:Issue[], draft:Issue, title:string){
+  const parent={...newIssue(project,[...items,draft],'Issues'),title:title.trim()}
+  const quest={...draft,parentId:parent.id,sprintId:parent.sprintId}
+  return {parent,quest}
+}
