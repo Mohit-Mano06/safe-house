@@ -76,9 +76,6 @@
 @media(max-width:560px){
   .ws dialog.drawer.editor{max-width:100%;max-height:100%}
 }
-@media(prefers-reduced-motion:no-preference){
-  .ws dialog.drawer.editor[open]{animation-duration:.18s}
-}
 
 .ws .editor .ip-description label{display:flex;flex-direction:column;gap:10px;color:#b6c8dc;font:500 13px Inter,system-ui;text-transform:none}
 .ws .ip-description label>span{display:flex;align-items:center;gap:7px}

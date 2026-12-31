@@ -37,11 +37,11 @@ export function Drawer({ title, close, editor, children, beforeDismiss }: Drawer
   function finishClose() {
     const el = dialog.current!
     if (el.hasAttribute('data-leaving')) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof el.animate!=='function') return close()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('still') || typeof el.animate!=='function') return close()
     el.setAttribute('data-leaving','')
     el.inert=true
-    el.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(42px)',opacity:0}],
-      {duration:155,easing:'ease-in',fill:'forwards'}).onfinish = close
+    el.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(20px)',opacity:0}],
+      {duration:155,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'}).onfinish = close
   }
   return <dialog ref={dialog} aria-label={title} className={'drawer'+(editor?' editor':'')+(wide?' wide':'')}
     onCancel={e=>{e.preventDefault();dismiss()}}

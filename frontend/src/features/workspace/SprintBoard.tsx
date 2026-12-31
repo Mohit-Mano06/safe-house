@@ -1,4 +1,4 @@
-import {useLayoutEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {CheckCircle2,CircleDashed,CircleDot,Plus,UserRound} from 'lucide-react'
 import {IssueGlyph, IssuePriority} from './IssueGlyph'
 import {canWrite,type Project,type Issue} from '@/services/workspace/types'
@@ -21,12 +21,20 @@ export function SprintBoard({project,issues,shown,total,update,edit,create,clear
   const gesture=useRef<ReturnType<typeof startBoardDrag>|null>(null)
   useLayoutEffect(()=>()=>gesture.current?.finish(),[issues,project,shown])
   const [notice,announce]=useState({id:'',text:'',error:false})
+  const [placement,setPlacement]=useState<{id:string}|null>(null)
   const root=useRef<HTMLDivElement>(null)
+  const hiddenMove=!!notice.id&&!notice.error&&!shown.some(i=>i.id===notice.id)
+  useEffect(()=>{
+    if(!placement)return
+    const timeout=window.setTimeout(()=>setPlacement(null),240)
+    return ()=>window.clearTimeout(timeout)
+  },[placement])
   useLayoutEffect(()=>{
     if(!notice.id)return
     const target=root.current?.querySelector<HTMLButtonElement>('[data-ticket="'+CSS.escape(notice.id)+'"]')
-    target?.focus({preventScroll:true})
-    target?.scrollIntoView({block:'nearest'})
+    const focus=target??root.current?.querySelector<HTMLElement>('[data-move-notice]')
+    focus?.focus({preventScroll:true})
+    focus?.scrollIntoView({block:'nearest'})
   },[notice])
   function move(issue:Issue,status:string){
     if(issue.status===status)return
@@ -34,6 +42,7 @@ export function SprintBoard({project,issues,shown,total,update,edit,create,clear
     if(!result.error){
       update(result.items)
       select(status)
+      setPlacement({id:issue.id})
     }
     announce({id:issue.id,text:result.error || issue.id+' moved to '+status+'.',error:!!result.error})
   }
@@ -41,11 +50,12 @@ export function SprintBoard({project,issues,shown,total,update,edit,create,clear
     <p>Review the backlog for work planned in this project.</p>{canManageSprints(project)&&<a href={destination(project,'Sprints')}>Manage sprints &rarr;</a>}<a href={destination(project,'Backlog')}>Open backlog &rarr;</a></div>
   const lanes=stages.map(s=>shown.filter(i=>i.status===s))
   return <div ref={root} className="sb">
-    <div className="sb-live" role="status">{!notice.error&&notice.text}</div>
+    <div className="sb-live" role="status">{!notice.error&&!hiddenMove&&notice.text}</div>
+    {hiddenMove&&<div className="sb-notice" role="status" data-move-notice tabIndex={-1}><span>{notice.text} The issue is hidden by the current filters.</span>{clearFilters&&<button onClick={clearFilters}>Clear filters</button>}<button onClick={()=>announce({id:'',text:'',error:false})}>Dismiss</button></div>}
     {notice.error&&<div className="sb-alert" role="alert">{notice.text}<button onClick={()=>announce({id:'',text:'',error:false})}>Dismiss</button></div>}
     {!total?<div className="sb-empty"><strong>Your sprint is empty</strong><a href={destination(project,'Backlog')}>Open backlog &rarr;</a></div>
       :!shown.length?<div className="sb-empty"><p role="status">No issues match these filters.</p>{clearFilters&&<button type="button" onClick={clearFilters}>Clear filters</button>}</div>:null}
-    <div className="sb-tabs" role="group" aria-label="Visible column">{stages.map((s,n)=>
+    <div className="sb-tabs" data-tab={tab} role="group" aria-label="Visible column">{stages.map((s,n)=>
       <button key={s} aria-pressed={tab===s} onClick={()=>select(s)}>{s} <span>{lanes[n].length}</span></button>)}</div>
     <div className="sb-grid">{stages.map((s,n)=>{
       const Status=statusIcons[n]
@@ -55,7 +65,7 @@ export function SprintBoard({project,issues,shown,total,update,edit,create,clear
         {!lanes[n].length&&<div className="sb-slot">{total>shown.length?'No matches':'No issues'}</div>}
         {lanes[n].map(i=>{
           return <article className="sb-ticket" key={i.id} data-priority={i.priority}
-            data-moved={!notice.error&&notice.id===i.id}>
+            data-moved={!notice.error&&placement?.id===i.id}>
             <button className="sb-open" data-ticket={i.id} draggable={false}
               data-movable={write}
               onPointerDown={e=>{

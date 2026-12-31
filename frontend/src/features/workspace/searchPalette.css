@@ -32,4 +32,4 @@
 .ws .sp-empty strong{color:#e7f0ff}.ws .sp-empty svg{width:27px;height:27px;color:var(--accent)}
 @media(max-width:560px){.ws dialog.sp-palette{inset:12px 0 auto;max-height:calc(100dvh - 24px)}.ws .sp-inner{max-height:calc(100dvh - 24px)}.ws .sp-input{padding:10px;gap:7px}.ws .sp-result{padding:9px;gap:8px}.ws .sp-status,.ws .sp-keys{display:none}}
 @media(prefers-reduced-transparency:reduce){.ws dialog.sp-palette{backdrop-filter:none;background:#172438}}
-@media(prefers-reduced-motion:no-preference){.ws dialog.sp-palette[open]{animation:sp-in .18s cubic-bezier(.2,.8,.2,1)}@keyframes sp-in{from{opacity:0;transform:translateY(-8px) scale(.985)}}}
+@media(prefers-reduced-motion:no-preference){.ws dialog.sp-palette[open]{animation:sp-in .18s cubic-bezier(.2,.8,.2,1)}@keyframes sp-in{from{opacity:0;transform:translateY(-6px)}}}

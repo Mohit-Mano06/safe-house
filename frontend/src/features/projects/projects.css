@@ -251,7 +251,7 @@
   isolation: isolate;
   text-align: left;
   background: linear-gradient(145deg, #223349b8, #121e3099 62%, #142337b3);
-  backdrop-filter: blur(14px) saturate(125%);
+  backdrop-filter: none;
   min-height: 226px;
   border: 1px solid #c3dcff28;
   box-shadow:
@@ -408,7 +408,7 @@
 }
 @media (hover: hover) {
   :where(#authShell) .project-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-1px);
     border-color: rgb(var(--rgb) / 0.56);
     box-shadow: 0 18px 40px #03071055;
   }
@@ -416,7 +416,7 @@
     opacity: 1;
   }
   :where(#authShell) .project-card:hover .weave {
-    transform: translate(-4px, 4px) scale(1.055);
+    transform: translate(-2px, 2px);
   }
   :where(#authShell) .project-card:hover .forward {
     background: rgb(var(--rgb) / 0.13);
@@ -457,7 +457,7 @@
 }
 :where(#authShell) #projectModal::backdrop {
   background: #030913af;
-  backdrop-filter: blur(4px);
+  backdrop-filter: none;
 }
 :where(#authShell) #projectModal h2 {
   font-size: 28px;

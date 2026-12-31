@@ -57,24 +57,27 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
   const [menu, setMenu] = useState(''),
     [selected, setSelected] = useState<'new' | null>(null)
   const [hash,setHash]=useState(()=>location.hash)
+  const [projectArrival,setProjectArrival]=useState(false)
   const backlogFocusRef=useRef<{project:string;sprint:string}|null>(null)
   const navigationGuard=useRef<((run:()=>void)=>void)|null>(null)
   useLayoutEffect(()=>{
     function navigate(){
       const next=location.hash
       if(next===hash)return
-      if(!navigationGuard.current){setHash(next);return}
+      const arrive=()=>setProjectArrival(!readLocation(projects,hash)&&readLocation(projects,next)?.page==='Overview')
+      if(!navigationGuard.current){arrive();setHash(next);return}
       // Keep the rendered workspace and URL stable while its editor resolves the draft.
       window.history.replaceState(window.history.state,'',hash||location.pathname+location.search)
       navigationGuard.current(()=>{
         navigationGuard.current=null
         location.hash=next
+        arrive()
         setHash(next)
       })
     }
     window.addEventListener('hashchange',navigate)
     return ()=>window.removeEventListener('hashchange',navigate)
-  },[hash])
+  },[hash,projects])
   const route = readLocation(projects, hash)
   const opened = route?.project.key
   const recents=useRef<SearchRef[]>([])
@@ -97,10 +100,7 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
     query = useRef<HTMLInputElement>(null)
   const pickerVisited=useRef(false)
   const pickerReturn=useRef<{key:string;scroll:number}|null>(null)
-  useLayoutEffect(() => {
-    animate(header.current, [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], 850)
-  }, [])
-  useLayoutEffect(() => {
+   useLayoutEffect(() => {
     if (!ready || readLocation(projects, hash)) return
     const root = picker.current!
     if (pickerVisited.current) {
@@ -115,16 +115,16 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
     }
     pickerVisited.current=true
     root.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
-    animate(root, [{ opacity: 0 }, { opacity: 1 }], 420)
+    animate(header.current, [{ opacity: 0 }, { opacity: 1 }], 180)
     root.querySelectorAll('.project-top,.project-card').forEach((el, i) =>
       animate(
         el,
         [
-          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 0, transform: 'translateY(6px)' },
           { opacity: 1, transform: 'none' },
         ],
-        260,
-        'cubic-bezier(.2,.7,.25,1)',
+        220,
+        'cubic-bezier(.2,.75,.2,1)',
         Math.min(i, 5) * 32,
       ),
     )
@@ -157,7 +157,7 @@ function ProjectViews({ ready, signOut, user, signingOut, signOutError, projects
     location.hash = destination(p, 'Overview')
   }
   if (ready && route) return (
-    <Workspace rememberSearch={remember} readSearchHistory={()=>recents.current} navigationGuard={navigationGuard} backlogFocusRef={backlogFocusRef} key={hash} {...route} projects={projects} issues={issues} update={setIssues} updateProjects={setProjects} updateWorkspace={setWorkspace}
+    <Workspace projectArrival={projectArrival} rememberSearch={remember} readSearchHistory={()=>recents.current} navigationGuard={navigationGuard} backlogFocusRef={backlogFocusRef} key={hash} {...route} projects={projects} issues={issues} update={setIssues} updateProjects={setProjects} updateWorkspace={setWorkspace}
       uid={user.uid} account={user.email || account} initials={initials} signOut={signOut}
       signingOut={signingOut} error={signOutError} />
   )

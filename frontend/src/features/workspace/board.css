@@ -51,13 +51,10 @@
   .ws .sb-tabs button{flex:1;justify-content:center;gap:4px;padding:9px 2px;font-size:12px}
   .sb-tabs span{color:#a8bfd9}
 }
-@media (prefers-reduced-transparency:no-preference){
-  .ws .sb-lane .ws-column{backdrop-filter:blur(14px);background:#152336da}
-}
 @media (prefers-reduced-motion:no-preference){
-  .sb-ticket,.sb-lane{transition:border-color .16s,box-shadow .16s,transform .16s,background-color .16s}
-  .sb-ticket[data-moved=true]{animation:sb-place .22s ease-out}
-  @keyframes sb-place{from{transform:translateY(-5px);border-color:var(--lane)}}
+  .sb-ticket,.sb-lane{transition:border-color var(--sh-control),background-color var(--sh-control)}
+  .sb-ticket[data-moved=true]{animation:sb-place var(--sh-select) var(--sh-ease)}
+  @keyframes sb-place{from{border-color:var(--lane);box-shadow:inset 3px 0 var(--lane)}to{border-color:var(--sh-edge);box-shadow:inset 0 1px #ffffff08}}
 }
 @media (pointer:coarse){
   .ws .sb-ticket .choice-trigger{width:56px;height:44px}

@@ -94,10 +94,6 @@
 .ws .ws-sub{gap:5px}
 .ws-top{gap:6px}
 }
-@media(prefers-reduced-motion:no-preference){
-.ws .ws-board,.ws dialog{animation:ws-arrive .24s ease-out}
-@keyframes ws-arrive{from{opacity:0;transform:translateY(7px)}}
-}
 /* Ambient color lives behind the entire board. Keep card surfaces free of blur filters. */
 .ws {
   background:
@@ -210,28 +206,6 @@
 @media(prefers-reduced-transparency:reduce){
   .ws button.ws-card {background:#192537}
   .ws dialog::backdrop {backdrop-filter:none}
-}
-@media(prefers-reduced-motion:no-preference){
-  .ws aside {transition:width .22s cubic-bezier(.22,.8,.24,1)}
-  .ws aside a .ws-glyph {transition:transform .2s ease,color .16s}
-  .ws aside a:hover .ws-glyph {transform:translateY(-1px) scale(1.08)}
-  .ws aside a[aria-current] {animation:ws-select .21s ease-out}
-  .ws .ws-open-card {transition:opacity .17s}
-  @keyframes ws-select {from{opacity:.5;transform:translateX(-4px)}}
-  @keyframes ws-slide {from{opacity:.5;transform:translateX(-100%)}}
-  @media(max-width:850px){.ws-open aside{animation:ws-slide .22s ease-out}}
-  @media(hover:hover) and (pointer:fine){
-    .ws button.ws-card {transition:transform .18s ease-out,border-color .18s,box-shadow .18s}
-    .ws button.ws-card:hover {transform:translateY(-3px)}
-    .ws button.ws-card:active {transform:translateY(0)}
-    .ws .ws-card:before {
-      content:'';position:absolute;z-index:-1;pointer-events:none;
-      top:-170px;left:-170px;width:340px;height:340px;
-      background:radial-gradient(circle,rgb(var(--rgb)/.14),transparent 70%);
-      transform:translate(var(--light-x,0px),var(--light-y,0px));opacity:0;transition:opacity .18s;
-    }
-    .ws .ws-card:hover:before {opacity:1}
-  }
 }
 @media(prefers-reduced-motion:reduce){.ws *{animation:none!important;transition:none!important}}
 

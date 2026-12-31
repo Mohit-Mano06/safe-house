@@ -25,6 +25,7 @@ import {SprintEditor} from './SprintEditor'
 import {canManageSprints,saveSprintMetadata,type SprintEditIntent} from './sprintEditorRules'
 
 type Props = {
+  projectArrival?:boolean;
   rememberSearch:(ref:SearchRef)=>void; readSearchHistory:()=>SearchRef[];
   backlogFocusRef?: {current:{project:string;sprint:string}|null};
   navigationGuard: {current:((run:()=>void)=>void)|null};
@@ -46,7 +47,8 @@ import {ProjectMembers,MemberDetails,ProjectSettings} from './ProjectAccess'
 import {memberDirectory,isDemoProject,readSidebarPreference,saveSidebarPreference,roleLabel} from './memberRules'
 import {isEditableTarget,wrappedFocusIndex} from './interactionRules'
 import './workspacePolish.css'
-export function Workspace({rememberSearch,readSearchHistory,navigationGuard,backlogFocusRef,project:p,projects,page,scope:linkedScope,issues,update,updateProjects,updateWorkspace,uid,account,initials,signOut,signingOut,error}:Props){
+import './workspaceVisual.css'
+export function Workspace({projectArrival=false,rememberSearch,readSearchHistory,navigationGuard,backlogFocusRef,project:p,projects,page,scope:linkedScope,issues,update,updateProjects,updateWorkspace,uid,account,initials,signOut,signingOut,error}:Props){
   const [small,collapse]=useState(()=>readSidebarPreference(browserStorage('localStorage')))
   const [memberLabel,setMemberLabel]=useState<string|null>(null)
   const [memberReturnIssue,setMemberReturnIssue]=useState<string|null>(null)
@@ -174,7 +176,7 @@ export function Workspace({rememberSearch,readSearchHistory,navigationGuard,back
       <span className="ws-row"><IssuePriority value={i.priority}/><span className="ws-priority">{i.status}</span><Avatar name={i.owner}/></span>
     </button>
   }
-  return <div className={'ws'+(small?' ws-small':'')+(mobile?' ws-open':'')+(compact?' ws-dense':'')} style={tint(p.i)}>
+  return <div className={'ws'+(small?' ws-small':'')+(mobile?' ws-open':'')+(compact?' ws-dense':'')} style={tint(p.i)} data-project-arrival={projectArrival&&page==='Overview'?true:undefined}>
     {mobile&&<button className="ws-shade" tabIndex={-1} aria-hidden="true" aria-label="Dismiss navigation" onClick={()=>showNav(false)}/>}
     <aside id="workspace-navigation" ref={navRef} role={mobile?"dialog":undefined} aria-modal={mobile?true:undefined} aria-label="Workspace navigation" onKeyDown={e=>{
       if(!mobile||e.key!=="Tab")return
