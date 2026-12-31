@@ -57,7 +57,7 @@ export function Closing() {
       <footer>
         <div className="base">
           <a className="brand" href="#top">
-            <img src="@@ICON@@" alt="" />
+            <img src={emblemUrl} alt="" />
             SafeHouse
           </a>
           <div className="links">

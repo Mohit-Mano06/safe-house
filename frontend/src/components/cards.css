@@ -37,3 +37,31 @@
 :root #marketing .task:nth-child(n) {
   background: color-mix(in srgb, var(--stage) 13%, light-dark(#ffffff, #121a28));
 }
+
+/* The workflow cards follow the same order: Plan blue, Organize purple, Deliver green.
+   --next tints the wire to the following card; --r is the accent as RGB for the button and glow. */
+#marketing .demo.plan {
+  --accent: light-dark(#2b57c5, #81b6ff);
+  --next: light-dark(#6b47b8, #c1acff);
+  --r: 129, 182, 255;
+}
+#marketing .demo.organize {
+  --accent: light-dark(#6b47b8, #c1acff);
+  --next: light-dark(#1f7a52, #70e6b0);
+  --r: 193, 172, 255;
+}
+#marketing .demo.deliver {
+  --accent: light-dark(#1f7a52, #70e6b0);
+  --r: 112, 230, 176;
+}
+:root.light #marketing .demo.plan { --r: 43, 87, 197; }
+:root.light #marketing .demo.organize { --r: 107, 71, 184; }
+:root.light #marketing .demo.deliver { --r: 31, 122, 82; }
+
+/* The small board in Deliver: In Progress purple, Done green, like the cards above. */
+#marketing .lane:nth-child(1) span { color: light-dark(#6b47b8, #c1acff); }
+#marketing .lane:nth-child(2) span { color: light-dark(#1f7a52, #70e6b0); }
+#marketing .lane i { border-color: currentColor; }
+#marketing .lane:nth-child(1) i { background: linear-gradient(90deg, #0000 50%, currentColor 50%); }
+#marketing .lane:nth-child(2) i { background: currentColor; }
+#marketing .demo:not(.active) .moving { border-color: light-dark(#6b47b870, #c1acff70); }
