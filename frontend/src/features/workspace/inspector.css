@@ -5,8 +5,8 @@
   display:flex;flex-direction:column;flex:0 0 clamp(370px,34vw,440px);
   min-width:0;min-height:0;margin:8px 8px 8px 0;
   border:1px solid var(--sh-edge-strong);border-radius:var(--sh-radius-panel);
-  background:linear-gradient(155deg,#ffffff08,transparent 45%),var(--sh-panel);
-  box-shadow:inset 0 1px #ffffff0c;overflow:hidden;color:var(--sh-text);
+  background:radial-gradient(ellipse 100% 45% at 100% 0%,rgb(var(--rgb)/.12),transparent 80%),linear-gradient(155deg,#26384de8,#142337ed 72%);
+  box-shadow:inset 0 1px #ffffff22,0 10px 32px #02071048;overflow:hidden;color:var(--sh-text);
 }
 .ws .pinned-inspector .drawer-frame{width:100%;min-width:0}
 .ws .pinned-inspector .drawer-heading{gap:8px;padding-inline:16px}

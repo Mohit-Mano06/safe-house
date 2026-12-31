@@ -169,7 +169,7 @@
    solid. This intentionally avoids stacking expensive blur filters. */
 .ws dialog.drawer,.ws dialog.sp-palette,#authShell #projectModal{
   background:var(--sh-glass);border-color:var(--sh-edge-strong);
-  box-shadow:inset 0 1px #ffffff14,var(--sh-shadow);backdrop-filter:blur(12px) saturate(115%);
+  box-shadow:inset 0 1px #ffffff14,var(--sh-shadow);backdrop-filter:blur(18px) saturate(130%);
 }
 .ws dialog.drawer,.ws dialog.sp-palette{border-radius:var(--sh-radius-overlay)}
 .ws :is(.drawer,.sp-palette)::backdrop,#authShell #projectModal::backdrop{background:#02091088;backdrop-filter:none}
@@ -234,7 +234,7 @@
   .ws dialog.sp-palette[open]{animation:sp-in 180ms var(--sh-ease)}
   .ws .choice-list{animation:choice-in var(--sh-control) var(--sh-ease)}
   @media(max-width:850px){.ws.ws-open aside{animation:sh-nav-in var(--sh-select) var(--sh-ease)}}
-  @keyframes sh-weave-arrival{from{opacity:0;transform:translateX(12px)}to{opacity:.48;transform:none}}
+  @keyframes sh-weave-arrival{from{opacity:0;transform:translateX(12px)}to{opacity:.68;transform:none}}
   @keyframes sh-nav-in{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
 }
 @media(max-width:720px){
@@ -270,4 +270,91 @@ body.still .ws *,body.still .ws *::after,body.still #picker *,body.still #picker
   .ws [aria-current=page],.ws [aria-pressed=true],.ws [aria-selected=true]{outline:2px solid Highlight;outline-offset:-2px}
   .ws .sb-tabs::after,.ws aside a[aria-current]:after{background:Highlight}
   .ws .sm-track span{border:1px solid CanvasText}
+}
+
+/* 6F.6 — Restore SafeHouse's atmospheric glass, without changing layout.
+   Painted gradients and reflective rims on dense work: no per-card blur. */
+.ws,#authShell #picker,#authShell #demoHeader,#authShell #projectModal{
+  --sh-muted:#afc0d4;
+  --sh-edge:#c7dfff2c;
+  --sh-edge-strong:#c7dfff52;
+  --sh-glass:linear-gradient(145deg,#243950dc,#111e30ed 58%,#172c40e8);
+  --sh-shadow:0 22px 64px #02071085;
+}
+.ws{
+  background:radial-gradient(ellipse 56% 54% at 83% 7%,#21477e98,transparent 80%),
+    radial-gradient(ellipse 55% 60% at 18% 78%,#12685b60,transparent 78%),
+    radial-gradient(ellipse 52% 60% at 98% 90%,#553b8456,transparent 80%),#090f1a;
+}
+.ws .ws-overview-banner .weave{opacity:.68}
+.ws aside{
+  background:radial-gradient(ellipse 125% 48% at 0% 8%,rgb(var(--rgb)/.13),transparent 80%),linear-gradient(157deg,#223448e8,#101c2ae8 55%,#142337ed);
+  border-radius:20px;box-shadow:inset 0 1px #ffffff20,inset 0 -1px #03091555,0 14px 32px #02071250;
+}
+.ws .ws-switch{background:linear-gradient(115deg,rgb(var(--rgb)/.18),#ffffff08);border-color:rgb(var(--rgb)/.28);box-shadow:inset 0 1px #ffffff15,0 4px 14px #03091428}
+.ws .ws-switch b{background:linear-gradient(140deg,rgb(var(--rgb)/.36),rgb(var(--rgb)/.16));border-color:rgb(var(--rgb)/.48);color:#f0f6ff;box-shadow:inset 0 1px #ffffff28}
+.ws aside a[aria-current]{background:linear-gradient(106deg,rgb(var(--rgb)/.22),#679aff14);box-shadow:inset 0 0 0 1px rgb(var(--rgb)/.24),inset 0 1px #ffffff16,0 4px 16px #02071228}
+.ws aside a[aria-current]:after{background:var(--accent);box-shadow:0 0 10px rgb(var(--rgb)/.42)}
+.ws aside a[aria-current] .ws-glyph,.ws aside a:hover .ws-glyph{color:var(--accent)}
+.ws aside a:not([aria-current]):hover{background:linear-gradient(110deg,rgb(var(--rgb)/.12),#ffffff06);color:var(--sh-text)}
+@media(min-width:851px){.ws-small aside .ws-switch{background:none;box-shadow:none;border-color:transparent}}
+@media(max-width:850px){.ws.ws-open aside{background:linear-gradient(155deg,#24364a,#101e2f 65%);box-shadow:var(--sh-shadow)}}
+.ws :is(.ov-panel,.sm-active,.sm-planned,.sm-history,.sm-empty,.pa-surface,.bl-group){
+  background:linear-gradient(145deg,#a9d2ff12,transparent 55%),linear-gradient(155deg,#203247df,#142234db 68%,#172839e8);
+  box-shadow:inset 0 1px #ffffff1a,inset 0 -1px #030b1750,0 8px 26px #02081242;
+}
+.ws :is(.ov-sprint,.sm-active){background:radial-gradient(ellipse 62% 80% at 100% 0%,rgb(var(--rgb)/.18),transparent 80%),linear-gradient(145deg,#a9d2ff10,transparent 60%),#172638df}
+.ws .ov-counts>a{background:linear-gradient(150deg,#d0e6ff0c,transparent 65%),#0e1a2bc9;box-shadow:inset 0 1px #ffffff0c}
+.ws .ov-counts>a:hover{background:linear-gradient(140deg,rgb(var(--rgb)/.13),#17283b);border-color:var(--sh-edge-strong);box-shadow:inset 0 1px #ffffff18,0 5px 16px #02081235}
+.ws .sb-lane{background:linear-gradient(155deg,#a9d2ff09,transparent 48%),#0d1b2bb0;box-shadow:inset 0 1px #ffffff0d,0 6px 22px #02081228}
+.ws .sb-lane[data-over=true]{border-color:var(--lane);background:color-mix(in srgb,var(--lane) 10%,#17283b)}
+.ws .sb-lane .ws-column{background:linear-gradient(130deg,color-mix(in srgb,var(--lane) 11%,#182535),#162333)}
+.ws .sb-ticket,.ws .ws-list button.ws-card{background:linear-gradient(125deg,#b8d7ff12,transparent 66%),#1a2a3cde;box-shadow:inset 0 1px #ffffff16,0 4px 12px #02071038}
+.ws :is(.sb-ticket,.ws-list button.ws-card):is(:hover,:focus-within,:focus-visible){border-color:rgb(var(--rgb)/.48);box-shadow:inset 2px 0 var(--sh-focus),inset 0 1px #ffffff24,0 7px 20px #02071050;transform:none}
+.ws .bl-heading{background:linear-gradient(120deg,#2b4057,#1b2c40);box-shadow:inset 0 1px #ffffff18}
+.ws .bl-group[data-over]{border-color:var(--sh-focus);background:#213449}
+.ws .bl-row:hover,.ws .bl-row:focus-within{background:linear-gradient(90deg,rgb(var(--rgb)/.09),#ffffff04)}
+.ws .bl-row[data-over],.ws .bl-tail[data-over]{background:#8cc7ff12;box-shadow:inset 0 2px var(--sh-focus)}
+.ws :is(button,a).ws-primary,#authShell #picker .new-project,#authShell #projectModal .new-project{
+  background:linear-gradient(135deg,#3b6ae1,#2349b4);border-color:#c5d9ff45;box-shadow:inset 0 1px #ffffff28,0 4px 18px #175de246;
+}
+.ws :is(button,a).ws-primary:hover,#authShell #picker .new-project:hover,#authShell #projectModal .new-project:hover{background:linear-gradient(135deg,#3b6ae1,#2d61d1);box-shadow:inset 0 1px #ffffff32,0 6px 22px #175de255}
+.ws :is(.if-popover,.choice-list),#authShell #picker .pop,#authShell #demoHeader .pop{background:linear-gradient(150deg,#2b4056,#1b2b3e 75%);box-shadow:inset 0 1px #ffffff18,0 14px 36px #02071080}
+.ws dialog.drawer,.ws dialog.sp-palette,#authShell #projectModal{
+  background:radial-gradient(ellipse 100% 45% at 100% 0%,#6097d91c,transparent 80%),var(--sh-glass);
+  box-shadow:inset 0 1px #ffffff2b,inset 0 -1px #030a1450,var(--sh-shadow);
+}
+.ws .drawer-heading,.ws .drawer-actions{background:linear-gradient(120deg,#acceff0c,transparent 60%),#101b2a52}
+#authShell #picker{
+  background:radial-gradient(ellipse 68% 70% at 100% 0%,#25467d93,transparent 85%),
+    radial-gradient(ellipse 50% 68% at 0 42%,#11635b60,transparent 84%),
+    radial-gradient(ellipse 52% 58% at 90% 100%,#563b7950,transparent 85%),var(--sh-base);
+}
+#authShell #picker:before{opacity:.8}
+#authShell #picker .project-card{background:linear-gradient(145deg,#263b54d6,#142437c9 62%,#1a2c43e0);box-shadow:inset 0 1px #ffffff24,0 14px 36px #02071050}
+#authShell #picker .project-card:before{background:radial-gradient(ellipse 70% 92% at 94% 0%,rgb(var(--rgb)/.28),transparent 95%),radial-gradient(ellipse 44% 70% at 0 10%,rgb(var(--rgb)/.09),transparent)}
+#authShell #picker .project-card:after{background:radial-gradient(280px circle at 87% 0%,rgb(var(--rgb)/.20),transparent);transition:opacity var(--sh-select) var(--sh-ease)}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #authShell #picker .project-card:hover{transform:translateY(-3px);border-color:rgb(var(--rgb)/.58);box-shadow:inset 0 1px #ffffff32,0 17px 40px #02071075}
+}
+body.still #authShell #picker .project-card:hover,body.still #authShell #picker .project-card:hover .weave{transform:none}
+@media(prefers-reduced-transparency:reduce){
+  .ws,#authShell #picker{background:var(--sh-base)}
+  .ws aside,.ws.ws-open aside,.ws :is(.ov-panel,.ov-sprint,.sm-active,.sm-planned,.sm-history,.sm-empty,.pa-surface,.bl-group,.sb-lane,.sb-ticket,.ws-list button.ws-card){background:var(--sh-panel);box-shadow:none}
+  .ws .sb-lane[data-over=true],.ws .bl-group[data-over]{background:#213449}
+  .ws .ws-switch,.ws .ws-switch b{background:var(--sh-row);box-shadow:none}
+  .ws aside a:not([aria-current]):hover,.ws .bl-row:hover,.ws .bl-row:focus-within{background:var(--sh-row)}
+  .ws aside a[aria-current]{background:var(--sh-raised);box-shadow:none}
+  .ws aside a[aria-current]:after{background:var(--sh-focus);box-shadow:none}
+  .ws .ov-counts>a,.ws .ov-counts>a:hover,.ws .bl-heading,.ws .sb-lane .ws-column{background:var(--sh-row);box-shadow:none}
+  .ws :is(.if-popover,.choice-list,.drawer-heading,.drawer-actions),.ws dialog.drawer,.ws dialog.sp-palette,#authShell #projectModal,#authShell #picker .pop,#authShell #demoHeader .pop{background:var(--sh-raised);box-shadow:none;backdrop-filter:none}
+  #authShell #picker .project-card,#authShell #picker .project-card:hover{background:var(--sh-panel);box-shadow:none}
+  #authShell #picker .project-card:before,#authShell #picker .project-card:after,#authShell #picker:before{opacity:0}
+  .ws :is(button,a).ws-primary,#authShell #picker .new-project,#authShell #projectModal .new-project{background:var(--sh-action);box-shadow:none}
+  .ws :is(button,a).ws-primary:hover,#authShell #picker .new-project:hover,#authShell #projectModal .new-project:hover{background:var(--sh-action-hover);box-shadow:none}
+}
+@media(forced-colors:active){
+  .ws aside,.ws :is(.ov-panel,.sm-active,.sm-planned,.sm-history,.sm-empty,.pa-surface,.bl-group,.sb-lane,.sb-ticket,.ws-list button.ws-card,.if-popover,.choice-list),#authShell #picker .project-card{border-color:CanvasText;box-shadow:none}
+  .ws aside a[aria-current]:after{background:Highlight;box-shadow:none}
+  .ws :is(button,a).ws-primary,#authShell #picker .new-project,#authShell #projectModal .new-project{background:ButtonFace;color:ButtonText;border-color:ButtonText;box-shadow:none}
 }
