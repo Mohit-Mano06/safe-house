@@ -80,6 +80,21 @@ assert row("SELECT updated_at IS NOT NULL,created_by FROM projects WHERE id=:p",
 assert row("SELECT role FROM project_memberships WHERE id=:id",id=m) == ("Admin",)
 assert row("SELECT count(*) FROM allowed_emails") == (0,)
 report("Existing IDs and roles preserved; audit columns populated; no implicit approvals")
+from sqlalchemy.orm import Session
+from app.models import User, Project
+
+with Session(engine) as session:
+    user = session.get(User, u)
+    project = session.get(Project, p)
+    before_user, before_project = user.updated_at, project.updated_at
+    user.display_name = "B3 updated"
+    project.name = "B3 updated"
+    session.commit()
+    assert user.updated_at > before_user and project.updated_at > before_project
+rejects("UPDATE users SET is_active=NULL WHERE id=:id", id=u)
+rejects("UPDATE users SET updated_at=NULL WHERE id=:id", id=u)
+rejects("UPDATE projects SET updated_at=NULL WHERE id=:id", id=p)
+report("ORM updates maintain timestamps; database enforces non-null audit and activation fields")
 rejects(member,id=dup,p=p,u=u,role="Member")
 rejects(member,id=dup,p=p,u=inviter,role="Owner")
 for role in ("Viewer", "Member", "Admin"):
@@ -90,6 +105,7 @@ insert = "INSERT INTO allowed_emails(email, invited_by) VALUES(:email,:inviter)"
 run(insert,email="first@example.test",inviter=None)
 run(insert,email="second@example.test",inviter=inviter)
 rejects(insert,email="first@example.test",inviter=None)
+rejects(insert,email=None,inviter=None)
 rejects(insert,email="Upper@example.test",inviter=None)
 rejects(insert,email="third@example.test",inviter=uuid4())
 assert row("SELECT created_at IS NOT NULL FROM allowed_emails WHERE email='first@example.test'") == (True,)
