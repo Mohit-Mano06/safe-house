@@ -72,7 +72,7 @@ def require_approved(db: Session, claims: dict) -> str:
     if (
         claims.get("email_verified") is not True
         or not isinstance(provider, dict)
-        or provider.get("sign_in_provider") not in {"password", "google.com"}
+        or provider.get("sign_in_provider") not in ("password", "google.com")
     ):
         raise denied
     try:

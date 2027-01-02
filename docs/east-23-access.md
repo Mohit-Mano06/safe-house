@@ -15,7 +15,7 @@ python -m app.seed_approval --confirm-initial-install
 
 With Docker Compose, after migration use `docker compose exec backend python -m app.seed_approval --confirm-initial-install`. The backend service receives the new seed variable via Compose. Remove the seed setting after successful initialization. API startup and normal protected requests never seed. Repeating the command is harmless: the durable singleton marker blocks all later attempts, including an empty registry after revocation. If the registry is already populated, the command closes bootstrap without adding another address. Failed validation rolls back the marker. Do not drop the marker on a deployed database or rerun initial installation after restoring an old backup.
 
-An approved user can sign in with a verified password/Google Firebase identity. Approval is not a global admin role. Project creation currently grants its own Admin membership. No global administrator role or management UI is introduced by EAST-23.
+An approved user can sign in with a verified password/Google Firebase identity. Approval is not a global admin role. Project creation currently grants its own Admin membership. No global administrator role or management UI is introduced by EAST-23. Confirm the inactive-account rule (SEC-07) and the bootstrap/migration design during team review before rollout.
 
 ## Temporary manual operations until Sprint 4
 

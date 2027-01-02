@@ -87,13 +87,13 @@ Check `code` in your program. `message` is for people and its wording can change
 | Status | `code` | Meaning |
 |---|---|---|
 | 401 | `unauthorized` | The token is missing, invalid or expired |
-| 403 | `forbidden` | You are not a member, or your role does not allow the action |
+| 403 | `forbidden` | Account not approved/active, or project membership or role does not permit the action |
 | 404 | `not_found` | The project, issue, sprint, user or path does not exist |
 | 405 | `method_not_allowed` | The path does not support that method |
 | 409 | `conflict` | The project key is already taken |
 | 422 | `validation_error` | The request is invalid. The message names the field |
 | 500 | `internal_error` | Unexpected server error. Details are only in the server log |
-| 503 | `service_unavailable` | Firebase is not configured on the server |
+| 503 | `service_unavailable` | Firebase verification or the approval database is unavailable |
 
 Example of a `422`:
 
@@ -138,7 +138,7 @@ Returns your user record, creating it on first use. Call this after sign-in.
 
 `email` and `display_name` can be `null`.
 
-Errors: `401`, `503`.
+Errors: `401`, `403`, `503`.
 
 ### Get your stored user record
 
@@ -146,7 +146,7 @@ Errors: `401`, `503`.
 
 Returns the same fields as `GET /auth/me`, but does not create the record.
 
-Errors: `401`, `404` if you have no record yet, `503`.
+Errors: `401`, `403`, `404` if you have no record yet, `503`.
 
 ## Projects
 
@@ -178,7 +178,7 @@ Errors: `401`, `404` if you have no record yet, `503`.
 
 **Response `201`:** the project.
 
-Errors: `401`, `409` if the key is taken, `422`, `503`.
+Errors: `401`, `403`, `409` if the key is taken, `422`, `503`.
 
 ### List your projects
 
@@ -186,7 +186,7 @@ Errors: `401`, `409` if the key is taken, `422`, `503`.
 
 **Response `200`:** an array of the projects you are a member of. Supports [pagination](#pagination).
 
-Errors: `401`, `422`, `503`.
+Errors: `401`, `403`, `422`, `503`.
 
 ### Get a project
 

@@ -103,7 +103,7 @@ def test_approved_verified_provider(factory, claims_and_client, provider):
     {"email_verified": False}, {"email_verified": "true"},
     {"email": None}, {"email": ""}, {"email": "not-an-email"},
     {"email": "other@example.com"}, {"firebase": {"sign_in_provider": "anonymous"}},
-    {"firebase": {"sign_in_provider": "custom"}}, {"firebase": None},
+    {"firebase": {"sign_in_provider": "custom"}}, {"firebase": None}, {"firebase": {"sign_in_provider": []}},
 ])
 def test_wrong_claims_denied_without_provisioning(factory, claims_and_client, change):
     claims, client = claims_and_client
@@ -148,8 +148,9 @@ def test_expired_revoked_disabled_firebase(claims_and_client, monkeypatch, excep
     assert result.status_code == 401 and "sensitive" not in result.text
 
 
-def test_revocation_and_empty_registry(factory, claims_and_client):
+def test_revocation_and_empty_registry(factory, claims_and_client, monkeypatch):
     _, client = claims_and_client
+    monkeypatch.setenv("SAFEHOUSE_APPROVED_EMAILS", EMAIL)
     assert request(client).status_code == 403
     add_email(factory)
     assert request(client).status_code == 200
@@ -255,3 +256,60 @@ def test_prepopulated_registry_closes_bootstrap(factory):
         db.delete(db.get(AllowedEmail, EMAIL))
     with factory() as db:
         assert seed_first_approved_email(db, EMAIL) is False
+
+
+@pytest.mark.skipif(not os.environ.get("EAST23_TEST_DATABASE_URL"),
+                    reason="Concurrency requires isolated PostgreSQL")
+@pytest.mark.parametrize("same_uid", [True, False])
+def test_concurrent_first_login_on_postgres(monkeypatch, same_uid):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier, local
+    from sqlalchemy import event, delete
+    from app.services.auth_service import get_or_create_user
+    from fastapi import HTTPException
+
+    url = make_url(os.environ["EAST23_TEST_DATABASE_URL"])
+    assert url.get_backend_name() == "postgresql"
+    assert url.host in {"localhost", "127.0.0.1", "::1"}
+    assert url.database == "safehouse_east23_test"
+    engine = create_engine(url)
+    make_session = sessionmaker(bind=engine)
+    unique = uuid4().hex
+    email = f"{unique}@example.com"
+    uid = f"race-{unique}"
+    uid2 = uid if same_uid else f"other-{unique}"
+    barrier = Barrier(2)
+    seen = local()
+
+    @event.listens_for(engine, "after_cursor_execute")
+    def synchronize_initial_lookup(conn, cursor, statement, parameters, context, executemany):
+        if ("WHERE users.firebase_uid =" in statement
+                and statement.lstrip().upper().startswith("SELECT")
+                and not getattr(seen, "ready", False)):
+            seen.ready = True
+            barrier.wait(timeout=10)
+
+    def login(identity):
+        with make_session() as db:
+            try:
+                account = get_or_create_user(db, {"uid": identity, "email": email})
+                return 200, account.id
+            except HTTPException as error:
+                return error.status_code, None
+
+    try:
+        # Both verified requests have passed eligibility before reaching the
+        # provisioning service. Force both initial SELECTs before either INSERT.
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            results = list(executor.map(login, [uid, uid2]))
+        if same_uid:
+            assert [x[0] for x in results] == [200, 200]
+            assert results[0][1] == results[1][1]
+        else:
+            assert sorted(x[0] for x in results) == [200, 403]
+        with make_session() as db:
+            assert len(db.scalars(select(User).where(User.email == email)).all()) == 1
+    finally:
+        with make_session.begin() as db:
+            db.execute(delete(User).where(User.email == email))
+        engine.dispose()
