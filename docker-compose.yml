@@ -30,7 +30,7 @@ services:
       DEBUG: "true"
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
       FIREBASE_SERVICE_ACCOUNT_PATH: ${FIREBASE_KEY_FILE:+/run/secrets/firebase.json}
-      SAFEHOUSE_APPROVED_EMAILS: ${SAFEHOUSE_APPROVED_EMAILS:-}
+      SAFEHOUSE_FIRST_APPROVED_EMAIL: ${SAFEHOUSE_FIRST_APPROVED_EMAIL:-}
     volumes:
       - ${FIREBASE_KEY_FILE:-/dev/null}:/run/secrets/firebase.json:ro
     depends_on:

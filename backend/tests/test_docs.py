@@ -34,4 +34,4 @@ def test_every_documented_error_uses_the_error_shape():
 def test_protected_endpoints_document_auth_errors():
     for name, operation in OPERATIONS:
         if operation.get("security"):
-            assert {"401", "503"} <= set(operation["responses"]), name
+            assert {"401", "403", "503"} <= set(operation["responses"]), name

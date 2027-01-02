@@ -195,7 +195,11 @@ Check the current migration:
 alembic current
 ```
 
-### Step 5: Start the backend
+### Step 5: Initialize approval (once per database)
+
+Follow [EAST-23 access setup](docs/east-23-access.md) before testing protected routes. The backend now checks PostgreSQL for approval on every protected request. Run the explicit seed command only after reviewing the target database and initial email.
+
+### Step 6: Start the backend
 
 ```powershell
 uvicorn app.main:app --reload
@@ -224,7 +228,7 @@ Every endpoint except `/` and `/api/v1/health` needs a Firebase ID token in this
 Authorization: Bearer <Firebase ID token>
 ```
 
-In `/docs`, select **Authorize** and paste the token without the word `Bearer`. The frontend cannot sign in with Firebase yet, so the token has to come from your Firebase project by other means. The backend also needs `FIREBASE_SERVICE_ACCOUNT_PATH` and `FIREBASE_PROJECT_ID`; without them, protected endpoints return 503.
+In `/docs`, select **Authorize** and paste the token without the word `Bearer`. The backend checks the verified email against its database approval list. It also needs `FIREBASE_SERVICE_ACCOUNT_PATH` and `FIREBASE_PROJECT_ID`; without them, protected endpoints return 503.
 
 Errors are returned as `{"code": "not_found", "message": "Project not found"}`.
 

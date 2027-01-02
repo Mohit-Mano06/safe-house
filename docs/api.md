@@ -39,13 +39,13 @@ curl http://localhost:8000/api/v1/projects/ \
 
 In `/docs`, select **Authorize** and paste the token without the word `Bearer`.
 
-The backend needs `FIREBASE_SERVICE_ACCOUNT_PATH` and `FIREBASE_PROJECT_ID` to verify tokens. Without them, protected endpoints return `503`. The frontend cannot sign in with Firebase yet.
+The backend needs `FIREBASE_SERVICE_ACCOUNT_PATH` and `FIREBASE_PROJECT_ID` to verify tokens. Without them, protected endpoints return `503`. The verified email must be present in the PostgreSQL `allowed_emails` table, the sign-in provider must be password or Google, and existing users must be active. A valid but unapproved, unverified or inactive user receives `403`. Missing, invalid, expired or revoked tokens receive `401`. If the verifier or approval store is unavailable, the API fails closed with `503`. See [EAST-23 access setup](east-23-access.md).
 
 ## Permissions
 
 | Action | Who can do it |
 |---|---|
-| Create a project, list your projects, read your profile | Any signed-in user |
+| Create a project, list your projects, read your profile | Any approved, active user |
 | Read a project, its issues and its sprints | The project creator, or any member |
 | Create, update or delete issues and sprints | The project creator, `Admin` or `Member` |
 

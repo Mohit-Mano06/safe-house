@@ -14,7 +14,7 @@ router = APIRouter()
     "/me",
     response_model=UserResponse,
     summary="Get or create your profile",
-    responses=error_responses(401, 503),
+    responses=error_responses(401, 403, 503),
 )
 def get_me(
     firebase_user: dict = Depends(get_current_user),

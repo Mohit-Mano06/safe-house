@@ -47,7 +47,8 @@ def test_invalid_token_returns_401(client, monkeypatch):
     del app.dependency_overrides[get_current_user]
     monkeypatch.setattr(security.firebase_admin, "_apps", {"test": object()})
 
-    def reject(token):
+    def reject(token, *, check_revoked):
+        assert check_revoked is True
         raise ValueError("bad token")
 
     monkeypatch.setattr(security.auth, "verify_id_token", reject)

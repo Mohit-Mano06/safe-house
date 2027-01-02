@@ -15,7 +15,7 @@ router = APIRouter()
     "/me",
     response_model=UserResponse,
     summary="Get your stored user record",
-    responses=error_responses(401, 404, 503),
+    responses=error_responses(401, 403, 404, 503),
 )
 def current_user(
     firebase_user: dict = Depends(get_current_user),

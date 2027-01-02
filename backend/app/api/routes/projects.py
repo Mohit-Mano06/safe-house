@@ -21,7 +21,7 @@ router = APIRouter()
     response_model=ProjectResponse,
     status_code=201,
     summary="Create a project",
-    responses=error_responses(401, 409, 422, 503),
+    responses=error_responses(401, 403, 409, 422, 503),
 )
 def create_project(
     data: ProjectCreate,
@@ -45,7 +45,7 @@ def create_project(
     "/",
     response_model=list[ProjectResponse],
     summary="List your projects",
-    responses=error_responses(401, 422, 503),
+    responses=error_responses(401, 403, 422, 503),
 )
 def list_projects(
     page: Pagination = Depends(),

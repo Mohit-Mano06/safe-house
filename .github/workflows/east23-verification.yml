@@ -1,0 +1,66 @@
+name: EAST-23 Isolated Backend Verification
+on:
+  push:
+    branches: [backend-east-23]
+permissions:
+  contents: read
+jobs:
+  approval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: east23
+          POSTGRES_PASSWORD: east23_test_only
+          POSTGRES_DB: safehouse_east23_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U east23 -d safehouse_east23_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://east23:east23_test_only@127.0.0.1:5432/safehouse_east23_test
+      APP_ENV: test
+      DEBUG: "false"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Regression and approval tests (SQLite)
+        run: pytest -q
+      - name: Apply actual migrations and verify schema
+        run: |
+          alembic upgrade head
+          alembic current
+          alembic check
+      - name: EAST-23 tests on migrated PostgreSQL
+        run: EAST23_TEST_DATABASE_URL="$DATABASE_URL" pytest -q tests/test_approval.py
+      - name: Concurrent bootstrap and revoked-email retry
+        run: |
+          SAFEHOUSE_FIRST_APPROVED_EMAIL=first@example.com python -m app.seed_approval --confirm-initial-install &
+          a=$!
+          SAFEHOUSE_FIRST_APPROVED_EMAIL=second@example.com python -m app.seed_approval --confirm-initial-install &
+          b=$!
+          wait "$a"
+          wait "$b"
+          python -c "from app.db.session import SessionLocal; from app.models.allowed_email import AllowedEmail; from app.models.approval_bootstrap import ApprovalBootstrap; from sqlalchemy import select, delete; db=SessionLocal(); assert len(db.scalars(select(AllowedEmail)).all()) == 1; assert db.get(ApprovalBootstrap, 1) is not None; db.execute(delete(AllowedEmail)); db.commit(); db.close(); print('PASS: exactly one seed won')"
+          SAFEHOUSE_FIRST_APPROVED_EMAIL=first@example.com python -m app.seed_approval --confirm-initial-install
+          python -c "from app.db.session import SessionLocal; from app.models.allowed_email import AllowedEmail; from sqlalchemy import select; db=SessionLocal(); assert not db.scalars(select(AllowedEmail)).all(); print('PASS: removed approvals stay revoked'); db.close()"
+      - name: Rehearse marker downgrade and upgrade
+        run: |
+          alembic downgrade 20270101_0004
+          python -c "from app.db.session import engine; from sqlalchemy import inspect; i=inspect(engine); assert 'allowed_emails' in i.get_table_names(); assert 'approval_bootstrap' not in i.get_table_names()"
+          alembic upgrade head
+          alembic check
+      - name: Validate Compose
+        working-directory: .
+        run: docker compose config --quiet
